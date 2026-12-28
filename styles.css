@@ -984,3 +984,8 @@ html[dir=rtl] .reply-bar .rb-body{border-left:0;border-right:2.5px solid var(--a
 .reply-bar .rb-body span{font-size:12.5px;color:#B9BFBC;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .reply-bar .rb-x{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;color:#8A918E;background:rgba(255,255,255,.06)}
 .reply-bar .rb-x .icon{width:15px;height:15px}
+
+/* chat row flags: pin and mute */
+.chat-item .cflag{display:inline-flex;align-items:center;vertical-align:-2px;margin-inline-start:5px;color:var(--txt2)}
+.chat-item .cflag .icon{width:13px;height:13px;stroke-width:2}
+.chat-item .tm .cflag{margin:0 4px 0 0}
