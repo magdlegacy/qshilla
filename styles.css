@@ -1708,3 +1708,14 @@ html[data-appearance="light"] .bubble.in{background:linear-gradient(160deg,#CFF5
 html[data-appearance="light"] .bubble.in .meta{color:#2F6B52!important}
 html[data-appearance="dark"] .bubble.in{background:linear-gradient(160deg,#24497A,#18345C)!important;color:#EAF2FF!important;border:.5px solid rgba(147,197,253,.30)!important;box-shadow:0 6px 18px -8px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.16)!important}
 html[data-appearance="dark"] .bubble.in .meta{color:#A9C3E4!important}
+
+/* Outgoing bubble black (was green/blue), clear white text, light + dark */
+html[data-appearance="light"] .bubble.out,html[data-appearance="dark"] .bubble.out{background:linear-gradient(155deg,#1A1A1C 0%,#000000 55%,#0A0A0B 100%)!important;color:#FFFFFF!important;border:.5px solid rgba(255,255,255,.22)!important;box-shadow:0 6px 18px -8px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.18)!important}
+html[data-appearance="light"] .bubble.out .meta,html[data-appearance="dark"] .bubble.out .meta{color:rgba(255,255,255,.78)!important}
+html[data-appearance="light"] .bubble.out .tick,html[data-appearance="dark"] .bubble.out .tick{color:#A7F3D0!important}
+html[data-appearance="light"] .bubble.out .sender,html[data-appearance="dark"] .bubble.out .sender{color:#D1FAE5!important}
+html[data-appearance="light"] .bubble.out .quote,html[data-appearance="dark"] .bubble.out .quote{background:rgba(255,255,255,.14)!important;border-inline-start-color:#A7F3D0!important;color:#fff!important}
+html[data-appearance="light"] .bubble.out .play,html[data-appearance="dark"] .bubble.out .play{background:rgba(255,255,255,.20)!important;color:#fff!important}
+html[data-appearance="light"] .bubble.out .wave i,html[data-appearance="dark"] .bubble.out .wave i{background:rgba(255,255,255,.40)!important}
+html[data-appearance="light"] .bubble.out .wave i.on,html[data-appearance="dark"] .bubble.out .wave i.on{background:#fff!important}
+html[data-appearance="light"] .bubble.out .vdur,html[data-appearance="dark"] .bubble.out .vdur{color:rgba(255,255,255,.82)!important}
