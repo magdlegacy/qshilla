@@ -1455,3 +1455,36 @@ html[data-theme="wa"] .pad{padding:12px 16px calc(110px + env(safe-area-inset-bo
 .net-bar.sending{color:#7DEBA8}
 .tick.pending{color:#FFD60A!important;font-size:11px}
 .auth-icon{width:112px;height:112px;border-radius:26px;box-shadow:0 24px 60px rgba(0,168,132,.35)}
+
+/* WhatsApp-like settings */
+.set-card{padding:6px 14px!important}
+.set-row{gap:14px}
+.set-row .set-meta{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:1px;min-width:0;text-align:start}
+.set-row .set-meta b{font-size:16px;font-weight:600}
+.set-row .set-meta small{font-size:12.5px;color:#98989F;font-weight:400}
+.set-row .sp-chev{color:#636366;display:flex}
+.set-row .sp-chev .icon{width:18px;height:18px;color:#636366}
+[dir="rtl"] .set-row .sp-chev{transform:scaleX(-1)}
+.switch{flex:0 0 auto;width:52px;height:32px;border-radius:999px;border:0;background:#3A3A3C;position:relative;cursor:pointer;padding:0;transition:background .2s}
+.switch i{position:absolute;top:3px;inset-inline-start:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.switch.on{background:#25D366}
+.switch.on i{transform:translateX(20px)}
+[dir="rtl"] .switch.on i{transform:translateX(-20px)}
+.set-choice{padding:14px 6px;border-bottom:1px solid rgba(255,255,255,.06)}
+.set-choice:last-child{border-bottom:0}
+.set-choice>b{display:block;font-size:16px;font-weight:600;margin-bottom:10px}
+.seg{display:flex;background:#2C2C2E;border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:transparent;color:#98989F;font:inherit;font-size:13.5px;font-weight:600;padding:8px 4px;border-radius:9px;cursor:pointer;white-space:nowrap}
+.seg button.on{background:#48484A;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.seg-wrap{flex-wrap:wrap}.seg-wrap button{flex:1 1 42%}
+.pin-input{width:100%;box-sizing:border-box;text-align:center;letter-spacing:2px;font-size:20px!important}
+.danger-btn{color:#E4576B!important}
+.storage-big{font-size:34px;font-weight:800;margin:6px 0}
+.lock-screen{min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:28px;box-sizing:border-box;background:#000;color:#fff;text-align:center}
+.lock-screen h2{margin:6px 0 0;font-size:24px}
+.lock-screen p{margin:0;color:#98989F}
+.lock-screen .pin-input{max-width:280px}
+.lock-screen .btn{max-width:280px;width:100%}
+html[data-fontsize="small"] .bubble{font-size:13.5px!important}
+html[data-fontsize="large"] .bubble{font-size:18px!important}
+html[data-receipts="off"] .tick{visibility:hidden}

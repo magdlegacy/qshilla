@@ -93,7 +93,14 @@
       micDenied: 'يرجى السماح باستخدام الميكروفون من إعدادات الهاتف', noMic: 'التسجيل غير متاح هنا', tooBig: 'التسجيل طويل جدًا', selfSub: 'مساحة خاصة بك', oneToOne: 'محادثة فردية', newGroup: 'مجموعة جديدة',
       addFriend: 'إضافة صديق', addFriendHint: 'اكتب رقم صديقك — إن كان لديه حساب فستُفتح محادثة، وإلا فستُرسَل إليه دعوة.',
       numberPlaceholder: 'رقم الهاتف', openOrInvite: 'فتح المحادثة أو إرسال دعوة',
-      notRegistered: 'هذا الرقم بلا حساب — تم تجهيز الدعوة', sayHi: 'ابدأ المحادثة', status:'الحالات', myStatus:'حالتي', addStatus:'إضافة حالة', statusText:'حالة نصية', statusPhoto:'حالة بصورة', statusHint:'اكتب حالتك…', statusPublish:'نشر الحالة', statusSaved:'تم نشر الحالة', statusFailed:'تعذّر نشر الحالة', statusTap:'اضغط للإضافة', offline:'غير متصل', offlineQueued:'ستُرسَل عند عودة الاتصال', queued:'في الانتظار', sendingQueued:'جارٍ إرسال الرسائل المعلّقة…', backOnline:'عاد الاتصال', statusView:'مشاهدة الحالة', pickHintGroup: 'اختر أكثر من شخص واكتب اسم المجموعة'
+      notRegistered: 'هذا الرقم بلا حساب — تم تجهيز الدعوة', sayHi: 'ابدأ المحادثة', status:'الحالات', myStatus:'حالتي', addStatus:'إضافة حالة', statusText:'حالة نصية', statusPhoto:'حالة بصورة', statusHint:'اكتب حالتك…', statusPublish:'نشر الحالة', statusSaved:'تم نشر الحالة', statusFailed:'تعذّر نشر الحالة', statusTap:'اضغط للإضافة', offline:'غير متصل', offlineQueued:'ستُرسَل عند عودة الاتصال', queued:'في الانتظار', sendingQueued:'جارٍ إرسال الرسائل المعلّقة…', backOnline:'عاد الاتصال', statusView:'مشاهدة الحالة',
+      privacy:'الخصوصية', notifications:'الإشعارات', chatSettings:'المحادثات', storageData:'التخزين والبيانات', appLock:'قفل التطبيق', help:'المساعدة', inviteFriend:'دعوة صديق', about:'عن التطبيق',
+      lastSeenPrivacy:'آخر ظهور ومتصل الآن', profilePhotoPrivacy:'صورة الملف الشخصي', aboutPrivacy:'نبذة عني', statusPrivacy:'الحالة', everyone:'الجميع', myContacts:'جهات اتصالي', nobody:'لا أحد', readReceipts:'مؤشرات قراءة الرسائل', readReceiptsHint:'إظهار علامتي الصح الزرقاوين عند قراءة رسائلك', privacyHint:'تُحفظ اختيارات الخصوصية على هذا الجهاز.',
+      msgNotifications:'إشعارات الرسائل', showPreview:'إظهار معاينة الرسالة', notifSound:'صوت الإشعارات', vibration:'الاهتزاز', groupNotifications:'إشعارات المجموعات', testNotification:'تجربة إشعار', notifHint:'قد يطلب المتصفح أو الهاتف السماح بالإشعارات أول مرة.',
+      enterSend:'الإرسال بزر Enter', fontSize:'حجم خط الرسائل', fontSmall:'صغير', fontMedium:'متوسط', fontLarge:'كبير', mediaAutoDownload:'تنزيل الوسائط تلقائيًا', onWifi:'عند الاتصال بـ Wi-Fi', onMobile:'عند استخدام بيانات الهاتف', keepArchived:'الاحتفاظ بالمحادثات المؤرشفة', chatBackup:'نسخة احتياطية للمحادثات', exportChats:'تصدير نسخة JSON', backupDone:'تم تجهيز النسخة الاحتياطية',
+      storageUsed:'المساحة المستخدمة على هذا الجهاز', clearCache:'مسح ذاكرة التخزين المؤقت', cacheCleared:'تم مسح ذاكرة التخزين المؤقت', chatsCount:'المحادثات', messagesCount:'الرسائل',
+      setPin:'تعيين رمز PIN', changePin:'تغيير رمز PIN', removePin:'إزالة رمز PIN', currentPin:'رمز PIN الحالي', newPin:'رمز PIN جديد (4 إلى 6 أرقام)', confirmPin:'تأكيد رمز PIN', pinSaved:'تم حفظ رمز PIN', pinRemoved:'تمت إزالة رمز PIN', pinWrong:'رمز PIN غير صحيح', pinMismatch:'الرمزان غير متطابقين', pinShort:'اكتب من 4 إلى 6 أرقام', lockAfter:'القفل بعد مغادرة التطبيق', immediately:'فورًا', after1m:'بعد دقيقة', after15m:'بعد 15 دقيقة', after30m:'بعد 30 دقيقة', enterPin:'أدخل رمز PIN', unlock:'فتح', appLocked:'التطبيق مقفل', lockHint:'يُحفظ الرمز مشفرًا على هذا الجهاز فقط.',
+      helpBody:'Q Shilla تطبيق محادثات بسيط: محادثات فردية ومجموعات وحالات ومكالمات. الإعدادات والخلفيات ورمز القفل تُحفظ على هذا الجهاز.', saved:'تم الحفظ', on:'تشغيل', off:'إيقاف', pickHintGroup: 'اختر أكثر من شخص واكتب اسم المجموعة'
     },
     en: {
       tagline: 'Chats with your friends. Simple, no ads.',
@@ -168,7 +175,14 @@
       micDenied: 'Allow the microphone from your phone settings', noMic: 'Recording is not available here', tooBig: 'That recording is too long', selfSub: 'Just for you', oneToOne: 'One to one', newGroup: 'New group',
       addFriend: 'Add a friend', addFriendHint: 'Type your friend\'s number — if they have an account their chat opens, otherwise you send them an invite.',
       numberPlaceholder: 'Mobile number', openOrInvite: 'Open or invite',
-      notRegistered: 'That number has no account — an invite is ready', sayHi: 'Say hi', status:'Status', myStatus:'My status', addStatus:'Add status', statusText:'Text status', statusPhoto:'Photo status', statusHint:'Type your status…', statusPublish:'Post status', statusSaved:'Status posted', statusFailed:'Could not post status', statusTap:'Tap to add', offline:'Offline', offlineQueued:'Will send when you are back online', queued:'Queued', sendingQueued:'Sending queued messages…', backOnline:'Back online', statusView:'View status', pickHintGroup: 'Pick more than one person and name the group'
+      notRegistered: 'That number has no account — an invite is ready', sayHi: 'Say hi', status:'Status', myStatus:'My status', addStatus:'Add status', statusText:'Text status', statusPhoto:'Photo status', statusHint:'Type your status…', statusPublish:'Post status', statusSaved:'Status posted', statusFailed:'Could not post status', statusTap:'Tap to add', offline:'Offline', offlineQueued:'Will send when you are back online', queued:'Queued', sendingQueued:'Sending queued messages…', backOnline:'Back online', statusView:'View status',
+      privacy:'Privacy', notifications:'Notifications', chatSettings:'Chats', storageData:'Storage and data', appLock:'App lock', help:'Help', inviteFriend:'Invite a friend', about:'About',
+      lastSeenPrivacy:'Last seen and online', profilePhotoPrivacy:'Profile photo', aboutPrivacy:'About', statusPrivacy:'Status', everyone:'Everyone', myContacts:'My contacts', nobody:'Nobody', readReceipts:'Read receipts', readReceiptsHint:'Show blue ticks when your messages are read', privacyHint:'Privacy choices are saved on this device.',
+      msgNotifications:'Message notifications', showPreview:'Show message preview', notifSound:'Notification sound', vibration:'Vibration', groupNotifications:'Group notifications', testNotification:'Test notification', notifHint:'Your browser or phone may ask for notification permission the first time.',
+      enterSend:'Enter to send', fontSize:'Message font size', fontSmall:'Small', fontMedium:'Medium', fontLarge:'Large', mediaAutoDownload:'Media auto-download', onWifi:'On Wi-Fi', onMobile:'On mobile data', keepArchived:'Keep chats archived', chatBackup:'Chat backup', exportChats:'Export JSON backup', backupDone:'Backup ready',
+      storageUsed:'Storage used on this device', clearCache:'Clear cache', cacheCleared:'Cache cleared', chatsCount:'Chats', messagesCount:'Messages',
+      setPin:'Set PIN', changePin:'Change PIN', removePin:'Remove PIN', currentPin:'Current PIN', newPin:'New PIN (4 to 6 digits)', confirmPin:'Confirm PIN', pinSaved:'PIN saved', pinRemoved:'PIN removed', pinWrong:'Incorrect PIN', pinMismatch:'PINs do not match', pinShort:'Enter 4 to 6 digits', lockAfter:'Lock after leaving app', immediately:'Immediately', after1m:'After 1 minute', after15m:'After 15 minutes', after30m:'After 30 minutes', enterPin:'Enter PIN', unlock:'Unlock', appLocked:'App locked', lockHint:'The PIN is stored hashed on this device only.',
+      helpBody:'Q Shilla is a simple chat app: private chats, groups, status and calls. Settings, wallpapers and the app PIN are saved on this device.', saved:'Saved', on:'On', off:'Off', pickHintGroup: 'Pick more than one person and name the group'
     }
   };
   let lang = 'en';
@@ -264,6 +278,18 @@
     applyTheme(id);
     try { localStorage.setItem(themeKey(load().me.phone), id); } catch (e) {}
   };
+  /* ---------------- WhatsApp-like settings (device prefs) ---------------- */
+  const PREF_DEFAULTS = { lastSeen:'everyone', photoPrivacy:'everyone', aboutPrivacy:'everyone', statusPrivacy:'everyone', readReceipts:true,
+    notifications:true, notifPreview:true, notifSound:true, vibration:true, groupNotifications:true,
+    enterSend:true, fontSize:'medium', autoWifi:true, autoMobile:false, keepArchived:true, lockHash:'', lockAfter:0 };
+  const prefsKey = () => 'qshilla.prefs.' + (String((load().me || {}).phone || '').replace(/\s+/g,'') || 'guest');
+  const prefs = () => { try { return Object.assign({}, PREF_DEFAULTS, JSON.parse(localStorage.getItem(prefsKey()) || '{}')); } catch(e){ return Object.assign({}, PREF_DEFAULTS); } };
+  const setPref = (k,v) => { const p=prefs(); p[k]=v; try{localStorage.setItem(prefsKey(),JSON.stringify(p));}catch(e){} applyPrefs(); return p; };
+  const applyPrefs = () => { const p=prefs(); document.documentElement.dataset.fontsize=p.fontSize; document.documentElement.dataset.receipts=p.readReceipts?'on':'off'; };
+  let appLocked=false, hiddenAt=0;
+  const pinHash = async (pin) => { const str='qshilla-pin-v1:'+String((load().me||{}).phone||'')+':'+pin; const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str)); return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join(''); };
+  const maybeLockOnBoot = () => { const p=prefs(); if(p.lockHash) appLocked=true; };
+  document.addEventListener('visibilitychange',()=>{ const p=prefs(); if(!p.lockHash) return; if(document.hidden){hiddenAt=Date.now();} else if(hiddenAt && (Date.now()-hiddenAt) >= (Number(p.lockAfter)||0)*1000){ appLocked=true; route(); } });
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -296,6 +322,11 @@
     pause: ic('<rect x="7" y="5" width="3.5" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="13.5" y="5" width="3.5" height="14" rx="1" fill="currentColor" stroke="none"/>'),
     x: ic('<path d="M6 6l12 12M18 6 6 18"/>'),
     palette: ic('<path d="M12 21a9 9 0 1 1 9-9c0 2.3-1.9 3.5-3.7 3.5h-1.6a1.9 1.9 0 0 0-1.4 3.2c.6.7.4 2.3-2.3 2.3z"/><circle cx="7.8" cy="10.4" r="1.15" fill="currentColor" stroke="none"/><circle cx="11.2" cy="7.6" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.4" cy="9" r="1.15" fill="currentColor" stroke="none"/>'),
+    bell: ic('<path d="M18 16v-5a6 6 0 1 0-12 0v5l-2 3h16z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>'),
+    shield: ic('<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>'),
+    db: ic('<ellipse cx="12" cy="5.5" rx="7" ry="2.8"/><path d="M5 5.5v13c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8v-13"/><path d="M5 12c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8"/>'),
+    help: ic('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.2A2.6 2.6 0 1 1 12 12v1.5"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/>'),
+    share: ic('<circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 10.8 15.8 7.2M8.2 13.2l7.6 3.6"/>'),
     arrowOut: ic('<path d="M10 5 3 12l7 7M3 12h12a6 6 0 0 1 6 6v1"/>')
   };
 
@@ -1018,25 +1049,76 @@
     }));
   }
 
+  const setRow=(id,icon,label,sub='')=>`<button class="menu-row set-row" id="${id}">${icon}<span class="set-meta"><b>${label}</b>${sub?`<small>${sub}</small>`:''}</span><span class="sp-chev">${I.back}</span></button>`;
+  const toggleRow=(key,label,hint='')=>{const p=prefs();return `<div class="menu-row set-row"><span class="set-meta"><b>${label}</b>${hint?`<small>${hint}</small>`:''}</span><button class="switch ${p[key]?'on':''}" data-toggle="${key}" role="switch" aria-checked="${!!p[key]}" aria-label="${label}"><i></i></button></div>`;};
+  const choiceRow=(key,label)=>{const p=prefs();const opts=[['everyone',t('everyone')],['contacts',t('myContacts')],['nobody',t('nobody')]];return `<div class="set-choice"><b>${label}</b><div class="seg">${opts.map(o=>`<button class="${p[key]===o[0]?'on':''}" data-choice="${key}:${o[0]}">${o[1]}</button>`).join('')}</div></div>`;};
+  const subHead=(title)=>`<div class="list-head"><div class="row"><div class="brand"><button class="ico-btn" data-nav="#/settings" aria-label="${t('back')}">${I.back}</button><h2>${title}</h2></div></div></div>`;
   function viewSettings() {
+    const p=prefs();
     return `<div class="list-head"><div class="row">
         <div class="brand"><button class="ico-btn" id="backChats" aria-label="${t('back')}">${I.back}</button><h2>${t('options')}</h2></div>
       </div></div>
       <div class="pad">
         <button class="settings-profile" id="goProfile"><span class="avatar g1">${avaHtml((meProfile().name || '?').charAt(0), myAva())}</span><span class="sp-meta"><b>${esc(meProfile().name || t('noName'))}</b><span dir="ltr">${esc(meProfile().phone || '')}</span></span><span class="sp-chev">${I.back}</span></button>
-        <div class="card">
-          <button class="menu-row" id="goDownload">${I.download || I.plus}<span>${t('downloadApp')}</span></button>
-          <button class="menu-row" id="goTheme">${I.palette}<span>${t('themeColor')}</span></button>
-          <button class="menu-row" id="goWall">${I.img}<span>${t('wallpaper')}</span></button>
+        <div class="card set-card">
+          ${setRow('goPrivacy',I.shield,t('privacy'),t(p.lastSeen==='nobody'?'nobody':p.lastSeen==='contacts'?'myContacts':'everyone'))}
+          ${setRow('goLock',I.lock,t('appLock'),p.lockHash?t('on'):t('off'))}
+          ${setRow('goNotif',I.bell,t('notifications'),p.notifications?t('on'):t('off'))}
+          ${setRow('goChatSet',I.chat,t('chatSettings'),t('wallpaper')+' · '+t('fontSize'))}
+          ${setRow('goTheme',I.palette,t('themeColor'))}
+          ${setRow('goWall',I.img,t('wallpaper'))}
+          ${setRow('goStorage',I.db,t('storageData'))}
+          ${setRow('goLang',I.globe || I.search,t('language'),lang==='ar'?t('arabic'):t('english'))}
+        </div>
+        <div class="card set-card">
+          ${setRow('goInvite',I.share,t('inviteFriend'))}
+          ${setRow('goHelp',I.help,t('help'),t('about'))}
+          ${setRow('goDownload',I.download || I.plus,t('downloadApp'))}
           <button class="menu-row" id="goUnarchive">${I.file}<span>${t('showArchived')}</span></button>
-          <button class="menu-row" id="goLang">${I.globe || I.search}<span>${t('language')}</span></button>
         </div>
-        <div class="card">
-          <button class="menu-row danger" id="doLogout">${I.lock}<span>${t('logout')}</span></button>
-        </div>
+        <div class="card"><button class="menu-row danger" id="doLogout">${I.lock}<span>${t('logout')}</span></button></div>
         <p class="hint center">Q Shilla — ${t('version')} 1.0.9</p>
       </div>${tabbar('settings')}`;
   }
+  function viewPrivacy(){return subHead(t('privacy'))+`<div class="pad"><div class="card set-card">${choiceRow('lastSeen',t('lastSeenPrivacy'))}${choiceRow('photoPrivacy',t('profilePhotoPrivacy'))}${choiceRow('aboutPrivacy',t('aboutPrivacy'))}${choiceRow('statusPrivacy',t('statusPrivacy'))}${toggleRow('readReceipts',t('readReceipts'),t('readReceiptsHint'))}</div><p class="hint">${t('privacyHint')}</p></div>`+tabbar('settings');}
+  function viewNotif(){return subHead(t('notifications'))+`<div class="pad"><div class="card set-card">${toggleRow('notifications',t('msgNotifications'))}${toggleRow('notifPreview',t('showPreview'))}${toggleRow('notifSound',t('notifSound'))}${toggleRow('vibration',t('vibration'))}${toggleRow('groupNotifications',t('groupNotifications'))}</div><button class="btn" id="testNotif">${t('testNotification')}</button><p class="hint" style="margin-top:12px">${t('notifHint')}</p></div>`+tabbar('settings');}
+  function viewChatSet(){const p=prefs();const fonts=[['small',t('fontSmall')],['medium',t('fontMedium')],['large',t('fontLarge')]];
+    return subHead(t('chatSettings'))+`<div class="pad"><div class="card set-card">${setRow('goWall2',I.img,t('wallpaper'))}${setRow('goTheme2',I.palette,t('themeColor'))}${toggleRow('enterSend',t('enterSend'))}<div class="set-choice"><b>${t('fontSize')}</b><div class="seg">${fonts.map(o=>`<button class="${p.fontSize===o[0]?'on':''}" data-choice="fontSize:${o[0]}">${o[1]}</button>`).join('')}</div></div>${toggleRow('keepArchived',t('keepArchived'))}</div>
+    <div class="card set-card"><p class="hint" style="padding:12px 6px 4px">${t('mediaAutoDownload')}</p>${toggleRow('autoWifi',t('onWifi'))}${toggleRow('autoMobile',t('onMobile'))}</div>
+    <div class="card"><h3>${t('chatBackup')}</h3><button class="btn" id="exportChats">${t('exportChats')}</button></div></div>`+tabbar('settings');}
+  function viewStorage(){let bytes=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);bytes+=(k.length+(localStorage.getItem(k)||'').length)*2;}}catch(e){}
+    const chats=load().chats||[];const msgs=chats.reduce((a,c)=>a+(c.msgs||[]).length,0);const mb=(bytes/1048576).toFixed(2);
+    return subHead(t('storageData'))+`<div class="pad"><div class="card"><h3>${t('storageUsed')}</h3><p class="storage-big" dir="ltr">${mb} MB</p><p class="hint">${t('chatsCount')}: ${chats.length} · ${t('messagesCount')}: ${msgs}</p><button class="btn ghost" id="clearCache">${t('clearCache')}</button></div></div>`+tabbar('settings');}
+  function viewAppLock(){const p=prefs();const times=[[0,t('immediately')],[60,t('after1m')],[900,t('after15m')],[1800,t('after30m')]];
+    return subHead(t('appLock'))+`<div class="pad"><div class="card"><h3>${p.lockHash?t('changePin'):t('setPin')}</h3><p class="hint">${t('lockHint')}</p>
+    ${p.lockHash?`<input id="curPin" class="input pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="${t('currentPin')}">`:''}
+    <input id="newPin" class="input pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="${t('newPin')}">
+    <input id="confPin" class="input pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="${t('confirmPin')}">
+    <button class="btn" id="savePin">${t('save')}</button>
+    ${p.lockHash?`<button class="btn ghost danger-btn" id="removePin" style="margin-top:10px">${t('removePin')}</button>`:''}</div>
+    <div class="card set-card"><div class="set-choice"><b>${t('lockAfter')}</b><div class="seg seg-wrap">${times.map(o=>`<button class="${Number(p.lockAfter)===o[0]?'on':''}" data-choice="lockAfter:${o[0]}">${o[1]}</button>`).join('')}</div></div></div></div>`+tabbar('settings');}
+  function viewHelp(){return subHead(t('help'))+`<div class="pad"><div class="card"><h3>Q Shilla</h3><p class="hint">${t('helpBody')}</p><p class="hint">${t('version')} 1.0.9</p><button class="btn" id="goInvite2">${t('inviteFriend')}</button></div></div>`+tabbar('settings');}
+  function viewLock(){return `<div class="lock-screen"><img class="auth-icon" src="icons/emerald512.png" alt=""><h2>${t('appLocked')}</h2><p>${t('enterPin')}</p><input id="unlockPin" class="input pin-input" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN"><button class="btn" id="unlockBtn">${t('unlock')}</button></div>`;}
+  function wireSubSettings(){
+    $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>go('#/'+b.dataset.tab)));
+    $$('[data-nav]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.nav)));
+    $$('[data-toggle]').forEach(b=>b.addEventListener('click',async()=>{const k=b.dataset.toggle;const v=!prefs()[k];setPref(k,v);if(k==='notifications'&&v&&'Notification' in window&&Notification.permission==='default'){try{await Notification.requestPermission();}catch(e){}}route();toast(t('saved'));}));
+    $$('[data-choice]').forEach(b=>b.addEventListener('click',()=>{const [k,v]=b.dataset.choice.split(':');setPref(k,k==='lockAfter'?Number(v):v);route();toast(t('saved'));}));
+    const nav=(id,h)=>{const el=$(id);if(el)el.addEventListener('click',()=>go(h));};
+    nav('#goWall2','#/wall');nav('#goTheme2','#/theme');
+    const tn=$('#testNotif');if(tn)tn.addEventListener('click',async()=>{const p=prefs();if(p.vibration&&navigator.vibrate)navigator.vibrate(120);if('Notification' in window){if(Notification.permission==='default'){try{await Notification.requestPermission();}catch(e){}}if(Notification.permission==='granted'){new Notification('Q Shilla',{body:p.notifPreview?(lang==='ar'?'هذه تجربة إشعار':'This is a test notification'):'Q Shilla',icon:'icons/emerald192.png'});return;}}toast('Q Shilla');});
+    const ex=$('#exportChats');if(ex)ex.addEventListener('click',()=>{const data={app:'Q Shilla',exportedAt:new Date().toISOString(),me:{name:(load().me||{}).name||'',phone:(load().me||{}).phone||''},chats:(load().chats||[]).map(c=>({id:c.id,type:c.type,name:titleOf(c),messages:(c.msgs||[]).map(m=>({from:m.from,type:m.type,text:m.text||m.cap||'',ts:m.ts}))}))};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='qshilla-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast(t('backupDone'));});
+    const cc=$('#clearCache');if(cc)cc.addEventListener('click',async()=>{try{if('caches' in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}}catch(e){}toast(t('cacheCleared'));route();});
+    const inv=$('#goInvite2');if(inv)inv.addEventListener('click',shareInvite);
+    const sp=$('#savePin');if(sp)sp.addEventListener('click',async()=>{const p=prefs();const cur=($('#curPin')||{}).value||'';const np=($('#newPin')||{}).value||'';const cf=($('#confPin')||{}).value||'';
+      if(p.lockHash && await pinHash(cur)!==p.lockHash)return toast(t('pinWrong'));
+      if(!/^\d{4,6}$/.test(np))return toast(t('pinShort'));
+      if(np!==cf)return toast(t('pinMismatch'));
+      setPref('lockHash',await pinHash(np));toast(t('pinSaved'));route();});
+    const rp=$('#removePin');if(rp)rp.addEventListener('click',async()=>{const cur=($('#curPin')||{}).value||'';if(await pinHash(cur)!==prefs().lockHash)return toast(t('pinWrong'));setPref('lockHash','');appLocked=false;toast(t('pinRemoved'));route();});
+  }
+  function shareInvite(){const text=t('inviteText');try{if(window.QContacts&&window.QContacts.share)window.QContacts.share(text);else if(navigator.share)navigator.share({text});else{navigator.clipboard.writeText(text);toast(t('linkCopied'));}}catch(e){toast(t('cantShare'));}}
+  function wireLock(){const btn=$('#unlockBtn'),inp=$('#unlockPin');const goUnlock=async()=>{if(await pinHash((inp||{}).value||'')===prefs().lockHash){appLocked=false;route();}else{toast(t('pinWrong'));if(inp){inp.value='';inp.focus();}}};if(btn)btn.addEventListener('click',goUnlock);if(inp){inp.focus();inp.addEventListener('keydown',e=>{if(e.key==='Enter')goUnlock();});}}
 
   function wireSettings() {
     $$('[data-tab]').forEach((b) => b.addEventListener('click', () => go('#/' + b.dataset.tab)));
@@ -1057,6 +1139,9 @@
       toast(t('archivedShown'));
       go('#/chats');
     });
+    const navS=(id,h)=>{const el=$(id);if(el)el.addEventListener('click',()=>go(h));};
+    navS('#goPrivacy','#/privacy');navS('#goLock','#/applock');navS('#goNotif','#/notifications');navS('#goChatSet','#/chatsettings');navS('#goStorage','#/storage');navS('#goHelp','#/help');
+    const inv=$('#goInvite');if(inv)inv.addEventListener('click',shareInvite);
     const lg = $('#goLang');
     if (lg) lg.addEventListener('click', () => go('#/language'));
     const lo = $('#doLogout');
@@ -1632,6 +1717,8 @@
     if (ap) ap.classList.toggle('chat-open', (location.hash || '').indexOf('#/chat/') === 0);
     const h = location.hash || '#/auth';
     const app = $('#app');
+    applyPrefs();
+    if (appLocked && prefs().lockHash && !h.startsWith('#/auth')) { app.innerHTML=viewLock(); wireLock(); return; }
     if (h.startsWith('#/chat/')) {
       app.innerHTML = viewChat(h.slice(7));
       wireChat(h.slice(7));
@@ -1641,6 +1728,12 @@
     } else if (h.startsWith('#/language')) {
       app.innerHTML = viewLanguage();
       wireLanguage();
+    } else if (h.startsWith('#/privacy')) { app.innerHTML=viewPrivacy(); wireSubSettings();
+    } else if (h.startsWith('#/notifications')) { app.innerHTML=viewNotif(); wireSubSettings();
+    } else if (h.startsWith('#/chatsettings')) { app.innerHTML=viewChatSet(); wireSubSettings();
+    } else if (h.startsWith('#/storage')) { app.innerHTML=viewStorage(); wireSubSettings();
+    } else if (h.startsWith('#/applock')) { app.innerHTML=viewAppLock(); wireSubSettings();
+    } else if (h.startsWith('#/help')) { app.innerHTML=viewHelp(); wireSubSettings();
     } else if (h.startsWith('#/settings')) {
       app.innerHTML = viewSettings();
       wireSettings();
@@ -2091,7 +2184,7 @@
       send({ from: 'me', type: 'text', text: v });
     };
     txt.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); doSend(); }
+      if (e.key === 'Enter' && !e.shiftKey && prefs().enterSend) { e.preventDefault(); doSend(); }
     });
     if (btnSend) btnSend.addEventListener('click', doSend);
 
@@ -2285,7 +2378,12 @@
     if (refreshTimer) return;
     refreshTimer = setTimeout(async () => {
       refreshTimer = null;
+      const beforeMsgs=(state&&state.chats||[]).reduce((a,c)=>a+(c.msgs||[]).filter(m=>m.from!=='me').length,0);
       await refreshState();
+      const afterMsgs=(state&&state.chats||[]).reduce((a,c)=>a+(c.msgs||[]).filter(m=>m.from!=='me').length,0);
+      if(afterMsgs>beforeMsgs){const p=prefs();const lastChat=(state.chats||[]).slice().sort((a,b)=>lastOf(b).ts-lastOf(a).ts)[0];const isGroup=lastChat&&lastChat.type==='group';
+        if(p.notifications&&(!isGroup||p.groupNotifications)){if(p.vibration&&navigator.vibrate)navigator.vibrate(120);
+          if(document.hidden&&'Notification' in window&&Notification.permission==='granted'){try{new Notification(lastChat?titleOf(lastChat):'Q Shilla',{body:p.notifPreview&&lastChat?preview(lastOf(lastChat)):'Q Shilla',icon:'icons/emerald192.png'});}catch(e){}}}}
       const h = location.hash || '';
       if (h.startsWith('#/chat/') || h.startsWith('#/chats')) route();
     }, 300);
@@ -2298,7 +2396,7 @@
   try { const b = localStorage.getItem('qshilla.bubble'); if (b) document.documentElement.dataset.bubble = b; } catch (e) {}
   applyBubble(savedBubble());
   applyWall(savedWall());
-  loadLang();
+  loadLang(); applyPrefs();
   window.addEventListener('hashchange', route);
   if (LIVE) {
     sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true } });
@@ -2307,7 +2405,7 @@
       let data=null; try{ data=await Promise.race([sb.auth.getSession().then(r=>r.data),new Promise(r=>setTimeout(()=>r(null),2500))]); }catch(e){}
       if ((!data || !data.session) && loadCache()) {
         if (!location.hash || location.hash === '#/auth') location.hash = '#/chats';
-        route(); paintNet(); flushOutbox(); return;
+        maybeLockOnBoot(); route(); paintNet(); flushOutbox(); return;
       }
       if (data && data.session) {
         await refreshState();
@@ -2316,7 +2414,7 @@
       } else if (!location.hash) {
         location.hash = '#/auth';
       }
-      route();
+      maybeLockOnBoot(); route();
     })();
   } else {
     if (!location.hash) location.hash = '#/auth';
