@@ -3,86 +3,97 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#121316">
+<meta name="theme-color" content="#000000">
 <title>تحميل Q Shilla — تطبيق المحادثات للأندرويد</title>
-<meta name="description" content="حمّل Q Shilla على موبايلك: تطبيق محادثات عربي بسيط، ٢٣١ كيلوبايت، يعمل على أندرويد من غير خدمات جوجل.">
+<meta name="description" content="حمّل Q Shilla على هاتفك: محادثات ومجموعات وحالات ومكالمات، في تطبيق عربي بسيط وسريع.">
+<link rel="canonical" href="https://magdlegacy.github.io/qshilla/download.html">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Q Shilla">
 <meta property="og:locale" content="ar_EG">
+<meta property="og:title" content="تحميل Q Shilla — Q Chats">
+<meta property="og:description" content="حمّل Q Shilla على هاتفك: محادثات ومجموعات وحالات ومكالمات، في تطبيق عربي بسيط وسريع.">
 <meta property="og:url" content="https://magdlegacy.github.io/qshilla/download.html">
-<meta property="og:title" content="تحميل Q Shilla — تطبيق المحادثات للأندرويد">
-<meta property="og:description" content="حمّل Q Shilla على موبايلك: تطبيق محادثات عربي بسيط، ٢٣١ كيلوبايت، يعمل على أندرويد من غير خدمات جوجل.">
-<meta property="og:image" content="https://magdlegacy.github.io/qshilla/og-image-2.png">
-<meta property="og:image:secure_url" content="https://magdlegacy.github.io/qshilla/og-image-2.png">
-<meta property="og:image:type" content="image/png">
+<meta property="og:image" content="https://magdlegacy.github.io/qshilla/og-image.jpg">
+<meta property="og:image:secure_url" content="https://magdlegacy.github.io/qshilla/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Q Shilla — تطبيق المحادثات">
+<meta property="og:image:alt" content="Q Shilla — Q Chats">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="تحميل Q Shilla — تطبيق المحادثات للأندرويد">
-<meta name="twitter:description" content="حمّل Q Shilla على موبايلك: تطبيق محادثات عربي بسيط، ٢٣١ كيلوبايت، يعمل على أندرويد من غير خدمات جوجل.">
-<meta name="twitter:image" content="https://magdlegacy.github.io/qshilla/og-image-2.png">
-<link rel="icon" type="image/png" sizes="192x192" href="icons/q192.png">
-<link rel="stylesheet" href="styles.css">
+<meta name="twitter:title" content="تحميل Q Shilla — Q Chats">
+<meta name="twitter:description" content="حمّل Q Shilla على هاتفك: محادثات ومجموعات وحالات ومكالمات، في تطبيق عربي بسيط وسريع.">
+<meta name="twitter:image" content="https://magdlegacy.github.io/qshilla/og-image.jpg">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/emerald192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/emerald180.png">
 <style>
-  .dl{max-width:520px;margin:0 auto;padding:calc(26px + env(safe-area-inset-top,0px)) 18px calc(28px + env(safe-area-inset-bottom,0px))}
-  .dl-head{display:flex;align-items:center;gap:14px;margin-bottom:22px}
-  .dl-head img{width:72px;height:72px;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
-  .dl-head h1{margin:0;font-size:22px;font-weight:800}
-  .dl-head p{margin:4px 0 0;color:var(--txt2);font-size:13px}
-  .dl-meta{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
-  .chip{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12.5px;color:var(--txt2)}
-  .dl-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:56px;border-radius:16px;
-    background:linear-gradient(160deg,var(--accent-d),var(--accent-dd));color:var(--accent-ink);
-    font-size:17px;font-weight:800;text-decoration:none;box-shadow:0 10px 26px rgba(76,195,240,.22)}
-  .dl-btn:active{transform:scale(.99)}
-  .dl-note{margin:12px 0 26px;color:var(--txt3);font-size:12.5px;text-align:center}
-  h2{font-size:15px;margin:0 0 10px}
-  ol{margin:0 0 22px;padding-inline-start:20px;color:var(--txt);font-size:14px;line-height:2}
-  ol li::marker{color:var(--accent);font-weight:700}
-  .box{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:18px}
-  .box p{margin:0;color:var(--txt2);font-size:13px;line-height:1.9}
-  .back{display:block;text-align:center;color:var(--accent);text-decoration:none;font-size:14px;font-weight:600;padding:10px}
-  .ver{color:var(--txt3);font-size:11.5px;text-align:center;margin-top:18px}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:#000;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+    min-height:100dvh;background-image:radial-gradient(120% 70% at 50% -10%,rgba(37,211,102,.20),transparent 60%)}
+  .dl{max-width:520px;margin:0 auto;padding:calc(22px + env(safe-area-inset-top,0px)) 18px calc(30px + env(safe-area-inset-bottom,0px))}
+  .card{display:block;width:100%;height:auto;border-radius:22px;border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 18px 44px rgba(0,0,0,.65)}
+  .head{display:flex;align-items:center;gap:14px;margin:24px 2px 6px}
+  .head img{width:64px;height:64px;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.55)}
+  .head h1{margin:0;font-size:30px;font-weight:800;letter-spacing:.2px}
+  .head h1 .q{background:linear-gradient(135deg,#7bf1a8,#25d366 55%,#128c7e);
+    -webkit-background-clip:text;background-clip:text;color:transparent;font-style:italic}
+  .head p{margin:3px 0 0;color:#aebac1;font-size:14px}
+  .meta{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 20px}
+  .chip{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);border-radius:999px;
+    padding:6px 12px;font-size:12.5px;color:#d7dee2;backdrop-filter:blur(8px)}
+  .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:58px;border-radius:18px;
+    background:linear-gradient(160deg,#2ee06f,#25d366 45%,#128c7e);color:#04240f;
+    font-size:18px;font-weight:800;text-decoration:none;box-shadow:0 12px 30px rgba(37,211,102,.30)}
+  .btn:active{transform:scale(.99)}
+  .note{margin:12px 0 28px;color:#8696a0;font-size:12.5px;text-align:center;line-height:1.8}
+  h2{font-size:16px;margin:0 2px 10px}
+  ol{margin:0 0 22px;padding-inline-start:22px;color:#e9edef;font-size:14.5px;line-height:2.05}
+  ol li::marker{color:#25d366;font-weight:700}
+  .box{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.11);border-radius:18px;padding:14px 16px;margin-bottom:18px}
+  .box p{margin:0;color:#aebac1;font-size:13.5px;line-height:1.95}
+  .back{display:block;text-align:center;color:#25d366;text-decoration:none;font-size:15px;font-weight:700;padding:10px}
+  .ver{color:#667781;font-size:11.5px;text-align:center;margin-top:16px}
 </style>
 </head>
 <body>
-<div class="dl">
-  <div class="dl-head">
-    <img src="icons/q192.png" alt="Q Shilla">
+<main class="dl">
+  <img class="card" src="og-image.jpg" alt="Q Shilla — Q Chats" width="1200" height="630">
+
+  <div class="head">
+    <img src="icons/emerald192.png" alt="Q Shilla">
     <div>
-      <h1>Q Shilla</h1>
+      <h1><span class="q">Q</span> Shilla</h1>
       <p>تطبيق المحادثات، نسخة الأندرويد</p>
     </div>
   </div>
 
-  <div class="dl-meta">
+  <div class="meta">
     <span class="chip">الإصدار 1.0.9</span>
-    <span class="chip">٢٣١ كيلوبايت</span>
-    <span class="chip">أندرويد ٥ وأحدث</span>
+    <span class="chip">أندرويد</span>
     <span class="chip">من غير خدمات جوجل</span>
   </div>
 
-  <a class="dl-btn" href="qshilla-1.0.9.apk" download="qshilla-1.0.9.apk">
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
+  <a class="btn" href="qshilla-1.0.9.apk" download="qshilla-1.0.9.apk">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>
     حمّل التطبيق
   </a>
-  <p class="dl-note">ملف واحد، مش محتاج متجر ولا حساب جوجل.</p>
+  <p class="note">ملف واحد، لا يحتاج إلى متجر ولا إلى حساب جوجل.</p>
 
   <h2>خطوات التثبيت</h2>
   <ol>
-    <li>دوس «حمّل التطبيق» فوق واستنى الملف ينزل.</li>
-    <li>لو الموبايل سأل «السماح بالتثبيت من المتصفح»؟ دوس سماح.</li>
-    <li>افتح الملف من إشعار التنزيل أو من مجلد Downloads.</li>
-    <li>دوس «تثبيت»، وبعدها افتح التطبيق وسجّل باسمك ورقمك وباسورد.</li>
+    <li>اضغط «حمّل التطبيق» وانتظر نزول الملف.</li>
+    <li>إذا سأل الهاتف عن السماح بالتثبيت من المتصفح، اضغط «سماح».</li>
+    <li>افتح الملف من إشعار التنزيل أو من مجلد التنزيلات.</li>
+    <li>اضغط «تثبيت»، ثم افتح التطبيق وسجّل باسمك ورقم هاتفك.</li>
   </ol>
 
   <div class="box">
-    <p>التطبيق بيشتغل على هواوي وأي أندرويد من غير خدمات جوجل، لأن كل حاجة جواه بتعتمد على متصفح النظام. لو ظهرت رسالة إن الملف من مصدر غير معروف، دي رسالة عادية لأي تطبيق مش من المتجر.</p>
+    <p>يعمل التطبيق على هواوي وأي هاتف أندرويد من غير خدمات جوجل. إذا ظهرت رسالة أن الملف من مصدر غير معروف، فهي رسالة عادية لأي تطبيق خارج المتجر.</p>
   </div>
 
-  <a class="back" href="./">افتح النسخة اللي في المتصفح</a>
-  <p class="ver">الإصدار 1.0.9 — ٢٨ ديسمبر ٢٠٢٦</p>
-</div>
+  <a class="back" href="./">افتح النسخة التي في المتصفح</a>
+  <p class="ver">الإصدار 1.0.9</p>
+</main>
 </body>
 </html>
