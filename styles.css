@@ -1631,17 +1631,22 @@ html[data-appearance="dark"] .app.chat-open .day{background:rgba(22,40,63,.94)!i
 /* ---------- Chat header: floating rounded, bigger, emerald light / navy dark ---------- */
 .app.chat-open .conv-head{
   margin:calc(10px + env(safe-area-inset-top,0px)) 12px 8px!important;
-  padding:12px 14px!important;
-  gap:12px!important;min-height:76px;align-items:center;
-  border-radius:32px!important;
-  position:relative;z-index:5;overflow:hidden;
+  padding:16px 16px!important;
+  gap:14px!important;min-height:90px;align-items:center;
+  border-radius:36px!important;
+  position:relative;z-index:5;overflow:hidden!important;
+  clip-path:inset(0 round 36px);
+  -webkit-clip-path:inset(0 round 36px);
+  background-clip:padding-box!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  isolation:isolate;transform:translateZ(0);
   box-shadow:0 16px 36px -16px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.22)!important;
 }
-.app.chat-open .conv-head .avatar,.app.chat-open .conv-head .avatar.sm{width:50px!important;height:50px!important;font-size:19px!important;flex:0 0 50px}
-.app.chat-open .conv-head .nm{font-size:19px!important;font-weight:700!important;line-height:1.25}
-.app.chat-open .conv-head .st{font-size:14px!important;margin-top:3px!important}
-.app.chat-open .conv-head .ico-btn{width:44px!important;height:44px!important}
-.app.chat-open .conv-head .ico-btn svg{width:25px;height:25px}
+.app.chat-open .conv-head .avatar,.app.chat-open .conv-head .avatar.sm{width:58px!important;height:58px!important;font-size:22px!important;flex:0 0 58px}
+.app.chat-open .conv-head .nm{font-size:21px!important;font-weight:700!important;line-height:1.25}
+.app.chat-open .conv-head .st{font-size:15px!important;margin-top:3px!important}
+.app.chat-open .conv-head .ico-btn{width:48px!important;height:48px!important}
+.app.chat-open .conv-head .ico-btn svg{width:27px;height:27px}
 html[data-appearance="light"] .app.chat-open .conv-head{
   background:linear-gradient(135deg,#12B981 0%,#0A9D6E 48%,#047857 100%)!important;
   border:.5px solid rgba(4,80,55,.35)!important;color:#fff;
@@ -1659,5 +1664,35 @@ html[data-appearance="dark"] .app.chat-open .conv-head .st,
 html[data-appearance="dark"] .app.chat-open .conv-head .st.off{color:#A9C3E4!important}
 html[data-appearance="dark"] .app.chat-open .conv-head .ico-btn{color:#EAF2FF!important}
 
-.conv-head .back-btn{position:relative;z-index:6;pointer-events:auto;touch-action:manipulation;flex:0 0 44px}
+.conv-head .back-btn{position:relative;z-index:6;pointer-events:auto;touch-action:manipulation;flex:0 0 48px}
 .conv-head .back-btn svg{pointer-events:none}
+
+/* ---------- Bigger, clearer chat bubbles: text breathes ---------- */
+.msgs{gap:10px!important;padding:16px 14px 12px!important}
+.bubble{
+  max-width:86%!important;
+  padding:13px 16px 11px!important;
+  border-radius:22px!important;
+  font-size:17.5px!important;font-weight:500!important;
+  line-height:1.65!important;letter-spacing:.1px;
+}
+html[data-fontsize="small"] .bubble{font-size:15.5px!important}
+html[data-fontsize="large"] .bubble{font-size:20px!important;line-height:1.7!important}
+.bubble .meta{font-size:12px!important;margin-top:6px!important;gap:5px!important}
+.bubble .sender{font-size:13.5px!important;margin-bottom:5px!important}
+.bubble .tick .icon{width:17px!important;height:17px!important}
+.bubble.img{padding:6px 6px 9px!important;border-radius:22px!important}
+.bubble.img img{max-width:284px!important;border-radius:17px!important}
+.bubble.img .cap{font-size:15.5px!important;line-height:1.6;padding:9px 6px 0!important}
+.bubble.voice{padding:11px 14px 9px!important;min-width:224px!important}
+.bubble .quote{font-size:15px!important;line-height:1.55;padding:9px 11px!important;margin-bottom:8px!important;border-radius:12px!important}
+.day{font-size:12.5px!important;padding:6px 14px!important;margin:8px 0 12px!important}
+.typing{padding:14px 18px!important;border-radius:22px!important}
+html[data-appearance="light"] .bubble.out{border-bottom-right-radius:8px!important}
+html[dir="rtl"][data-appearance="light"] .bubble.out{border-bottom-right-radius:22px!important;border-bottom-left-radius:8px!important}
+html[data-appearance="light"] .bubble.in{border-bottom-left-radius:8px!important}
+html[dir="rtl"][data-appearance="light"] .bubble.in{border-bottom-left-radius:22px!important;border-bottom-right-radius:8px!important}
+html[data-appearance="dark"] .bubble.out{border-bottom-right-radius:8px!important}
+html[dir="rtl"][data-appearance="dark"] .bubble.out{border-bottom-right-radius:22px!important;border-bottom-left-radius:8px!important}
+html[data-appearance="dark"] .bubble.in{border-bottom-left-radius:8px!important}
+html[dir="rtl"][data-appearance="dark"] .bubble.in{border-bottom-left-radius:22px!important;border-bottom-right-radius:8px!important}
