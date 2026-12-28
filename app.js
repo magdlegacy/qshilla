@@ -223,9 +223,10 @@
 
   /* ---------------- helpers ---------------- */
   const chatOf = (id) => load().chats.find((c) => c.id === id);
-  const titleOf = (c) => (c.type === 'group' ? c.name : load().users[c.members[0]].name);
-  const avatarOf = (c) => (c.type === 'group' ? 'g1' : load().users[c.members[0]].g);
-  const initialOf = (c) => (c.type === 'group' ? '' : load().users[c.members[0]].name.trim().charAt(0));
+  const otherOf = (c) => (c.type === 'group' ? null : (load().users[c.members[0]] || { name: 'بدون اسم', g: 'g2' }));
+  const titleOf = (c) => (c.type === 'group' ? c.name : (otherOf(c).name || 'بدون اسم'));
+  const avatarOf = (c) => (c.type === 'group' ? 'g1' : (otherOf(c).g || 'g2'));
+  const initialOf = (c) => (c.type === 'group' ? '' : String(otherOf(c).name || '').trim().charAt(0));
   const isPhoneName = (t) => /^[0-9+\s-]+$/.test(String(t || '').trim());
   const avInner = (c) => {
     if (c.type === 'group') return I.users.replace('class="icon"', 'class="icon grp-ico"');
@@ -595,12 +596,12 @@
         const mine = l && l.from === 'me';
         return `
         <div class="chat-item ${c.unread ? 'unread' : ''}" data-open="${c.id}">
-          <div class="avatar ${avatarOf(c)}">${avInner(c)}${c.type === 'dm' && load().users[c.members[0]].on ? '<i class="dot"></i>' : ''}</div>
+          <div class="avatar ${avatarOf(c)}">${avInner(c)}${c.type === 'dm' && (load().users[c.members[0]] || {}).on ? '<i class="dot"></i>' : ''}</div>
           <div class="body">
             <div class="top"><span class="nm">${esc(titleOf(c))}</span><span class="tm">${l ? shortTime(l.ts) : ''}</span></div>
             <div class="last">
               ${mine ? `<span class="tick">${l.status === 'read' ? I.checks : I.check}</span>` : ''}
-              ${c.type === 'group' && !mine && l ? `<em>${esc(load().users[l.from].name.split(' ')[0])}:</em>` : ''}
+              ${c.type === 'group' && !mine && l ? `<em>${esc(((load().users[l.from] || {}).name || '').split(' ')[0])}:</em>` : ''}
               <span>${esc(preview(l))}</span>
             </div>
           </div>
