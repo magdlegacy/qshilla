@@ -889,7 +889,6 @@
       <div class="row">
         <div class="brand"><div class="mark">${qMark()}</div><h2>${APP.name}</h2></div>
         <div class="acts">
-          <button class="ico-btn" id="btnTheme" aria-label="المظهر">${I.palette}</button>
           <button class="ico-btn" id="btnSearch" aria-label="بحث">${I.search}</button>
           <button class="ico-btn" id="btnMore" aria-label="تحميل التطبيق">${I.dots}</button>
         </div>
