@@ -25,8 +25,8 @@
       yourName: 'اسمك', mobile: 'رقم الموبايل', login: 'دخول',
       free: 'مجاني بالكامل', noFees: 'بلا رسوم', yourData: 'بياناتك ملكك',
       searchChats: 'ابحث في المحادثات', greet: 'أهلاً',
-      tabChats: 'المحادثات', tabNumbers: 'جهات الاتصال',
-      profile: 'الملف الشخصي', appearance: 'المظهر', options: 'خيارات',
+      tabChats: 'المحادثات', tabNumbers: 'جهات الاتصال', tabSettings: 'الإعدادات', filterAll: 'الكل', filterUnread: 'غير المقروءة', filterGroups: 'المجموعات',
+      profile: 'الملف الشخصي', appearance: 'المظهر', options: 'الإعدادات',
       profileHint: 'الاسم الذي يظهر لأصدقائك', saveName: 'حفظ الاسم',
       downloadApp: 'تحميل التطبيق للأندرويد', themeColor: 'المظهر واللون', logout: 'تسجيل الخروج',
       language: 'اللغة', arabic: 'العربية', english: 'English', currentLanguage: 'لغة التطبيق',
@@ -100,8 +100,8 @@
       yourName: 'Your name', mobile: 'Mobile number', login: 'Sign in',
       free: 'Completely free', noFees: 'No fees', yourData: 'Your data is yours',
       searchChats: 'Search chats', greet: 'Hi',
-      tabChats: 'Chats', tabNumbers: 'Contacts',
-      profile: 'Profile', appearance: 'Appearance', options: 'Options',
+      tabChats: 'Chats', tabNumbers: 'Contacts', tabSettings: 'Settings', filterAll: 'All', filterUnread: 'Unread', filterGroups: 'Groups',
+      profile: 'Profile', appearance: 'Appearance', options: 'Settings',
       profileHint: 'The name your friends see', saveName: 'Save name',
       downloadApp: 'Download the Android app', themeColor: 'Theme & colour', logout: 'Sign out',
       language: 'Language', arabic: 'العربية', english: 'English', currentLanguage: 'App language',
@@ -587,7 +587,7 @@
   }
 
   function wireContacts() {
-    $$('[data-tab]').forEach((b) => b.addEventListener('click', () => go(b.dataset.tab === 'contacts' ? '#/contacts' : '#/chats')));
+    $$('[data-tab]').forEach((b) => b.addEventListener('click', () => go('#/' + b.dataset.tab)));
     const allow = $('#allowContacts');
     if (allow) allow.addEventListener('click', () => {
       if (!hasBridge()) return;
@@ -643,6 +643,7 @@
     return `<div class="tabbar">
       <button class="tab ${active === 'chats' ? 'on' : ''}" data-tab="chats">${I.chat}<span>${t('tabChats')}</span></button>
       <button class="tab ${active === 'contacts' ? 'on' : ''}" data-tab="contacts">${I.users}<span>${t('tabNumbers')}</span></button>
+      <button class="tab ${active === 'settings' ? 'on' : ''}" data-tab="settings">${I.dots}<span>${t('tabSettings')}</span></button>
     </div>`;
   }
 
@@ -965,10 +966,11 @@
         </div>
         <input type="file" id="avaFile" accept="image/*" hidden>
         <input type="file" id="avaCam" accept="image/*" capture="environment" hidden>
-      </div>`;
+      </div>${tabbar('settings')}`;
   }
 
   function wireProfile() {
+    $$('[data-tab]').forEach((b) => b.addEventListener('click', () => go('#/' + b.dataset.tab)));
     const back = $('#backChats');
     if (back) back.addEventListener('click', () => go('#/chats'));
     const av = $('#avaBtn');
@@ -1021,6 +1023,7 @@
         <div class="brand"><button class="ico-btn" id="backChats" aria-label="${t('back')}">${I.back}</button><h2>${t('options')}</h2></div>
       </div></div>
       <div class="pad">
+        <button class="settings-profile" id="goProfile"><span class="avatar g1">${avaHtml((meProfile().name || '?').charAt(0), myAva())}</span><span class="sp-meta"><b>${esc(meProfile().name || t('noName'))}</b><span dir="ltr">${esc(meProfile().phone || '')}</span></span><span class="sp-chev">${I.back}</span></button>
         <div class="card">
           <button class="menu-row" id="goDownload">${I.download || I.plus}<span>${t('downloadApp')}</span></button>
           <button class="menu-row" id="goTheme">${I.palette}<span>${t('themeColor')}</span></button>
@@ -1031,11 +1034,13 @@
         <div class="card">
           <button class="menu-row danger" id="doLogout">${I.lock}<span>${t('logout')}</span></button>
         </div>
-        <p class="hint center">Q Shilla — ${t('version')} 1.0.8</p>
-      </div>`;
+        <p class="hint center">Q Shilla — ${t('version')} 1.0.9</p>
+      </div>${tabbar('settings')}`;
   }
 
   function wireSettings() {
+    $$('[data-tab]').forEach((b) => b.addEventListener('click', () => go('#/' + b.dataset.tab)));
+    const gp = $('#goProfile'); if (gp) gp.addEventListener('click', () => go('#/profile'));
     const back = $('#backChats');
     if (back) back.addEventListener('click', () => go('#/chats'));
     const dl = $('#goDownload');
@@ -1352,13 +1357,14 @@
     return `
     <div class="list-head">
       <div class="row">
-        <div class="brand"><h2 class="who-name">${esc(APP.name)}</h2></div>
+        <div class="brand"><h2 class="who-name">${t('tabChats')}</h2></div>
         <div class="acts">
-          <button class="ico-btn" id="btnSearch" aria-label="${t('search')}">${I.search}</button>
-          <button class="ico-btn" id="btnMore" aria-label="${t('menu')}">${I.dots}</button>
+          <button class="ico-btn glass-btn" id="btnMore" aria-label="${t('menu')}">${I.dots}</button>
+          <button class="ico-btn glass-btn compose" id="fabNew" aria-label="${t('newChat')}">${I.plus}</button>
         </div>
       </div>
       <div class="search">${I.search}<input id="q" placeholder="${t('searchChats')}" aria-label="${t('searchChats')}"></div>
+      <div class="filter-chips"><button class="chip on" data-filter="all">${t('filterAll')}</button><button class="chip" data-filter="unread">${t('filterUnread')}</button><button class="chip" data-filter="group">${t('filterGroups')}</button></div>
     </div>
     <div class="chats" id="chats">
       ${chats.length === 0 ? `<div class="empty"><div class="eico">${I.chat}</div><b>${t('noChats')}</b><span>${t('noChatsHint')}</span></div>` : ''}
@@ -1366,7 +1372,7 @@
         const l = lastOf(c);
         const mine = l && l.from === 'me';
         return `
-        <div class="chat-item ${c.unread || flagOf(c.id, 'unread') ? 'unread' : ''}" data-open="${c.id}" data-cid="${c.id}">
+        <div class="chat-item ${c.unread || flagOf(c.id, 'unread') ? 'unread' : ''}" data-open="${c.id}" data-cid="${c.id}" data-type="${c.type}" data-unread="${c.unread || flagOf(c.id, 'unread') ? 1 : 0}">
           <div class="avatar ${avatarOf(c)}">${avInner(c)}${c.type === 'dm' && (load().users[c.members[0]] || {}).on ? '<i class="dot"></i>' : ''}</div>
           <div class="body">
             <div class="top"><span class="nm">${esc(titleOf(c))}${flagOf(c.id, 'pin') ? `<span class="cflag">${I.pin}</span>` : ''}</span><span class="tm">${flagOf(c.id, 'mute') ? `<span class="cflag">${I_MUTE}</span>` : ''}${l && l.ts ? shortTime(l.ts) : ''}</span></div>
@@ -1380,7 +1386,6 @@
         </div>`;
       }).join('')}
     </div>
-    <button class="fab" id="fabNew" aria-label="${t('newChat')}">${I.plus}</button>
     ${tabbar('chats')}`;
   }
 
@@ -1453,6 +1458,7 @@
     <div class="composer">
       <button class="round ghost" id="btnImg" aria-label="${t('attach')}">${I.clip}</button>
       <div class="input"><textarea id="txt" rows="1" placeholder="${t('typeMsg')}" aria-label="${t('typeMsg')}"></textarea></div>
+      <button class="round ghost" id="btnCam" aria-label="${t('attCamera')}">${I.camera}</button>
       <button class="round" id="btnMic" aria-label="${t('recordVoice')}">${I.mic}</button>
       <button class="round send" id="btnSend" aria-label="${t('send')}" hidden>${I.send}</button>
     </div>
@@ -1748,8 +1754,15 @@
       ['pointerup', 'pointercancel', 'pointermove'].forEach((ev) =>
         n.addEventListener(ev, () => { if (lpRow) { clearTimeout(lpRow); lpRow = null; } }));
     });
-    $$('[data-tab]').forEach((b) => b.addEventListener('click', () => go(b.dataset.tab === 'contacts' ? '#/contacts' : '#/chats')));
+    $$('[data-tab]').forEach((b) => b.addEventListener('click', () => go('#/' + b.dataset.tab)));
     $('#fabNew').addEventListener('click', newChatSheet);
+    $$('[data-filter]').forEach((b) => b.addEventListener('click', () => {
+      $$('[data-filter]').forEach((x) => x.classList.toggle('on', x === b));
+      const f = b.dataset.filter;
+      $$('#chats .chat-item').forEach((n) => {
+        n.style.display = f === 'all' || (f === 'unread' && n.dataset.unread === '1') || (f === 'group' && n.dataset.type === 'group') ? '' : 'none';
+      });
+    }));
     const q = $('#q');
     q.addEventListener('input', () => {
       const v = q.value.trim();
@@ -1957,6 +1970,7 @@
       }));
     };
     $('#btnImg').addEventListener('click', attachSheet);
+    const bc=$('#btnCam'); if(bc) bc.addEventListener('click',()=>pickImage($('#fileCam')));
     let rec = null, recTimer = null, recStart = 0, chunks = [], recStream = null, recCancelled = false;
     const recBar = () => document.getElementById('recBar');
     const stopTracks = () => { if (recStream) { recStream.getTracks().forEach((t) => t.stop()); recStream = null; } };
