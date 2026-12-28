@@ -2259,3 +2259,86 @@ html[data-appearance="light"] .app.chat-open .proposal-head::after{border-top-co
 #btnMore,#fabNew,.status-item{position:relative;z-index:7;pointer-events:auto!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 #btnMore svg,#fabNew svg,.status-item svg{pointer-events:none}
 .list-head .acts{position:relative;z-index:7}
+
+/* ارتباط الواجهة بالشات: بني ذهبي واحد في الفاتح والغامق (2026-12-28) */
+html[data-appearance="dark"] body,html[data-appearance="dark"] .app:not(.chat-open){
+  background:radial-gradient(900px 520px at 85% -10%,rgba(212,175,55,.14),transparent 60%),linear-gradient(180deg,#171719 0%,#0A0A0C 100%)!important;color:#F7EFE3}
+html[data-appearance="dark"] .list-head{background:rgba(22,22,24,.88)!important;border-bottom:.5px solid rgba(212,175,55,.28)!important}
+html[data-appearance="dark"] .qchats-q{background:linear-gradient(135deg,#FFDC9F,#D4AF37 55%,#8A6A2F);-webkit-background-clip:text;background-clip:text}
+html[data-appearance="dark"] .qchats-word{color:#F7EFE3}
+html[data-appearance="dark"] .qchats-hi{color:#C8AE8F}
+html[data-appearance="dark"] .qchats-hi-word{color:#D4AF37}
+html[data-appearance="dark"] .qchats-hi b{color:#F7EFE3}
+html[data-appearance="dark"] .qchats-icon{box-shadow:0 10px 26px rgba(212,175,55,.30),inset 0 1px 0 rgba(255,255,255,.25)}
+html[data-appearance="dark"] .glass-btn{background:rgba(28,28,30,.82)!important;border:.5px solid rgba(212,175,55,.35)!important;color:#FFDC9F!important}
+html[data-appearance="dark"] .glass-btn.compose{color:#D4AF37!important}
+html[data-appearance="dark"] .search{background:rgba(28,28,30,.9)!important;border:.5px solid rgba(212,175,55,.22)!important;color:#C8AE8F}
+html[data-appearance="dark"] .search input{color:#F7EFE3}
+html[data-appearance="dark"] .search input::placeholder{color:#C8AE8F}
+html[data-appearance="dark"] .chip{background:rgba(28,28,30,.9);color:#E8DCC8;border:.5px solid rgba(212,175,55,.20)}
+html[data-appearance="dark"] .chip.on{background:linear-gradient(90deg,#2E2110,#54401C 45%,#8A6A2F 80%,#C49A45);color:#FFF6E3;border-color:rgba(212,175,55,.55)}
+html[data-appearance="dark"] .status-strip{border-bottom:.5px solid rgba(212,175,55,.18)}
+html[data-appearance="dark"] .status-item{color:#F7EFE3}
+html[data-appearance="dark"] .status-ring{background:#1C1C1E}
+html[data-appearance="dark"] .status-ring.unseen{background:conic-gradient(from 210deg,#D4AF37,#8A6A2F,#FFDC9F,#D4AF37)}
+html[data-appearance="dark"] .status-ring.seen{background:#3A3128}
+html[data-appearance="dark"] .status-ring.none{border-color:rgba(212,175,55,.45)}
+html[data-appearance="dark"] .status-ring .avatar{border-color:#0A0A0C;background:linear-gradient(145deg,#54401C,#2E2110);color:#FFDC9F}
+html[data-appearance="dark"] .status-plus{background:#D4AF37;color:#241A08;border-color:#0A0A0C}
+html[data-appearance="dark"] .status-time{color:#C8AE8F}
+html[data-appearance="dark"] .chats{background:transparent!important}
+html[data-appearance="dark"] .chat-item .avatar{background:linear-gradient(145deg,#54401C,#2E2110);color:#FFDC9F}
+html[data-appearance="dark"] .chat-item .nm{color:#F7EFE3}
+html[data-appearance="dark"] .chat-item .tm,html[data-appearance="dark"] .chat-item .last{color:#C8AE8F}
+html[data-appearance="dark"] .chat-item.unread .tm{color:#D4AF37}
+html[data-appearance="dark"] .chat-item.unread .last{color:#F7EFE3}
+html[data-appearance="dark"] .chat-item .last .tick{color:#F0C75E}
+html[data-appearance="dark"] .chat-item+.chat-item::before{background:rgba(212,175,55,.14)}
+html[data-appearance="dark"] .chat-item:active{background:rgba(212,175,55,.08)}
+html[data-appearance="dark"] .badge{background:#D4AF37;color:#241A08}
+html[data-appearance="dark"] .tabbar{background:rgba(28,28,30,.86)!important;border:.5px solid rgba(212,175,55,.35)!important}
+html[data-appearance="dark"] .tab{color:#C8AE8F!important}
+html[data-appearance="dark"] .tab.on{color:#F0C75E!important;background:rgba(212,175,55,.14)!important}
+html[data-appearance="dark"] .pad{background:transparent!important}
+html[data-appearance="dark"] .card,html[data-appearance="dark"] .contacts{background:#1C1C1E!important;border:.5px solid rgba(212,175,55,.18)}
+
+html[data-appearance="light"] body,html[data-appearance="light"] .app:not(.chat-open){
+  background:radial-gradient(900px 520px at 85% -10%,rgba(212,175,55,.20),transparent 60%),linear-gradient(180deg,#FBF6EA 0%,#F6ECD8 55%,#EFE0C4 100%)!important;color:#2E2110}
+html[data-appearance="light"] .list-head{background:rgba(251,246,234,.88)!important;border-bottom:.5px solid rgba(184,145,47,.30)!important}
+html[data-appearance="light"] .qchats-q{background:linear-gradient(135deg,#C49A45,#8A6A2F 55%,#54401C);-webkit-background-clip:text;background-clip:text}
+html[data-appearance="light"] .qchats-word{color:#2E2110}
+html[data-appearance="light"] .qchats-hi{color:#7A5C33}
+html[data-appearance="light"] .qchats-hi-word{color:#8A6A2F}
+html[data-appearance="light"] .qchats-hi b{color:#2E2110}
+html[data-appearance="light"] .qchats-icon{box-shadow:0 10px 26px rgba(138,106,47,.35),inset 0 1px 0 rgba(255,255,255,.35)}
+html[data-appearance="light"] .glass-btn{background:rgba(255,253,247,.9)!important;border:.5px solid rgba(184,145,47,.40)!important;color:#54401C!important}
+html[data-appearance="light"] .glass-btn.compose{color:#8A6A2F!important}
+html[data-appearance="light"] .search{background:rgba(255,253,247,.92)!important;border:.5px solid rgba(184,145,47,.28)!important;color:#7A5C33}
+html[data-appearance="light"] .search input{color:#2E2110}
+html[data-appearance="light"] .search input::placeholder{color:#A8895C}
+html[data-appearance="light"] .chip{background:rgba(255,253,247,.9);color:#54401C;border:.5px solid rgba(184,145,47,.30)}
+html[data-appearance="light"] .chip.on{background:linear-gradient(90deg,#2E2110,#54401C 45%,#8A6A2F 80%,#C49A45);color:#FFF6E3;border-color:rgba(184,145,47,.55)}
+html[data-appearance="light"] .status-strip{border-bottom:.5px solid rgba(184,145,47,.22)}
+html[data-appearance="light"] .status-item{color:#2E2110}
+html[data-appearance="light"] .status-ring{background:#EFE0C4}
+html[data-appearance="light"] .status-ring.unseen{background:conic-gradient(from 210deg,#D4AF37,#8A6A2F,#FFDC9F,#D4AF37)}
+html[data-appearance="light"] .status-ring.seen{background:#D8C6A4}
+html[data-appearance="light"] .status-ring.none{border-color:rgba(138,106,47,.5)}
+html[data-appearance="light"] .status-ring .avatar{border-color:#FBF6EA;background:linear-gradient(145deg,#C49A45,#8A6A2F);color:#FFF6E3}
+html[data-appearance="light"] .status-plus{background:#8A6A2F;color:#FFF6E3;border-color:#FBF6EA}
+html[data-appearance="light"] .status-time{color:#7A5C33}
+html[data-appearance="light"] .chats{background:transparent!important}
+html[data-appearance="light"] .chat-item .avatar{background:linear-gradient(145deg,#C49A45,#8A6A2F);color:#FFF6E3}
+html[data-appearance="light"] .chat-item .nm{color:#2E2110}
+html[data-appearance="light"] .chat-item .tm,html[data-appearance="light"] .chat-item .last{color:#7A5C33}
+html[data-appearance="light"] .chat-item.unread .tm{color:#8A6A2F}
+html[data-appearance="light"] .chat-item.unread .last{color:#2E2110}
+html[data-appearance="light"] .chat-item .last .tick{color:#B8912F}
+html[data-appearance="light"] .chat-item+.chat-item::before{background:rgba(184,145,47,.20)}
+html[data-appearance="light"] .chat-item:active{background:rgba(212,175,55,.14)}
+html[data-appearance="light"] .badge{background:#8A6A2F;color:#FFF6E3}
+html[data-appearance="light"] .tabbar{background:rgba(255,253,247,.9)!important;border:.5px solid rgba(184,145,47,.40)!important}
+html[data-appearance="light"] .tab{color:#7A5C33!important}
+html[data-appearance="light"] .tab.on{color:#54401C!important;background:rgba(212,175,55,.22)!important}
+html[data-appearance="light"] .pad{background:transparent!important}
+html[data-appearance="light"] .card,html[data-appearance="light"] .contacts{background:#FFFDF7!important;border:.5px solid rgba(184,145,47,.25)}
