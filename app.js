@@ -67,6 +67,9 @@
       pickPhoto: 'اختيار صورة من الجهاز', photoReady: 'الصورة جاهزة، اضغط حفظ', photoTooBig: 'تعذّر استخدام الصورة، جرّب صورة أصغر',
       bubbleTitle: 'لون الفقاعات', bubbleGold: 'ذهبي معدني', bubbleRoyal: 'عنابي ملكي',
       save: 'حفظ', wallPreviewMsg: 'هذه معاينة للخلفية',
+      takePhoto: 'التقاط صورة', fromGallery: 'اختيار من المعرض', viewPhoto: 'عرض الصورة', removePhoto: 'إزالة الصورة',
+      cropPhoto: 'قصّ الصورة', cropHint: 'حرّك الصورة وكبّرها ثم احفظ', zoom: 'تكبير', save: 'حفظ',
+      photoSaved: 'تم حفظ الصورة', photoSaveFailed: 'تعذّر حفظ الصورة', photoRemoved: 'تمت إزالة الصورة', changePhoto: 'تغيير الصورة',
       themeTitle: 'المظهر', themeSub: 'لون التمييز فقط، والخلفية كما هي',
       themeBody: 'اختر لون التمييز، ثم خلفية المحادثة من الإعدادات. يُحفظ اختيارك على هذا الجهاز.',
       quickPreview: 'معاينة سريعة', useThis: 'استخدام هذا اللون', colorSaved: 'تم حفظ اللون',
@@ -132,6 +135,9 @@
       pickPhoto: 'Choose a photo from this device', photoReady: 'Photo ready, tap save', photoTooBig: 'That photo could not be used, try a smaller one',
       bubbleTitle: 'Bubble colour', bubbleGold: 'Metallic gold', bubbleRoyal: 'Royal wine',
       save: 'Save', wallPreviewMsg: 'This is a wallpaper preview',
+      takePhoto: 'Take photo', fromGallery: 'Choose from gallery', viewPhoto: 'View photo', removePhoto: 'Remove photo',
+      cropPhoto: 'Crop photo', cropHint: 'Drag and zoom, then save', zoom: 'Zoom', save: 'Save',
+      photoSaved: 'Photo saved', photoSaveFailed: 'The photo could not be saved', photoRemoved: 'Photo removed', changePhoto: 'Change photo',
       themeTitle: 'Appearance', themeSub: 'Accent colour only, background unchanged',
       themeBody: 'Pick the accent colour, then the chat wallpaper from settings. Your choice is saved on this device.',
       quickPreview: 'Quick preview', useThis: 'Use this colour', colorSaved: 'Colour saved',
@@ -363,6 +369,7 @@
   };
   const isPhoneName = (t) => /^[0-9+\s-]+$/.test(String(t || '').trim());
   const avInner = (c) => {
+    if (c.type === 'self' && myAva()) return `<img class="ava-img" src="${esc(myAva())}" alt="">`;
     if (c.type === 'group') return I.users.replace('class="icon"', 'class="icon grp-ico"');
     if (isPhoneName(titleOf(c))) return I.user.replace('class="icon"', 'class="icon grp-ico"');
     return `<span>${esc(initialOf(c))}</span>`;
@@ -539,7 +546,7 @@
       const p = CONTACTS.reg[c.norm];
       if (myNorm && c.norm === myNorm) {
         return `<div class="contact-row" data-self="1" data-nm="${esc(normAr(c.name))}" data-nu="${esc(String(c.number).replace(/[^0-9]/g, ''))}">
-          <div class="avatar sm g1"><span>${esc(c.name.charAt(0))}</span></div>
+          <div class="avatar sm g1">${avaHtml(c.name.charAt(0), myAva())}</div>
           <div class="cmeta"><b>${esc(c.name)} <em class="you">${t('you')}</em></b><span dir="ltr">${esc(c.number)}</span></div>
           <span class="go">${I.chat}</span></div>`;
       }
@@ -649,6 +656,166 @@
     return (s.me && s.me.name) ? s.me : { name: '', phone: '' };
   }
 
+  /* ---------------- صورة الملف الشخصي ---------------- */
+  const avaPublic = (u) => {
+    if (!u) return '';
+    return /^https?:/.test(u) ? u : CFG.url + '/storage/v1/object/public/media/' + u;
+  };
+  const myAva = () => {
+    const a = (state && state.me && state.me.avatar) || (load().me && load().me.avatar) || '';
+    return avaPublic(a);
+  };
+  const avaHtml = (letter, url) => url
+    ? `<img class="ava-img" src="${esc(url)}" alt="">`
+    : `<span>${esc(letter)}</span>`;
+
+  let cropSrc = '', cropZoom = 1, cropX = 0, cropY = 0;
+
+  function viewPhoto(url) {
+    if (!url) return;
+    const app = $('#app');
+    const w = document.createElement('div');
+    w.className = 'photo-view';
+    w.innerHTML = `<img src="${esc(url)}" alt=""><button class="pv-close" aria-label="${t('close')}">${I.x}</button>`;
+    app.appendChild(w);
+    w.addEventListener('click', () => w.remove());
+  }
+
+  function avatarSheet() {
+    const app = $('#app');
+    const has = !!myAva();
+    const w = document.createElement('div');
+    w.className = 'sheet-wrap';
+    w.innerHTML = `<div class="sheet">
+      <div class="grab"></div>
+      <button class="menu-row" data-av="cam">${I.camera}<span>${t('takePhoto')}</span></button>
+      <button class="menu-row" data-av="gal">${I.img}<span>${t('fromGallery')}</span></button>
+      ${has ? `<button class="menu-row" data-av="view">${I.user}<span>${t('viewPhoto')}</span></button>` : ''}
+      ${has ? `<button class="menu-row danger" data-av="del">${I.x}<span>${t('removePhoto')}</span></button>` : ''}
+    </div>`;
+    app.appendChild(w);
+    w.addEventListener('click', (e) => {
+      if (e.target === w) w.remove();
+      const b = e.target.closest('[data-av]');
+      if (!b) return;
+      const a = b.dataset.av;
+      w.remove();
+      if (a === 'cam') pickAvatar(true);
+      else if (a === 'gal') pickAvatar(false);
+      else if (a === 'view') viewPhoto(myAva());
+      else removeAvatar();
+    });
+  }
+
+  function pickAvatar(camera) {
+    const inp = document.createElement('input');
+    inp.type = 'file';
+    inp.accept = 'image/*';
+    if (camera) inp.setAttribute('capture', 'environment');
+    inp.addEventListener('change', async () => {
+      const f = inp.files && inp.files[0];
+      if (!f) return;
+      try {
+        cropSrc = await shrinkImage(f, 1400, 0.92);
+        cropZoom = 1; cropX = 0; cropY = 0;
+        go('#/avatar');
+      } catch (e) { toast(t('photoTooBig')); }
+    });
+    inp.click();
+  }
+
+  async function removeAvatar() {
+    if (!LIVE) return;
+    const { data: ses } = await sb.auth.getSession();
+    const uid = ses && ses.session ? ses.session.user.id : null;
+    if (!uid) return toast(t('photoSaveFailed'));
+    await sb.storage.from('media').remove(['avatars/' + uid + '.jpg']);
+    const r = await sb.from('profiles').update({ avatar_url: null }).eq('id', uid);
+    if (r.error) return toast(t('photoSaveFailed'));
+    const st = load(); st.me.avatar = ''; persist();
+    await refreshState();
+    toast(t('photoRemoved'));
+    route();
+  }
+
+  function viewCrop() {
+    if (!cropSrc) return viewProfile();
+    return `<div class="conv-head">
+      <button class="ico-btn" data-nav="#/profile" aria-label="${t('back')}">${I.back}</button>
+      <div class="who"><p class="nm">${t('cropPhoto')}</p><p class="st">${t('cropHint')}</p></div>
+      <button class="btn crop-save" id="cropSave">${t('save')}</button>
+    </div>
+    <div class="crop-wrap">
+      <div class="crop-stage" id="cropStage">
+        <img id="cropImg" src="${cropSrc}" alt="" draggable="false">
+        <div class="crop-ring"></div>
+      </div>
+      <input class="crop-zoom" id="cropZoom" type="range" min="1" max="3" step="0.01" value="${cropZoom}" aria-label="${t('zoom')}">
+    </div>`;
+  }
+
+  function wireCrop() {
+    const stage = $('#cropStage'), img = $('#cropImg'), zoom = $('#cropZoom');
+    if (!stage || !img) return;
+    const S = () => stage.clientWidth || 300;
+    const apply = () => {
+      const w = S() * cropZoom;
+      const max = Math.max(0, (w - S()) / 2);
+      cropX = Math.max(-max, Math.min(max, cropX));
+      cropY = Math.max(-max, Math.min(max, cropY));
+      img.style.width = w + 'px';
+      img.style.height = w + 'px';
+      img.style.left = ((S() - w) / 2 + cropX) + 'px';
+      img.style.top = ((S() - w) / 2 + cropY) + 'px';
+    };
+    apply();
+    if (zoom) zoom.addEventListener('input', () => { cropZoom = parseFloat(zoom.value) || 1; apply(); });
+    let drag = null;
+    const down = (e) => { drag = { x: e.clientX, y: e.clientY, ox: cropX, oy: cropY }; stage.setPointerCapture(e.pointerId); };
+    const move = (e) => { if (!drag) return; cropX = drag.ox + (e.clientX - drag.x); cropY = drag.oy + (e.clientY - drag.y); apply(); };
+    const up = () => { drag = null; };
+    stage.addEventListener('pointerdown', down);
+    stage.addEventListener('pointermove', move);
+    stage.addEventListener('pointerup', up);
+    stage.addEventListener('pointercancel', up);
+    const sv = $('#cropSave');
+    if (sv) sv.addEventListener('click', saveAvatar);
+    $$('[data-nav]').forEach((b) => b.addEventListener('click', () => go(b.dataset.nav)));
+  }
+
+  async function saveAvatar() {
+    const stage = $('#cropStage'), img = $('#cropImg');
+    if (!stage || !img) return;
+    const S = stage.clientWidth || 300;
+    const w = S * cropZoom;
+    const k = 512 / S;
+    const cv = document.createElement('canvas');
+    cv.width = 512; cv.height = 512;
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#0B0B0C';
+    ctx.fillRect(0, 0, 512, 512);
+    ctx.drawImage(img, ((S - w) / 2 + cropX) * k, ((S - w) / 2 + cropY) * k, w * k, w * k);
+    const dataUrl = cv.toDataURL('image/jpeg', 0.9);
+    if (!LIVE) return;
+    try {
+      const blob = await (await fetch(dataUrl)).blob();
+      const { data: ses } = await sb.auth.getSession();
+      const uid = ses && ses.session ? ses.session.user.id : null;
+      if (!uid) return toast(t('photoSaveFailed'));
+      const path = 'avatars/' + uid + '.jpg';
+      const up = await sb.storage.from('media').upload(path, blob, { contentType: 'image/jpeg', upsert: true });
+      if (up.error) return toast(t('photoSaveFailed'));
+      const url = CFG.url + '/storage/v1/object/public/media/' + path + '?t=' + Date.now();
+      const r = await sb.from('profiles').update({ avatar_url: url }).eq('id', uid);
+      if (r.error) return toast(t('photoSaveFailed'));
+      const st = load(); st.me.avatar = url; persist();
+      await refreshState();
+      cropSrc = '';
+      toast(t('photoSaved'));
+      go('#/profile');
+    } catch (e) { toast(t('photoSaveFailed')); }
+  }
+
   function viewProfile() {
     const s = load();
     const me = meProfile();
@@ -658,7 +825,7 @@
       </div></div>
       <div class="pad">
         <div class="profile-top">
-          <div class="avatar big g1"><span>${esc(name.charAt(0))}</span></div>
+          <button class="avatar big g1 ava-btn" id="avaBtn" aria-label="${t('changePhoto')}">${avaHtml(name.charAt(0), myAva())}<span class="ava-cam">${I.camera}</span></button>
           <b class="pname">${esc(name)}</b>
           <span class="pphone" dir="ltr">${esc(me.phone || '')}</span>
         </div>
@@ -673,6 +840,8 @@
   function wireProfile() {
     const back = $('#backChats');
     if (back) back.addEventListener('click', () => go('#/chats'));
+    const av = $('#avaBtn');
+    if (av) av.addEventListener('click', avatarSheet);
     const save = $('#saveName');
     if (save) save.addEventListener('click', async () => {
       const v = ($('#pfName').value || '').trim();
@@ -1036,7 +1205,7 @@
     return `
     <div class="list-head">
       <div class="row">
-        <div class="brand"><span class="splitmark" aria-hidden="true"></span><h2 class="who-name">${esc((s.me && s.me.name) || (s.me && s.users && s.users[s.me.id] && s.users[s.me.id].name) || APP.name)}</h2></div>
+        <div class="brand">${myAva() ? `<span class="hdr-ava"><img src="${esc(myAva())}" alt=""></span>` : '<span class="splitmark" aria-hidden="true"></span>'}<h2 class="who-name">${esc((s.me && s.me.name) || (s.me && s.users && s.users[s.me.id] && s.users[s.me.id].name) || APP.name)}</h2></div>
         <div class="acts">
           <button class="ico-btn" id="btnSearch" aria-label="${t('search')}">${I.search}</button>
           <button class="ico-btn" id="btnMore" aria-label="${t('menu')}">${I.dots}</button>
@@ -1203,6 +1372,9 @@
     } else if (h.startsWith('#/theme')) {
       app.innerHTML = viewTheme();
       wireTheme();
+    } else if (h.startsWith('#/avatar')) {
+      app.innerHTML = viewCrop();
+      wireCrop();
     } else if (h.startsWith('#/wall')) {
       app.innerHTML = viewWall();
       wireWall();
@@ -1274,7 +1446,7 @@
     const uid = ses && ses.session ? ses.session.user.id : null;
     if (!uid) { state = null; return; }
     const [p, c, m, ms] = await Promise.all([
-      sb.from('profiles').select('id,name,phone'),
+      sb.from('profiles').select('id,name,phone,avatar_url'),
       sb.from('chats').select('id,kind,name,created_at'),
       sb.from('chat_members').select('chat_id,user_id'),
       sb.from('messages').select('id,chat_id,sender_id,kind,body,media_path,duration,created_at').order('created_at')
@@ -1300,7 +1472,7 @@
       const others = (m.data || []).filter((r) => r.chat_id === ch.id && r.user_id !== uid).map((r) => r.user_id);
       return { id: ch.id, type: ch.kind, name: ch.name, members: others, g: ch.kind === 'group' ? 'g1' : gOf(others[0]), msgs: byChat[ch.id] || [], unread: 0 };
     });
-    state = { me: { id: uid, name: meP.name || '', phone: (meP.phone || '') }, users, chats, auth: true };
+    state = { me: { id: uid, name: meP.name || '', phone: (meP.phone || ''), avatar: meP.avatar_url || '' }, users, chats, auth: true };
   }
 
   async function liveSend(chatId, msg) {
