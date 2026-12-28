@@ -77,7 +77,7 @@
       pin: 'تثبيت', unpin: 'إلغاء التثبيت', mute: 'كتم', unmute: 'إلغاء الكتم', markUnread: 'تعليم كغير مقروء',
       archive: 'أرشفة', pinned: 'تم التثبيت', unpinned: 'أُلغي التثبيت', muted: 'تم الكتم', unmuted: 'أُلغي الكتم',
       markedUnread: 'عُلّمت كغير مقروءة', archived: 'تمت الأرشفة', showArchived: 'إظهار المؤرشفة', archivedShown: 'أُظهرت المحادثات المؤرشفة',
-      themeTitle: 'المظهر', themeSub: 'لون التمييز فقط، والخلفية كما هي',
+      themeTitle: 'المظهر', themeSub: 'أخضر زمردي في الفاتح، وأزرق ليلي في الغامق', appearanceMode:'مظهر المحادثة', modeSystem:'تلقائي', modeLight:'فاتح', modeDark:'غامق',
       themeBody: 'اختر لون التمييز، ثم خلفية المحادثة من الإعدادات. يُحفظ اختيارك على هذا الجهاز.',
       quickPreview: 'معاينة سريعة', useThis: 'استخدام هذا اللون', colorSaved: 'تم حفظ اللون',
       callOnlyApp: 'المكالمات متاحة داخل التطبيق فقط', callOnlyDm: 'المكالمات الفردية فقط',
@@ -159,7 +159,7 @@
       pin: 'Pin', unpin: 'Unpin', mute: 'Mute', unmute: 'Unmute', markUnread: 'Mark as unread',
       archive: 'Archive', pinned: 'Pinned', unpinned: 'Unpinned', muted: 'Muted', unmuted: 'Unmuted',
       markedUnread: 'Marked as unread', archived: 'Archived', showArchived: 'Show archived chats', archivedShown: 'Archived chats shown again',
-      themeTitle: 'Appearance', themeSub: 'Accent colour only, background unchanged',
+      themeTitle: 'Appearance', themeSub: 'Emerald green in light, night blue in dark', appearanceMode:'Chat appearance', modeSystem:'System', modeLight:'Light', modeDark:'Dark',
       themeBody: 'Pick the accent colour, then the chat wallpaper from settings. Your choice is saved on this device.',
       quickPreview: 'Quick preview', useThis: 'Use this colour', colorSaved: 'Colour saved',
       callOnlyApp: 'Calls work inside the app only', callOnlyDm: 'One-to-one calls only',
@@ -281,11 +281,15 @@
   /* ---------------- WhatsApp-like settings (device prefs) ---------------- */
   const PREF_DEFAULTS = { lastSeen:'everyone', photoPrivacy:'everyone', aboutPrivacy:'everyone', statusPrivacy:'everyone', readReceipts:true,
     notifications:true, notifPreview:true, notifSound:true, vibration:true, groupNotifications:true,
-    enterSend:true, fontSize:'medium', autoWifi:true, autoMobile:false, keepArchived:true, lockHash:'', lockAfter:0 };
+    enterSend:true, fontSize:'medium', appearance:'system', autoWifi:true, autoMobile:false, keepArchived:true, lockHash:'', lockAfter:0 };
   const prefsKey = () => 'qshilla.prefs.' + (String((load().me || {}).phone || '').replace(/\s+/g,'') || 'guest');
   const prefs = () => { try { return Object.assign({}, PREF_DEFAULTS, JSON.parse(localStorage.getItem(prefsKey()) || '{}')); } catch(e){ return Object.assign({}, PREF_DEFAULTS); } };
   const setPref = (k,v) => { const p=prefs(); p[k]=v; try{localStorage.setItem(prefsKey(),JSON.stringify(p));}catch(e){} applyPrefs(); return p; };
-  const applyPrefs = () => { const p=prefs(); document.documentElement.dataset.fontsize=p.fontSize; document.documentElement.dataset.receipts=p.readReceipts?'on':'off'; };
+  const applyPrefs = () => { const p=prefs(); document.documentElement.dataset.fontsize=p.fontSize; document.documentElement.dataset.receipts=p.readReceipts?'on':'off';
+    const pref=['system','light','dark'].includes(p.appearance)?p.appearance:'system';
+    document.documentElement.dataset.appearancePref=pref;
+    document.documentElement.dataset.appearance = pref==='system' ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : pref; };
+  if (window.matchMedia) { const mq=window.matchMedia('(prefers-color-scheme: light)'); const onMq=()=>{ if(prefs().appearance==='system'){ applyPrefs(); } }; if(mq.addEventListener) mq.addEventListener('change',onMq); else if(mq.addListener) mq.addListener(onMq); }
   let appLocked=false, hiddenAt=0;
   const pinHash = async (pin) => { const str='qshilla-pin-v1:'+String((load().me||{}).phone||'')+':'+pin; const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str)); return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join(''); };
   const maybeLockOnBoot = () => { const p=prefs(); if(p.lockHash) appLocked=true; };
@@ -1682,6 +1686,7 @@
     </div>
     <div class="theme-wrap">
       <p class="hint">${t('themeBody')}</p>
+      <div class="set-choice appearance-choice"><b>${t('appearanceMode')}</b><div class="seg">${[['system',t('modeSystem')],['light',t('modeLight')],['dark',t('modeDark')]].map(o=>`<button class="${(prefs().appearance||'system')===o[0]?'on':''}" data-appearance="${o[0]}">${o[1]}</button>`).join('')}</div></div>
       <div class="theme-grid">
         ${THEMES.map((t) => `
           <button class="theme-card ${t.id === cur ? 'on' : ''}" data-pick="${t.id}" aria-pressed="${t.id === cur}">
@@ -1935,6 +1940,11 @@
       setTheme(b.dataset.pick);
       route();
       toast(t('colorSaved'));
+    }));
+    $$('[data-appearance]').forEach((b) => b.addEventListener('click', () => {
+      setPref('appearance', b.dataset.appearance);
+      route();
+      toast(t('saved'));
     }));
     $$('[data-bub]').forEach((b) => b.addEventListener('click', () => {
       setBubble(b.dataset.bub);
