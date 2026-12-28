@@ -918,7 +918,7 @@
     return `
     <div class="list-head">
       <div class="row">
-        <div class="brand"><div class="mark">${qMark()}</div><h2>${APP.name}</h2></div>
+        <div class="brand"><div class="mark">${qMark()}</div><h2 class="who-name">${esc((s.me && s.me.name) || (s.me && s.users && s.users[s.me.id] && s.users[s.me.id].name) || APP.name)}</h2></div>
         <div class="acts">
           <button class="ico-btn" id="btnSearch" aria-label="بحث">${I.search}</button>
           <button class="ico-btn" id="btnMore" aria-label="تحميل التطبيق">${I.dots}</button>
