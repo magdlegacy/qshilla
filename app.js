@@ -441,7 +441,7 @@
     const tb = $('#btnTheme');
     if (tb) tb.addEventListener('click', () => go('#/theme'));
     const mb = $('#btnMore');
-    if (mb) mb.addEventListener('click', () => { location.href = '/download.html'; });
+    if (mb) mb.addEventListener('click', () => { location.href = 'download.html'; });
     $$('[data-nav]').forEach((b) => b.addEventListener('click', () => go(b.dataset.nav)));
     $$('[data-open]').forEach((n) => n.addEventListener('click', () => go('#/chat/' + n.dataset.open)));
     $('#fabNew').addEventListener('click', newChatSheet);
