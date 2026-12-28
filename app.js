@@ -777,6 +777,104 @@
   const lastReadMap = () => { try { return JSON.parse(localStorage.getItem(lastReadKey()) || '{}') || {}; } catch (e) { return {}; } };
   const unreadOf = (c) => { const lr = lastReadMap()[c.id] || 0; const n = (c.msgs || []).filter((m) => m.from !== 'me' && m.ts > lr).length; return n || (flagOf(c.id, 'unread') ? 1 : 0); };
   const markRead = (id) => { const map = lastReadMap(); map[id] = Date.now(); try { localStorage.setItem(lastReadKey(), JSON.stringify(map)); } catch (e) {} const all = chatFlags(); if (all[id] && all[id].unread) { all[id].unread = false; _flagsCache = all; try { localStorage.setItem(flagsKey(), JSON.stringify(all)); } catch (e) {} } };
+
+  /* ---------------- Read receipts (الصحين) ----------------
+     WhatsApp semantics: ◷ pending, ✓ sent (grey), ✓✓ delivered (grey),
+     ✓✓ read (blue #53BDEB). Each user publishes reads/<uid>.json in the
+     public media bucket (same pattern as statuses): {uid, reads:{chatId:ts},
+     delivered:{chatId:ts}} where ts = newest incoming message seen/read.
+     A live broadcast on 'receipts' makes the sender's ticks light up the
+     moment the other side opens the chat; the stored file covers offline. */
+  let RECEIPTS = {};           // uid -> {reads:{}, delivered:{}}
+  let receiptChan = null, receiptTimer = null, receiptDirty = false;
+  const myReceiptsKey = () => 'qshilla.myreceipts.' + ((state && state.me && state.me.id) || 'guest');
+  const myReceipts = () => { try { const d = JSON.parse(localStorage.getItem(myReceiptsKey()) || '{}'); return { reads: d.reads || {}, delivered: d.delivered || {} }; } catch (e) { return { reads: {}, delivered: {} }; } };
+  const saveMyReceipts = (d) => { try { localStorage.setItem(myReceiptsKey(), JSON.stringify(d)); } catch (e) {} };
+  function publishReceipts() {
+    if (!LIVE || !sb || !state || !state.me || !state.me.id) return;
+    receiptDirty = true;
+    clearTimeout(receiptTimer);
+    receiptTimer = setTimeout(async () => {
+      if (!receiptDirty) return; receiptDirty = false;
+      const uid = state.me.id, d = myReceipts();
+      const doc = { uid, reads: prefs().readReceipts ? d.reads : {}, delivered: d.delivered, at: Date.now() };
+      RECEIPTS[uid] = doc;
+      try { if (receiptChan) receiptChan.send({ type: 'broadcast', event: 'rcpt', payload: doc }); } catch (e) {}
+      try {
+        const blob = new Blob([JSON.stringify(doc)], { type: 'application/json' });
+        await sb.storage.from('media').upload('reads/' + uid + '.json', blob, { contentType: 'application/json', upsert: true, cacheControl: '0' });
+      } catch (e) { receiptDirty = true; }
+    }, 350);
+  }
+  /* Mark newest incoming message of a chat as delivered (app saw it) and,
+     when the chat is actually open on screen, as read (blue ticks). */
+  function markReceipt(chatId, read) {
+    if (!LIVE || !state || !state.me || !state.me.id) return;
+    const c = (state.chats || []).find((x) => x.id === chatId);
+    if (!c || c.type === 'self') return;
+    const incoming = (c.msgs || []).filter((m) => m.from !== 'me');
+    if (!incoming.length) return;
+    const newest = Math.max.apply(null, incoming.map((m) => m.ts || 0));
+    if (!newest) return;
+    const d = myReceipts(); let changed = false;
+    if ((d.delivered[chatId] || 0) < newest) { d.delivered[chatId] = newest; changed = true; }
+    if (read && prefs().readReceipts && (d.reads[chatId] || 0) < newest) { d.reads[chatId] = newest; changed = true; }
+    if (changed) { saveMyReceipts(d); publishReceipts(); }
+  }
+  function markAllDelivered(openChatId) {
+    if (!state) return;
+    (state.chats || []).forEach((c) => markReceipt(c.id, !!openChatId && c.id === openChatId && !document.hidden));
+  }
+  async function loadReceipts() {
+    if (!LIVE || !state || !state.me) return;
+    const ids = new Set();
+    (state.chats || []).forEach((c) => (c.members || []).forEach((id) => { if (id && id !== state.me.id) ids.add(id); }));
+    await Promise.all(Array.from(ids).slice(0, 60).map(async (uid) => {
+      try {
+        const r = await fetch(CFG.url + '/storage/v1/object/public/media/reads/' + encodeURIComponent(uid) + '.json?t=' + Date.now(), { cache: 'no-store' });
+        if (r.ok) { const d = await r.json(); if (d && d.uid === uid) RECEIPTS[uid] = { reads: d.reads || {}, delivered: d.delivered || {} }; }
+      } catch (e) {}
+    }));
+  }
+  /* Status of one of my messages, from every other member's receipts:
+     blue only when ALL of them read it (WhatsApp group rule). */
+  function msgStatus(c, m) {
+    if (!m || m.status === 'pending') return 'pending';
+    if (!LIVE || !c || c.type === 'self') return 'read';
+    const others = (c.members || []).filter(Boolean);
+    if (!others.length) return 'sent';
+    const allRead = others.every((uid) => ((RECEIPTS[uid] || {}).reads || {})[c.id] >= m.ts);
+    if (allRead) return 'read';
+    const allDelivered = others.every((uid) => { const r = RECEIPTS[uid] || {}; return Math.max((r.delivered || {})[c.id] || 0, (r.reads || {})[c.id] || 0) >= m.ts; });
+    return allDelivered ? 'delivered' : 'sent';
+  }
+  const tickHtml = (c, m, withLabel) => {
+    const st = msgStatus(c, m);
+    if (st === 'pending') return `<span class="tick pending">◷${withLabel ? ' ' + t('queued') : ''}</span>`;
+    if (st === 'sent') return `<span class="tick sent" title="sent">${I.check}</span>`;
+    return `<span class="tick ${st}" title="${st}">${I.checks}</span>`;
+  };
+  function subscribeReceipts() {
+    if (!LIVE || !sb || receiptChan) return;
+    try {
+      receiptChan = sb.channel('receipts', { config: { broadcast: { self: false } } });
+      receiptChan.on('broadcast', { event: 'rcpt' }, (msg) => {
+        const d = msg.payload || {};
+        if (!d.uid || !state || d.uid === (state.me || {}).id) return;
+        const prev = RECEIPTS[d.uid] || { reads: {}, delivered: {} };
+        const merge = (a, b) => { const o = Object.assign({}, a); Object.keys(b || {}).forEach((k) => { o[k] = Math.max(o[k] || 0, b[k] || 0); }); return o; };
+        RECEIPTS[d.uid] = { reads: merge(prev.reads, d.reads), delivered: merge(prev.delivered, d.delivered) };
+        const h = location.hash || '';
+        if ((h.startsWith('#/chat/') || h.startsWith('#/chats')) && !window.__qRecording) route();
+      }).subscribe();
+    } catch (e) { receiptChan = null; }
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) return;
+    const m = (location.hash || '').match(/^#\/chat\/(.+)$/);
+    if (m) markReceipt(decodeURIComponent(m[1]), true);
+  });
+
   const starredKey = () => 'qshilla.starred.' + (String((load().me || {}).phone || '').replace(/\s+/g, '') || 'guest');
   const starredSet = () => { try { return new Set(JSON.parse(localStorage.getItem(starredKey()) || '[]')); } catch (e) { return new Set(); } };
   function chatRowSheet(id) {
@@ -2043,7 +2141,7 @@
           <div class="body">
             <div class="top"><span class="nm">${esc(titleOf(c))}${flagOf(c.id, 'pin') ? `<span class="cflag">${I.pin}</span>` : ''}</span><span class="tm">${flagOf(c.id, 'mute') ? `<span class="cflag">${I_MUTE}</span>` : ''}${l && l.ts ? shortTime(l.ts) : ''}</span></div>
             <div class="last">
-              ${mine && l.ts ? `<span class="tick">${l.status==='pending'?'◷':(l.status === 'read' ? I.checks : I.check)}</span>` : ''}
+              ${mine && l.ts ? tickHtml(c, l, false) : ''}
               ${c.type === 'group' && !mine && l ? `<em>${esc(((load().users[l.from] || {}).name || '').split(' ')[0])}:</em>` : ''}
               <span>${esc(l.ts ? preview(l) : t('sayHi'))}</span>
             </div>
@@ -2095,7 +2193,7 @@
       let dayHtml = '';
       if (day !== lastDay) { lastDay = day; dayHtml = `<div class="day">${esc(day)}</div>`; }
       const sender = !out && c.type === 'group' ? `<span class="sender">${esc((((s.users || {})[m.from] || {}).name || t('noName')).split(' ')[0])}</span>` : ''; const quoteHtml = m.reply ? `<div class="quote"><b>${esc(m.reply.name || '')}</b><span>${esc(m.reply.text || '')}</span></div>` : ''; const starHtml = starredSet().has(m.id) ? '<span class="star-mark">★</span>' : '';
-      const meta = `<div class="meta"><span>${timeOf(m.ts)}</span>${out ? `<span class="tick ${m.status==='pending'?'pending':''}">${m.status==='pending'?'◷ '+t('queued'):(m.status === 'read' ? I.checks : I.check)}</span>` : ''}</div>`;
+      const meta = `<div class="meta"><span>${timeOf(m.ts)}</span>${out ? tickHtml(c, m, true) : ''}</div>`;
       if (m.type === 'image') {
         return dayHtml + `<div class="bubble ${out ? 'out' : 'in'} img" data-mid="${esc(m.id)}">${sender}${quoteHtml}<img src="${esc(m.src)}" alt="${t('photo')}" loading="lazy" decoding="async">${m.cap ? `<div class="cap">${esc(m.cap)}</div>` : ''}${starHtml}${meta}</div>`;
       }
@@ -2336,7 +2434,7 @@
       dur: r.duration || 0,
       ts: Date.parse(r.created_at),
       reply: r.reply_text ? { text: r.reply_text, name: r.reply_name || '' } : null,
-      status: 'read'
+      status: 'sent'
     }); });
     if (!users.q) users.q = { id: 'q', name: 'Q', g: 'g1', on: true };
     const chats = (c.data || []).filter((ch) => mine.has(ch.id)).map((ch) => {
@@ -2347,7 +2445,10 @@
     _prefsCache = null; _flagsCache = null; applyTheme(savedTheme()); applyBubble(savedBubble()); applyWall(savedWall()); applyPrefs();
     ensureCallChannels();
     outbox().filter((item)=>!item.owner||item.owner===uid).forEach((item)=>{const c=state.chats.find((x)=>x.id===item.chatId);if(c&&!c.msgs.some((m)=>m.id===item.qid))c.msgs.push({id:item.qid,from:'me',type:item.msg.type,text:item.msg.text||'',cap:item.msg.cap||'',src:item.msg.dataUrl||'',dur:item.msg.dur||0,ts:item.ts,reply:item.msg.reply||null,status:'pending'})});
-    await loadStatuses(); saveCache(); paintNet();
+    await Promise.all([loadStatuses(), loadReceipts()]); saveCache(); paintNet();
+    /* Seeing incoming messages = delivered; the open chat = read. */
+    const _open = (location.hash || '').match(/^#\/chat\/(.+)$/);
+    markAllDelivered(_open ? decodeURIComponent(_open[1]) : null);
   }
 
 
@@ -2738,7 +2839,7 @@
     syncHead();
     const s = load();
     const c = chatOf(id);
-    if (c) { c.unread = 0; markRead(id); } persist();
+    if (c) { c.unread = 0; markRead(id); markReceipt(id, !document.hidden); } persist();
 
     const send = (msg) => {
       if (replyTo && replyTo.chatId === id) { msg.reply = { text: replyTo.text, name: replyTo.name }; replyTo = null; paintReply(); }
@@ -3000,6 +3101,7 @@
   const subscribeRealtime = () => {
     if (realtimeOn || !sb) return; realtimeOn = true;
     try { sb.channel('msgs').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, () => scheduleRefresh()).subscribe(); } catch (e) { realtimeOn = false; }
+    subscribeReceipts();
   };
 
   /* Delegated backup: the chats-list 3-dots and story buttons must open

@@ -2646,3 +2646,40 @@ html[data-appearance="dark"] .switch{background:#39393D!important}
 .avatar{border-radius:50%!important}
 .status-ring{border-radius:50%!important}
 .conv-head{backdrop-filter:blur(18px) saturate(1.6)!important;-webkit-backdrop-filter:blur(18px) saturate(1.6)!important}
+
+/* ===== الصحين / read receipts (Mohamed 2026-12-28) =====
+   ✓ sent grey · ✓✓ delivered grey · ✓✓ read blue — WhatsApp iPhone. */
+html[data-appearance="dark"] .bubble.out .tick.sent,html[data-appearance="dark"] .bubble.out .tick.delivered,
+html[data-appearance="dark"] .chat-item .last .tick.sent,html[data-appearance="dark"] .chat-item .last .tick.delivered{color:#8696A0!important}
+html[data-appearance="light"] .bubble.out .tick.sent,html[data-appearance="light"] .bubble.out .tick.delivered,
+html[data-appearance="light"] .chat-item .last .tick.sent,html[data-appearance="light"] .chat-item .last .tick.delivered{color:#667781!important}
+html[data-appearance="dark"] .bubble.out .tick.read,html[data-appearance="light"] .bubble.out .tick.read,
+html[data-appearance="dark"] .chat-item .last .tick.read,html[data-appearance="light"] .chat-item .last .tick.read{color:#53BDEB!important}
+.tick .icon{width:17px;height:17px;stroke-width:2.4}
+
+/* ===== WhatsApp iPhone wallpapers + themes (Mohamed 2026-12-28) =====
+   Default = WhatsApp doodle wallpaper: beige #EFEAE2 light / #0B141A dark.
+   Solid choices follow WhatsApp's palette in each appearance; the picked
+   wallpaper actually shows behind the messages (msgs/composer transparent). */
+.app.chat-open .msgs{background:transparent!important}
+.app.chat-open .composer{background:transparent!important}
+html[data-appearance="light"][data-wall="wa"] .app.chat-open,html[data-appearance="light"][data-wall="wadoodle2"] .app.chat-open{background-color:#EFEAE2!important;background-image:url("data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22180%22 height=%22180%22><g fill=%22none%22 stroke=%22%23000%22 stroke-opacity=%220.06%22 stroke-width=%221.6%22 stroke-linecap=%22round%22><circle cx=%2230%22 cy=%2234%22 r=%2211%22/><path d=%22M62 24h18M71 15v18%22/><path d=%22M110 30c8-10 22-6 22 4s-14 12-22 4%22/><rect x=%22140%22 y=%2222%22 width=%2216%22 height=%2216%22 rx=%224%22 transform=%22rotate(18 148 30)%22/><path d=%22M18 78c12-8 24 2 18 12s-24 6-18-12z%22/><path d=%22M64 96l14-14 14 14-14 14z%22/><circle cx=%22124%22 cy=%2290%22 r=%226%22/><circle cx=%22142%22 cy=%22104%22 r=%223%22/><path d=%22M24 132h22M35 121v22%22/><path d=%22M78 140c10 0 14 8 8 12s-18 0-8-12z%22/><path d=%22M120 134l16 16M136 134l-16 16%22/><circle cx=%22158%22 cy=%22150%22 r=%228%22/><path d=%22M14 168c8-6 18-6 26 0%22/></g></svg>")!important;background-size:180px 180px!important;background-repeat:repeat!important}
+html[data-appearance="light"][data-wall="waplain"] .app.chat-open{background:#EFEAE2!important;background-image:none!important}
+html[data-appearance="light"][data-wall="waslate"] .app.chat-open{background:#E4E7EB!important;background-image:none!important}
+html[data-appearance="light"][data-wall="wagreen"] .app.chat-open{background:#DCE9DD!important;background-image:none!important}
+html[data-appearance="light"][data-wall="wanavy"] .app.chat-open{background:#DCE6F1!important;background-image:none!important}
+html[data-appearance="light"][data-wall="wadots"] .app.chat-open{background-color:#EFEAE2!important;background-image:radial-gradient(rgba(0,0,0,.10) 1px,transparent 1px)!important;background-size:16px 16px!important}
+html[data-appearance="light"][data-wall="walines"] .app.chat-open{background-color:#EFEAE2!important;background-image:repeating-linear-gradient(45deg,rgba(0,0,0,.05) 0 1px,transparent 1px 12px)!important}
+html[data-appearance="light"] .w-wa,html[data-appearance="light"] .wall-prev[data-w="wa"],html[data-appearance="light"] .w-wadoodle2,html[data-appearance="light"] .wall-prev[data-w="wadoodle2"]{background-color:#EFEAE2!important}
+html[data-appearance="light"] .w-waplain,html[data-appearance="light"] .wall-prev[data-w="waplain"]{background:#EFEAE2!important}
+html[data-appearance="light"] .w-waslate,html[data-appearance="light"] .wall-prev[data-w="waslate"]{background:#E4E7EB!important}
+html[data-appearance="light"] .w-wagreen,html[data-appearance="light"] .wall-prev[data-w="wagreen"]{background:#DCE9DD!important}
+html[data-appearance="light"] .w-wanavy,html[data-appearance="light"] .wall-prev[data-w="wanavy"]{background:#DCE6F1!important}
+html[data-appearance="light"] .wall-prev .wp-b.in{background:#fff!important;color:#111B21!important;border:0!important}
+html[data-appearance="light"] .wall-prev .wp-b.out{background:#D9FDD3!important;color:#111B21!important;border:0!important}
+html[data-appearance="dark"] .wall-prev .wp-b.in{background:#1F2C34!important;color:#E9EDEF!important;border:0!important}
+html[data-appearance="dark"] .wall-prev .wp-b.out{background:#005C4B!important;color:#E7FFDB!important;border:0!important}
+/* Chat themes tint the outgoing bubble like WhatsApp chat themes;
+   default WhatsApp theme keeps #005C4B dark / #D9FDD3 light. */
+html[data-appearance="dark"]:not([data-theme="wa"]) .bubble.out{background:color-mix(in srgb,var(--accent) 38%,#0B141A)!important;color:#E9EDEF!important}
+html[data-appearance="light"]:not([data-theme="wa"]) .bubble.out{background:color-mix(in srgb,var(--accent) 26%,#fff)!important;color:#111B21!important}
