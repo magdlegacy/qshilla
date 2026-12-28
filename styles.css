@@ -463,3 +463,5 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opa
 #addBox input{width:100%;background:#121316;border:1px solid rgba(255,255,255,.1);border-radius:14px;color:#F4F6F5;
   font-family:inherit;font-size:15px;padding:13px 14px;margin-bottom:10px}
 .you{font-style:normal;font-size:11px;color:var(--q);font-weight:700;margin-inline-start:6px}
+
+[hidden]{display:none !important}
