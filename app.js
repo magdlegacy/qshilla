@@ -1601,14 +1601,14 @@
       sb.from('profiles').select('id,name,phone,avatar_url'),
       sb.from('chats').select('id,kind,name,created_at'),
       sb.from('chat_members').select('chat_id,user_id'),
-      sb.from('messages').select('id,chat_id,sender_id,kind,body,media_path,duration,created_at,reply_text,reply_name').order('created_at')
+      sb.from('messages').select('id,chat_id,sender_id,kind,body,media_path,duration,created_at,reply_text,reply_name').order('created_at', { ascending: false }).limit(400)
     ]);
     const users = {};
     (p.data || []).forEach((u) => { users[u.id] = { id: u.id, name: u.name || t('noName'), g: gOf(u.id), on: false }; });
     const meP = (p.data || []).find((u) => u.id === uid) || { name: '' };
     const mine = new Set((m.data || []).filter((r) => r.user_id === uid).map((r) => r.chat_id));
     const byChat = {};
-    (ms.data || []).forEach((r) => { (byChat[r.chat_id] = byChat[r.chat_id] || []).push({
+    (ms.data || []).slice().reverse().forEach((r) => { (byChat[r.chat_id] = byChat[r.chat_id] || []).push({
       id: r.id,
       from: r.sender_id ? (r.sender_id === uid ? 'me' : r.sender_id) : 'q',
       type: r.kind,
