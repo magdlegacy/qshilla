@@ -8,7 +8,7 @@
   'use strict';
 
   // ====== مكان واحد لتغيير اسم التطبيق ======
-  const APP = { name: 'Q Shilla', tagline: 'محادثاتك إنت وأصحابك. بسيطة، بالعربي، ومن غير إعلانات.', icon: 'icons/icon-192.png' };
+  const APP = { name: 'Q Shilla', tagline: 'محادثاتك أنت وأصدقاؤك. بسيطة، بالعربية، وبلا إعلانات.', icon: 'icons/icon-192.png' };
   // ====== إعدادات الباك إند (تتغير من مكان واحد) ======
   const CFG = {
     url: window.QSHILLA_SUPABASE_URL || '',
@@ -21,49 +21,62 @@
   /* ---------------- اللغة ---------------- */
   const I18N = {
     ar: {
-      tagline: 'محادثاتك إنت وأصحابك. بسيطة، بالعربي، ومن غير إعلانات.',
+      tagline: 'محادثاتك أنت وأصدقاؤك. بسيطة، بالعربية، وبلا إعلانات.',
       yourName: 'اسمك', mobile: 'رقم الموبايل', login: 'دخول',
-      free: 'مجاني بالكامل', noFees: 'مفيش رسوم', yourData: 'بياناتك ليك',
+      free: 'مجاني بالكامل', noFees: 'بلا رسوم', yourData: 'بياناتك ملكك',
       searchChats: 'ابحث في المحادثات', greet: 'أهلاً',
       tabChats: 'المحادثات', tabNumbers: 'جهات الاتصال',
       profile: 'الملف الشخصي', appearance: 'المظهر', options: 'خيارات',
-      profileHint: 'الاسم اللي بيظهر لأصحابك', saveName: 'حفظ الاسم',
+      profileHint: 'الاسم الذي يظهر لأصدقائك', saveName: 'حفظ الاسم',
       downloadApp: 'تحميل التطبيق للأندرويد', themeColor: 'المظهر واللون', logout: 'تسجيل الخروج',
       language: 'اللغة', arabic: 'العربية', english: 'English', currentLanguage: 'لغة التطبيق',
-      newChat: 'محادثة جديدة', pickHint: 'اختار واحد للكلام الفردي، أو أكتر من واحد لعمل جروب.',
-      groupName: 'اسم الجروب (لو اخترت أكتر من واحد)', startChat: 'ابدأ المحادثة',
+      newChat: 'محادثة جديدة', pickHint: 'اختر شخصًا واحدًا للمحادثة الفردية، أو أكثر من شخص لإنشاء مجموعة.',
+      groupName: 'اسم المجموعة (عند اختيار أكثر من شخص)', startChat: 'ابدأ المحادثة',
       numbersTitle: 'جهات الاتصال',
-      appOnlyTitle: 'جهات الاتصال في التطبيق بس',
-      appOnlyBody: 'عشان نجيب أرقام اللي في موبايلك، افتح Q Shilla من التطبيق اللي نزّلته، مش من المتصفح.',
+      appOnlyTitle: 'جهات الاتصال داخل التطبيق فقط',
+      appOnlyBody: 'لعرض أرقام هاتفك، افتح Q Shilla من التطبيق المُثبَّت، لا من المتصفح.',
       downloadBtn: 'تحميل التطبيق',
-      askTitle: 'نجيب أرقام موبايلك؟',
-      askBody: 'هنقرا الأسماء والأرقام من موبايلك عشان نوريك مين من أصحابك عنده Q Shilla. الأرقام بتتبعت للسيرفر للمطابقة بس، ومش بنحفظ دفتر التليفونات عندنا.',
-      allowBtn: 'اسمح بالوصول للأرقام',
-      deniedTitle: 'الوصول للأرقام مقفول',
-      deniedBody: 'من غير الإذن مش هنعرف نوريك مين من أصحابك موجود. تقدر تفتح الإعدادات وتسمح بالوصول.',
-      openSettings: 'افتح الإعدادات', tryAgain: 'جرب تاني',
-      preparing: 'بنجهز الأرقام…', problemTitle: 'حصلت مشكلة',
-      problemBody: 'مش عارفين نقرا الأرقام من الموبايل.', noContacts: 'مفيش جهات اتصال على الموبايل',
+      askTitle: 'هل نقرأ أرقام هاتفك؟',
+      askBody: 'سنقرأ الأسماء والأرقام من هاتفك لنعرض لك من بين أصدقائك من يستخدم Q Shilla. تُرسَل الأرقام إلى الخادم للمطابقة فقط.' ,
+      allowBtn: 'السماح بالوصول إلى جهات الاتصال',
+      deniedTitle: 'الوصول إلى جهات الاتصال غير مسموح',
+      deniedBody: 'بدون الإذن لا يمكن عرض من بين أصدقائك من يستخدم التطبيق. يمكنك فتح الإعدادات والسماح بالوصول.',
+      openSettings: 'فتح الإعدادات', tryAgain: 'إعادة المحاولة',
+      preparing: 'جارٍ تجهيز جهات الاتصال…', problemTitle: 'حدثت مشكلة',
+      problemBody: 'تعذّرت قراءة جهات الاتصال من الهاتف.', noContacts: 'لا توجد جهات اتصال على الهاتف',
       invite: 'دعوة',
       countLine: '{0} جهة اتصال — {1} منهم عندهم Q Shilla',
       inviteText: 'جرّب Q Shilla — محادثاتنا بقت هنا: https://magdlegacy.github.io/qshilla/',
-      logoutDone: 'خرجت من الحساب', nameSaved: 'الاسم اتغير',
-      needName: 'اكتب اسمك', needPhone: 'اكتب رقم موبايل صح',
-      rateLimit: 'محاولات كتير — استنى شوية وجرب تاني',
-      genericError: 'مش عارفين نكمل دلوقتي — جرب تاني',
-      signupError: 'مش عارفين نعمل الحساب دلوقتي — جرب تاني',
-      linkCopied: 'اللينك اتنسخ', cantShare: 'مش عارفين نشارك',
-      chatNotCreated: 'المحادثة متعملتش', pickSomeone: 'اختار حد الأول', groupDefault: 'جروب جديد',
-      noChats: 'مفيش محادثات لسه', noChatsHint: 'ابدأ محادثة من زرار + أو من تاب جهات الاتصال',
-      noContactsHint: 'لو الأرقام مش ظاهرة، اتأكد إنك سمحت بالوصول للأرقام',
-      searchNumbers: 'ابحث بالاسم أو الرقم', noResults: 'مفيش نتايج',
+      logoutDone: 'تم تسجيل الخروج', nameSaved: 'تم تحديث الاسم',
+      needName: 'اكتب اسمك', needPhone: 'اكتب رقم هاتف صحيحًا',
+      rateLimit: 'محاولات كثيرة — انتظر قليلًا ثم أعد المحاولة',
+      genericError: 'تعذّر إكمال العملية الآن — أعد المحاولة',
+      signupError: 'تعذّر إنشاء الحساب الآن — أعد المحاولة',
+      linkCopied: 'تم نسخ الرابط', cantShare: 'تعذّرت المشاركة',
+      chatNotCreated: 'لم تُنشأ المحادثة', pickSomeone: 'اختر شخصًا أولًا', groupDefault: 'مجموعة جديدة',
+      noChats: 'لا توجد محادثات بعد', noChatsHint: 'ابدأ محادثة من زر + أو من تبويب جهات الاتصال',
+      noContactsHint: 'إن لم تظهر الأرقام، تأكد من السماح بالوصول إلى جهات الاتصال',
+      searchNumbers: 'ابحث بالاسم أو الرقم', noResults: 'لا توجد نتائج',
+      today: 'اليوم', yesterday: 'أمس', noName: 'بلا اسم', members: '{0} أعضاء',
+      online: 'متصل الآن', lastSeen: 'آخر ظهور أمس', back: 'رجوع', search: 'بحث', menu: 'القائمة',
+      preparingChat: 'جارٍ تجهيز المحادثة…', photo: 'صورة', voiceNote: 'رسالة صوتية',
+      themeTitle: 'المظهر', themeSub: 'لون التمييز فقط، والخلفية كما هي',
+      themeBody: 'اختر اللون المريح لك. الخلفية الداكنة ثابتة في كل الألوان، ويُحفظ اختيارك في حسابك.',
+      quickPreview: 'معاينة سريعة', useThis: 'استخدام هذا اللون', colorSaved: 'تم حفظ اللون',
+      callOnlyApp: 'المكالمات متاحة داخل التطبيق فقط', callOnlyDm: 'المكالمات الفردية فقط',
+      callIncomingAudio: 'مكالمة صوتية واردة', callIncomingVideo: 'مكالمة فيديو واردة',
+      callConnecting: 'جارٍ الاتصال…', callConnected: 'متصل', callEnded: 'انتهت المكالمة',
+      callDeclined: 'تم رفض المكالمة', callNoMic: 'تعذّر فتح الميكروفون', call: 'مكالمة',
+      callAnswer: 'رد', callReject: 'رفض', callMute: 'كتم', callFlip: 'تبديل', callSpeaker: 'سماعة', callEnd: 'إنهاء', callCancel: 'إلغاء',
+      sending: 'لحظة…', phoneTaken: 'هذا الرقم مسجّل بالفعل', nameSaveFailed: 'لم يُحفظ الاسم — أعد المحاولة',
+      msgFailed: 'لم تُرسَل الرسالة — أعد المحاولة', assistantDown: 'المساعد غير متاح الآن', version: 'الإصدار',
       myMessages: 'رسائلي', you: 'أنت', send: 'إرسال', attach: 'إرفاق', typeMsg: 'اكتب رسالة', recordVoice: 'تسجيل صوتي',
       attachTitle: 'إرفاق', attGallery: 'صورة من المعرض', attCamera: 'كاميرا', attFile: 'ملف', attLocation: 'موقعي',
-      noLocation: 'مش قادرين نجيب موقعك دلوقتي', myLocation: 'موقعي:', recording: 'جاري التسجيل', cancelRec: 'إلغاء التسجيل', releaseCancel: 'سيب عشان تلغي', sendRec: 'إرسال التسجيل',
-      micDenied: 'لازم تسمح للميكروفون من إعدادات الموبايل', noMic: 'التسجيل مش متاح هنا', tooBig: 'التسجيل طويل أوي', selfSub: 'مساحة لنفسك', oneToOne: 'محادثة فردية', newGroup: 'مجموعة جديدة',
-      addFriend: 'إضافة صديق', addFriendHint: 'اكتب رقم صاحبك — لو عنده حساب هيفتح معاه شات، ولو مش عنده هتبعته دعوة.',
-      numberPlaceholder: 'رقم الموبايل', openOrInvite: 'افتح أو ابعت دعوة',
-      notRegistered: 'الرقم ده مش عنده حساب — بعتناله دعوة', sayHi: 'ابدأ المحادثة', pickHintGroup: 'اختار أكتر من واحد واكتب اسم المجموعة'
+      noLocation: 'تعذّر تحديد موقعك الآن', myLocation: 'موقعي:', recording: 'جارٍ التسجيل', cancelRec: 'إلغاء التسجيل', releaseCancel: 'أفلت للإلغاء', sendRec: 'إرسال التسجيل',
+      micDenied: 'يرجى السماح باستخدام الميكروفون من إعدادات الهاتف', noMic: 'التسجيل غير متاح هنا', tooBig: 'التسجيل طويل جدًا', selfSub: 'مساحة خاصة بك', oneToOne: 'محادثة فردية', newGroup: 'مجموعة جديدة',
+      addFriend: 'إضافة صديق', addFriendHint: 'اكتب رقم صديقك — إن كان لديه حساب فستُفتح محادثة، وإلا فستُرسَل إليه دعوة.',
+      numberPlaceholder: 'رقم الهاتف', openOrInvite: 'فتح المحادثة أو إرسال دعوة',
+      notRegistered: 'هذا الرقم بلا حساب — تم تجهيز الدعوة', sayHi: 'ابدأ المحادثة', pickHintGroup: 'اختر أكثر من شخص واكتب اسم المجموعة'
     },
     en: {
       tagline: 'Chats with your friends. Simple, no ads.',
@@ -102,6 +115,19 @@
       noChats: 'No chats yet', noChatsHint: 'Start one with the + button or from the Contacts tab',
       noContactsHint: 'If no numbers show up, make sure contacts access is allowed',
       searchNumbers: 'Search by name or number', noResults: 'No results',
+      today: 'Today', yesterday: 'Yesterday', noName: 'No name', members: '{0} members',
+      online: 'Online', lastSeen: 'Last seen yesterday', back: 'Back', search: 'Search', menu: 'Menu',
+      preparingChat: 'Preparing the chat…', photo: 'Photo', voiceNote: 'Voice message',
+      themeTitle: 'Appearance', themeSub: 'Accent colour only, background unchanged',
+      themeBody: 'Pick the colour you like. The dark background stays the same, and your choice is saved to your account.',
+      quickPreview: 'Quick preview', useThis: 'Use this colour', colorSaved: 'Colour saved',
+      callOnlyApp: 'Calls work inside the app only', callOnlyDm: 'One-to-one calls only',
+      callIncomingAudio: 'Incoming audio call', callIncomingVideo: 'Incoming video call',
+      callConnecting: 'Connecting…', callConnected: 'Connected', callEnded: 'Call ended',
+      callDeclined: 'Call declined', callNoMic: 'Could not open the microphone', call: 'Call',
+      callAnswer: 'Answer', callReject: 'Decline', callMute: 'Mute', callFlip: 'Flip', callSpeaker: 'Speaker', callEnd: 'End', callCancel: 'Cancel',
+      sending: 'One moment…', phoneTaken: 'That number is already registered', nameSaveFailed: 'The name was not saved — try again',
+      msgFailed: 'The message was not sent — try again', assistantDown: 'The assistant is unavailable now', version: 'Version',
       myMessages: 'My messages', you: 'You', send: 'Send', attach: 'Attach', typeMsg: 'Message', recordVoice: 'Record a voice note',
       attachTitle: 'Attach', attGallery: 'Photo from library', attCamera: 'Camera', attFile: 'File', attLocation: 'My location',
       noLocation: 'Could not get your location', myLocation: 'My location:', recording: 'Recording', cancelRec: 'Cancel recording', releaseCancel: 'Release to cancel', sendRec: 'Send recording',
@@ -111,7 +137,7 @@
       notRegistered: 'That number has no account — an invite is ready', sayHi: 'Say hi', pickHintGroup: 'Pick more than one person and name the group'
     }
   };
-  let lang = 'ar';
+  let lang = 'en';
   const t = (k) => (I18N[lang] && I18N[lang][k]) || I18N.ar[k] || k;
   const applyLang = () => {
     document.documentElement.lang = lang;
@@ -248,20 +274,20 @@
   /* ---------------- helpers ---------------- */
   const chatOf = (id) => load().chats.find((c) => c.id === id);
   const personName = (u) => {
-    if (!u) return 'بدون اسم';
+    if (!u) return t('noName');
     const n = String(u.name || '').trim();
     if (n && n !== 'q') return n;
     if (u.phone) return String(u.phone);
-    return 'بدون اسم';
+    return t('noName');
   };
-  const otherOf = (c) => (c.type === 'group' ? null : (load().users[c.members[0]] || { name: 'بدون اسم', g: 'g2' }));
+  const otherOf = (c) => (c.type === 'group' ? null : (load().users[c.members[0]] || { name: t('noName'), g: 'g2' }));
   const titleOf = (c) => {
     if (c.type === 'group') return c.name;
     if (c.type === 'self') {
       const me = load().me || {};
       return me.name || t('myMessages');
     }
-    return otherOf(c).name || 'بدون اسم';
+    return otherOf(c).name || t('noName');
   };
   const avatarOf = (c) => (c.type === 'group' ? 'g1' : (c.type === 'self' ? 'g2' : (otherOf(c).g || 'g2')));
   const initialOf = (c) => {
@@ -276,30 +302,41 @@
     return `<span>${esc(initialOf(c))}</span>`;
   };
   const lastOf = (c) => c.msgs[c.msgs.length - 1] || { ts: 0, type: 'text', text: '' };
+  const isAr = () => lang === 'ar';
+  const arDigits = (v) => (isAr() ? String(v).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]) : String(v));
+  const clock = (sec) => {
+    const m = Math.floor((sec || 0) / 60), r = Math.floor((sec || 0) % 60);
+    return arDigits(m + ':' + String(r).padStart(2, '0'));
+  };
   const timeOf = (ts) => {
     const d = new Date(ts);
-    const h = d.getHours(), m = String(d.getMinutes()).padStart(2, '0');
-    const hr = h % 12 === 0 ? 12 : h % 12;
-    return `${hr}:${m} ${h < 12 ? 'ص' : 'م'}`;
+    const m = String(d.getMinutes()).padStart(2, '0');
+    if (isAr()) {
+      const h = d.getHours(), hr = h % 12 === 0 ? 12 : h % 12;
+      return arDigits(hr + ':' + m) + ' ' + (h < 12 ? 'ص' : 'م');
+    }
+    const h = d.getHours(), hr = h % 12 === 0 ? 12 : h % 12;
+    return hr + ':' + m + ' ' + (h < 12 ? 'AM' : 'PM');
   };
   const dayLabel = (ts) => {
     const d = new Date(ts), n = new Date();
     const same = d.toDateString() === n.toDateString();
     const y = new Date(n.getTime() - DAY);
-    if (same) return 'النهاردة';
-    if (d.toDateString() === y.toDateString()) return 'امبارح';
-    return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
-  };
+    if (same) return t('today');
+    if (d.toDateString() === y.toDateString()) return t('yesterday');
+    const opts = isAr() ? { day: 'numeric', month: 'long' } : { day: 'numeric', month: 'short' };
+    return arDigits(d.toLocaleDateString(isAr() ? 'ar-EG' : 'en-GB', opts));
+  };;
   const shortTime = (ts) => {
     const d = new Date(ts), n = new Date();
     if (d.toDateString() === n.toDateString()) return timeOf(ts);
-    if (d.toDateString() === new Date(n.getTime() - DAY).toDateString()) return 'امبارح';
+    if (d.toDateString() === new Date(n.getTime() - DAY).toDateString()) return t('yesterday');
     return `${d.getDate()}/${d.getMonth() + 1}`;
   };
   const preview = (m) => {
     if (!m) return '';
-    if (m.type === 'image') return '📷 صورة';
-    if (m.type === 'voice') return `🎤 رسالة صوتية (0:${String(m.dur).padStart(2, '0')})`;
+    if (m.type === 'image') return '📷 ' + t('photo');
+    if (m.type === 'voice') return '🎤 ' + t('voiceNote') + ' (' + clock(m.dur || 0) + ')';
     return m.text;
   };
   const wave = (n, seedv) => Array.from({ length: n }, (_, i) => {
@@ -368,7 +405,7 @@
       const variants = [];
       chunk.forEach((c) => phoneVariants(c.norm).forEach((v) => variants.push(v)));
       const { data, error } = await sb.from('profiles').select('id,name,phone').in('phone', variants);
-      if (error) { CONTACTS.err = 'مش عارفين نطابق الأرقام دلوقتي'; continue; }
+      if (error) { CONTACTS.err = t('genericError'); continue; }
       (data || []).forEach((p) => { map[normPhone(p.phone)] = p; });
     }
     CONTACTS.reg = map;
@@ -549,9 +586,9 @@
   function viewProfile() {
     const s = load();
     const me = meProfile();
-    const name = me.name || 'بدون اسم';
+    const name = me.name || t('noName');
     return `<div class="list-head"><div class="row">
-        <div class="brand"><button class="ico-btn" id="backChats" aria-label="رجوع">${I.back}</button><h2>${t('profile')}</h2></div>
+        <div class="brand"><button class="ico-btn" id="backChats" aria-label="${t('back')}">${I.back}</button><h2>${t('profile')}</h2></div>
       </div></div>
       <div class="pad">
         <div class="profile-top">
@@ -581,7 +618,7 @@
         const uid = ses && ses.session ? ses.session.user.id : null;
         if (uid) {
           const r = await sb.from('profiles').update({ name: v }).eq('id', uid);
-          if (r.error) return toast('الاسم متحفظش — جرب تاني');
+          if (r.error) return toast(t('nameSaveFailed'));
         }
         await refreshState();
       }
@@ -614,7 +651,7 @@
 
   function viewSettings() {
     return `<div class="list-head"><div class="row">
-        <div class="brand"><button class="ico-btn" id="backChats" aria-label="رجوع">${I.back}</button><h2>${t('options')}</h2></div>
+        <div class="brand"><button class="ico-btn" id="backChats" aria-label="${t('back')}">${I.back}</button><h2>${t('options')}</h2></div>
       </div></div>
       <div class="pad">
         <div class="card">
@@ -625,7 +662,7 @@
         <div class="card">
           <button class="menu-row danger" id="doLogout">${I.lock}<span>${t('logout')}</span></button>
         </div>
-        <p class="hint center">Q Shilla — الإصدار 1.0.4</p>
+        <p class="hint center">Q Shilla — ${t('version')} 1.0.7</p>
       </div>`;
   }
 
@@ -691,16 +728,16 @@
                      <video id="callLocalVideo" class="call-self" autoplay playsinline muted></video>` : ''}
         <div class="call-actions">
           ${state === 'incoming'
-            ? `<button class="cbtn accept" id="callAccept">${I.phone}<span>رد</span></button>
-               <button class="cbtn end" id="callDecline">${I.phone}<span>رفض</span></button>`
+            ? `<button class="cbtn accept" id="callAccept">${I.phone}<span>${t('callAnswer')}</span></button>
+               <button class="cbtn end" id="callDecline">${I.phone}<span>${t('callReject')}</span></button>`
             : ''}
           ${state === 'active'
-            ? `<button class="cbtn ${s.muted ? 'on' : ''}" id="callMute">${I.mic}<span>كتم</span></button>
-               ${s.video ? `<button class="cbtn" id="callFlip">${I.camera}<span>تبديل</span></button>` : ''}
-               <button class="cbtn ${s.speaker ? 'on' : ''}" id="callSpeaker">${I.play}<span>سماعة</span></button>
-               <button class="cbtn end" id="callEnd">${I.phone}<span>إنهاء</span></button>`
+            ? `<button class="cbtn ${s.muted ? 'on' : ''}" id="callMute">${I.mic}<span>${t('callMute')}</span></button>
+               ${s.video ? `<button class="cbtn" id="callFlip">${I.camera}<span>${t('callFlip')}</span></button>` : ''}
+               <button class="cbtn ${s.speaker ? 'on' : ''}" id="callSpeaker">${I.play}<span>${t('callSpeaker')}</span></button>
+               <button class="cbtn end" id="callEnd">${I.phone}<span>${t('callEnd')}</span></button>`
             : ''}
-          ${state === 'outgoing' ? `<button class="cbtn end" id="callEnd">${I.phone}<span>إلغاء</span></button>` : ''}
+          ${state === 'outgoing' ? `<button class="cbtn end" id="callEnd">${I.phone}<span>${t('callCancel')}</span></button>` : ''}
         </div>
       </div>`;
     if (s.video) {
@@ -789,7 +826,7 @@
     pc.onconnectionstatechange = () => {
       if (pc.connectionState === 'connected') callConnected();
       if (pc.connectionState === 'failed' || pc.connectionState === 'disconnected') {
-        if (CALL.role) callRender('ended', { name: CALL.peerName, label: 'انتهت المكالمة' });
+        if (CALL.role) callRender('ended', { name: CALL.peerName, label: t('callEnded') });
       }
     };
     CALL.pc = pc;
@@ -799,7 +836,7 @@
   function callConnected() {
     if (!CALL.startedAt) CALL.startedAt = Date.now();
     stopRing();
-    callRender('active', { name: CALL.peerName, label: 'متصل', video: CALL.kind === 'video', muted: CALL.muted, speaker: CALL.speaker });
+    callRender('active', { name: CALL.peerName, label: t('callConnected'), video: CALL.kind === 'video', muted: CALL.muted, speaker: CALL.speaker });
     clearInterval(CALL.timer);
     CALL.timer = setInterval(() => {
       const t = document.getElementById('callTimer');
@@ -810,12 +847,12 @@
   }
 
   async function callStart(chatId, kind) {
-    if (!LIVE || !navigator.mediaDevices) return toast('المكالمات في التطبيق بس');
+    if (!LIVE || !navigator.mediaDevices) return toast(t('callOnlyApp'));
     const c = chatOf(chatId);
-    if (!c || c.type !== 'dm') return toast('المكالمات الفردية بس');
+    if (!c || c.type !== 'dm') return toast(t('callOnlyDm'));
     CALL.role = 'caller'; CALL.kind = kind || 'audio'; CALL.peerName = titleOf(c);
     CALL.muted = false; CALL.speaker = false; CALL.startedAt = 0;
-    callRender('outgoing', { name: CALL.peerName, label: 'جاري الاتصال…' });
+    callRender('outgoing', { name: CALL.peerName, label: t('callConnecting') });
     try {
       const stream = await callMedia(CALL.kind);
       const pc = callPeer();
@@ -825,7 +862,7 @@
       await pc.setLocalDescription(offer);
       setTimeout(() => callSend({ t: 'offer', sdp: pc.localDescription, kind: CALL.kind }), 400);
     } catch (e) {
-      callRender('ended', { name: CALL.peerName, label: 'مش قادرين نفتح الميكروفون' });
+      callRender('ended', { name: CALL.peerName, label: t('callNoMic') });
       setTimeout(callHide, 2200);
     }
   }
@@ -836,9 +873,9 @@
       if (CALL.role === 'callee' && CALL.pc) return;
       CALL.role = 'callee'; CALL.kind = msg.kind || 'audio'; CALL.pendingOffer = msg.sdp;
       const c = chatOf(CALL.chatId);
-      CALL.peerName = c ? titleOf(c) : 'مكالمة';
+      CALL.peerName = c ? titleOf(c) : t('call');
       CALL.startedAt = 0;
-      callRender('incoming', { name: CALL.peerName, label: CALL.kind === 'video' ? 'مكالمة فيديو واردة' : 'مكالمة صوتية واردة' });
+      callRender('incoming', { name: CALL.peerName, label: CALL.kind === 'video' ? t('callIncomingVideo') : t('callIncomingAudio') });
       startRing();
       return;
     }
@@ -851,7 +888,7 @@
       return;
     }
     if (msg.t === 'hangup' || msg.t === 'decline') {
-      const label = msg.t === 'decline' ? 'المكالمة اترفضت' : 'انتهت المكالمة';
+      const label = msg.t === 'decline' ? t('callDeclined') : t('callEnded');
       if (CALL.pc || CALL.role) {
         callRender('ended', { name: CALL.peerName, label });
         setTimeout(callHide, 1600);
@@ -862,7 +899,7 @@
 
   async function callAccept() {
     stopRing();
-    callRender('outgoing', { name: CALL.peerName, label: 'جاري الاتصال…' });
+    callRender('outgoing', { name: CALL.peerName, label: t('callConnecting') });
     try {
       const stream = await callMedia(CALL.kind);
       const pc = callPeer();
@@ -872,7 +909,7 @@
       await pc.setLocalDescription(answer);
       callSend({ t: 'answer', sdp: pc.localDescription });
     } catch (e) {
-      callRender('ended', { name: CALL.peerName, label: 'مش قادرين نفتح الميكروفون' });
+      callRender('ended', { name: CALL.peerName, label: t('callNoMic') });
       setTimeout(callHide, 2000);
     }
   }
@@ -881,7 +918,7 @@
     if (!CALL.local) return;
     CALL.muted = !CALL.muted;
     CALL.local.getAudioTracks().forEach((t) => { t.enabled = !CALL.muted; });
-    callRender('active', { name: CALL.peerName, label: 'متصل', video: CALL.kind === 'video', muted: CALL.muted, speaker: CALL.speaker });
+    callRender('active', { name: CALL.peerName, label: t('callConnected'), video: CALL.kind === 'video', muted: CALL.muted, speaker: CALL.speaker });
   }
 
   async function callFlipCamera() {
@@ -905,12 +942,12 @@
     CALL.speaker = !CALL.speaker;
     const au = document.getElementById('callRemoteAudio');
     if (au) au.volume = CALL.speaker ? 1 : 0.6;
-    callRender('active', { name: CALL.peerName, label: 'متصل', video: CALL.kind === 'video', muted: CALL.muted, speaker: CALL.speaker });
+    callRender('active', { name: CALL.peerName, label: t('callConnected'), video: CALL.kind === 'video', muted: CALL.muted, speaker: CALL.speaker });
   }
 
   function callHangup(decline) {
     callSend({ t: decline ? 'decline' : 'hangup' });
-    callRender('ended', { name: CALL.peerName, label: decline ? 'المكالمة اترفضت' : 'انتهت المكالمة' });
+    callRender('ended', { name: CALL.peerName, label: decline ? t('callDeclined') : t('callEnded') });
     setTimeout(callHide, 1200);
     callTeardown();
   }
@@ -932,8 +969,8 @@
       <div class="row">
         <div class="brand"><span class="splitmark" aria-hidden="true"></span><h2 class="who-name">${esc((s.me && s.me.name) || (s.me && s.users && s.users[s.me.id] && s.users[s.me.id].name) || APP.name)}</h2></div>
         <div class="acts">
-          <button class="ico-btn" id="btnSearch" aria-label="بحث">${I.search}</button>
-          <button class="ico-btn" id="btnMore" aria-label="تحميل التطبيق">${I.dots}</button>
+          <button class="ico-btn" id="btnSearch" aria-label="${t('search')}">${I.search}</button>
+          <button class="ico-btn" id="btnMore" aria-label="${t('menu')}">${I.dots}</button>
         </div>
       </div>
       <p class="greet">${t('greet')} <b>${esc((s.me && s.me.name) || (s.me && s.users && s.users[s.me.id] && s.users[s.me.id].name) || '')}</b></p>
@@ -959,13 +996,13 @@
         </div>`;
       }).join('')}
     </div>
-    <button class="fab" id="fabNew" aria-label="محادثة جديدة">${I.plus}</button>
+    <button class="fab" id="fabNew" aria-label="${t('newChat')}">${I.plus}</button>
     ${tabbar('chats')}`;
   }
 
   function viewChat(id) {
     const c = chatOf(id);
-    if (!c) return `<div class="pad"><div class="card"><p class="hint">بنجهز المحادثة…</p></div></div>`;
+    if (!c) return `<div class="pad"><div class="card"><p class="hint">${t('preparingChat')}</p></div></div>`;
     const s = load();
     const msgs = c.msgs;
     let lastDay = '';
@@ -977,7 +1014,7 @@
       const sender = !out && c.type === 'group' ? `<span class="sender">${esc(s.users[m.from].name.split(' ')[0])}</span>` : '';
       const meta = `<div class="meta"><span>${timeOf(m.ts)}</span>${out ? `<span class="tick">${m.status === 'read' ? I.checks : I.check}</span>` : ''}</div>`;
       if (m.type === 'image') {
-        return dayHtml + `<div class="bubble ${out ? 'out' : 'in'} img"><img src="${esc(m.src)}" alt="صورة">${m.cap ? `<div class="cap">${esc(m.cap)}</div>` : ''}${meta}</div>`;
+        return dayHtml + `<div class="bubble ${out ? 'out' : 'in'} img"><img src="${esc(m.src)}" alt="${t('photo')}">${m.cap ? `<div class="cap">${esc(m.cap)}</div>` : ''}${meta}</div>`;
       }
       if (m.type === 'voice') {
         const dur = '0:' + String(m.dur || 0).padStart(2, '0');
@@ -995,19 +1032,19 @@
 
     const isSelf = c.type === 'self';
     const peer = s.users[c.members[0]] || { on: false };
-    const statusTxt = isSelf ? t('selfSub') : (c.type === 'group' ? `${c.members.length + 1} أعضاء` : (peer.on ? 'متصل الآن' : 'آخر ظهور امبارح'));
+    const statusTxt = isSelf ? t('selfSub') : (c.type === 'group' ? t('members').replace('{0}', c.members.length + 1) : (peer.on ? t('online') : t('lastSeen')));
     const statusOff = !isSelf && (c.type === 'group' || !peer.on);
     return `
     <div class="conv-bg"></div>
     <div class="conv-head">
-      <button class="ico-btn" data-nav="#/chats" aria-label="رجوع">${I.back}</button>
+      <button class="ico-btn" data-nav="#/chats" aria-label="${t('back')}">${I.back}</button>
       <div class="avatar sm ${avatarOf(c)}">${avInner(c)}</div>
       <div class="who">
         <p class="nm">${esc(titleOf(c))}</p>
         <p class="st ${statusOff ? 'off' : ''}">${esc(statusTxt)}</p>
       </div>
-      ${isSelf ? '' : `<button class="ico-btn" id="btnCallAudio" aria-label="اتصال">${I.phone}</button>
-      <button class="ico-btn" id="btnCallVideo" aria-label="فيديو">${I.video}</button>`}
+      ${isSelf ? '' : `<button class="ico-btn" id="btnCallAudio" aria-label="${t('call')}">${I.phone}</button>
+      <button class="ico-btn" id="btnCallVideo" aria-label="${t('video')}">${I.video}</button>`}
     </div>
     <div class="msgs" id="msgs">${body}</div>
     <div class="rec-bar" id="recBar" hidden>
@@ -1031,11 +1068,11 @@
     const cur = savedTheme();
     return `
     <div class="conv-head">
-      <button class="ico-btn" data-nav="#/chats" aria-label="رجوع">${I.back}</button>
-      <div class="who"><p class="nm">المظهر</p><p class="st">لون التمييز بس، والخلفية زي ما هي</p></div>
+      <button class="ico-btn" data-nav="#/chats" aria-label="${t('back')}">${I.back}</button>
+      <div class="who"><p class="nm">${t('themeTitle')}</p><p class="st">${t('themeSub')}</p></div>
     </div>
     <div class="theme-wrap">
-      <p class="hint">اختار اللون اللي يريحك. الخلفية الغامقة ثابتة في كل الألوان، والاختيار بيتحفظ على حسابك.</p>
+      <p class="hint">${t('themeBody')}</p>
       <div class="theme-grid">
         ${THEMES.map((t) => `
           <button class="theme-card ${t.id === cur ? 'on' : ''}" data-pick="${t.id}" aria-pressed="${t.id === cur}">
@@ -1045,12 +1082,12 @@
           </button>`).join('')}
       </div>
       <div class="theme-prev">
-        <div class="tp-head">${qMark()}<b>معاينة سريعة</b></div>
+        <div class="tp-head">${qMark()}<b>${t('quickPreview')}</b></div>
         <div class="tp-body">
-          <div class="bubble in">عامل إيه يا مجد؟</div>
+          <div class="bubble in">${t('quickPreview')}</div>
           <div class="bubble out">تمام، بجهز الحاجة دلوقتي<span class="meta"><span>٣:٣٠ م</span><span class="tick">${I.checks}</span></span></div>
         </div>
-        <div class="tp-foot"><button class="btn" data-nav="#/chats">تمام، استخدم اللون ده</button></div>
+        <div class="tp-foot"><button class="btn" data-nav="#/chats">${t('useThis')}</button></div>
       </div>
     </div>`;
   }
@@ -1105,21 +1142,21 @@
       const btn = $('#authForm .btn');
       if (!LIVE) {
         const st = load();
-        st.me.name = name || 'مجد'; st.me.phone = phone; st.auth = true;
+        st.me.name = name || t('noName'); st.me.phone = phone; st.auth = true;
         persist(); applyTheme(savedTheme()); go('#/chats'); return;
       }
       if (!name) return toast(t('needName'));
       if (phone.length < 9) return toast(t('needPhone'));
-      btn.disabled = true; btn.textContent = 'لحظة…';
+      btn.disabled = true; btn.textContent = t('sending');
       const mail = emailOf(phone);
       const pass = await passFor(phone);
-      const done = () => { btn.disabled = false; btn.textContent = 'دخول'; };
+      const done = () => { btn.disabled = false; btn.textContent = t('login'); };
       let res = await sb.auth.signInWithPassword({ email: mail, password: pass });
       if (res.error && /invalid/i.test(res.error.message || '')) {
         const up = await sb.auth.signUp({ email: mail, password: pass, options: { data: { name, phone } } });
         if (up.error && /already|registered|exists/i.test(up.error.message || '')) {
           done();
-          return toast('الرقم ده متسجل قبل كده — كلمنا نظبطه');
+          return toast(t('phoneTaken'));
         }
         if (up.error) {
           done();
@@ -1151,7 +1188,7 @@
       sb.from('messages').select('id,chat_id,sender_id,kind,body,media_path,duration,created_at').order('created_at')
     ]);
     const users = {};
-    (p.data || []).forEach((u) => { users[u.id] = { id: u.id, name: u.name || 'بدون اسم', g: gOf(u.id), on: false }; });
+    (p.data || []).forEach((u) => { users[u.id] = { id: u.id, name: u.name || t('noName'), g: gOf(u.id), on: false }; });
     const meP = (p.data || []).find((u) => u.id === uid) || { name: '' };
     const mine = new Set((m.data || []).filter((r) => r.user_id === uid).map((r) => r.chat_id));
     const byChat = {};
@@ -1188,11 +1225,11 @@
       const ext = (msg.mime || '').indexOf('mp4') > -1 ? 'mp4' : 'webm';
       const path = chatId + '/' + Date.now() + '.' + ext;
       const up = await sb.storage.from('media').upload(path, msg.blob, { contentType: msg.mime || 'audio/webm' });
-      if (up.error) { toast('الصوت مطلعش، جرب تاني'); return; }
+      if (up.error) { toast(t('msgFailed')); return; }
       row.media_path = path;
     }
     const ins = await sb.from('messages').insert(row).select().single();
-    if (ins.error) { toast('الرسالة مبعتتش، جرب تاني'); return; }
+    if (ins.error) { toast(t('msgFailed')); return; }
     await refreshState(); route();
     if (/^(@Q|يا Q|يا كيو)/i.test(msg.text || '')) askAssistant(chatId);
   }
@@ -1207,14 +1244,14 @@
       const r = await fetch(CFG.ai, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, messages: last }) });
       if (!r.ok) throw new Error('ai');
       await refreshState(); route();
-    } catch (e) { toast('المساعد مش متاح دلوقتي'); }
+    } catch (e) { toast(t('assistantDown')); }
   }
 
   function wireTheme() {
     $$('[data-pick]').forEach((b) => b.addEventListener('click', () => {
       setTheme(b.dataset.pick);
       route();
-      toast('اللون اتغير واتحفظ');
+      toast(t('colorSaved'));
     }));
     $$('[data-nav]').forEach((b) => b.addEventListener('click', () => go(b.dataset.nav)));
   }
