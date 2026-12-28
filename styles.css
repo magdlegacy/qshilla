@@ -442,3 +442,5 @@ html[dir=ltr] .sheet h3,html[dir=ltr] .card h3{text-align:left}
 .empty .eico .icon{width:28px;height:28px}
 .empty b{font-size:16px;color:#F4F6F5;font-weight:800}
 .empty span{font-size:13.5px;line-height:1.9;max-width:280px}
+.greet{margin:0 0 10px;font-size:14px;color:#8A918E;font-weight:600}
+.greet b{color:#F4F6F5;font-weight:800}

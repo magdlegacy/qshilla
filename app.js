@@ -24,7 +24,7 @@
       tagline: 'محادثاتك إنت وأصحابك. بسيطة، بالعربي، ومن غير إعلانات.',
       yourName: 'اسمك', mobile: 'رقم الموبايل', login: 'دخول',
       free: 'مجاني بالكامل', noFees: 'مفيش رسوم', yourData: 'بياناتك ليك',
-      searchChats: 'ابحث في المحادثات',
+      searchChats: 'ابحث في المحادثات', greet: 'أهلاً',
       tabChats: 'المحادثات', tabNumbers: 'الأرقام',
       profile: 'الملف الشخصي', appearance: 'المظهر', options: 'خيارات',
       profileHint: 'الاسم اللي بيظهر لأصحابك', saveName: 'حفظ الاسم',
@@ -62,7 +62,7 @@
       tagline: 'Chats with your friends. Simple, no ads.',
       yourName: 'Your name', mobile: 'Mobile number', login: 'Sign in',
       free: 'Completely free', noFees: 'No fees', yourData: 'Your data is yours',
-      searchChats: 'Search chats',
+      searchChats: 'Search chats', greet: 'Hi',
       tabChats: 'Chats', tabNumbers: 'Numbers',
       profile: 'Profile', appearance: 'Appearance', options: 'Options',
       profileHint: 'The name your friends see', saveName: 'Save name',
@@ -893,6 +893,7 @@
           <button class="ico-btn" id="btnMore" aria-label="تحميل التطبيق">${I.dots}</button>
         </div>
       </div>
+      <p class="greet">${t('greet')} <b>${esc((s.me && s.me.name) || '')}</b></p>
       <div class="search">${I.search}<input id="q" placeholder="${t('searchChats')}" aria-label="${t('searchChats')}"></div>
     </div>
     <div class="chats" id="chats">
