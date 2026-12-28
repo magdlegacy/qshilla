@@ -1853,6 +1853,10 @@
     const box = $('#msgs');
     if (!box) return;
     paintReply();
+    box.addEventListener('click', (e) => {
+      const im = e.target.closest('.bubble.img img');
+      if (im && im.src) viewPhoto(im.src);
+    });
     const rbX = $('#rbX');
     if (rbX) rbX.addEventListener('click', () => { replyTo = null; paintReply(); });
     let lpTimer = null;
