@@ -121,7 +121,8 @@
     { id: 'violet', name: 'بنفسجي', hex: '#A98BF5' },
     { id: 'rose', name: 'وردي', hex: '#F27A9B' },
     { id: 'indigo', name: 'نيلي', hex: '#6C8CF5' },
-    { id: 'crimson', name: 'قرمزي', hex: '#E4576B' }
+    { id: 'crimson', name: 'قرمزي', hex: '#E4576B' },
+    { id: 'green', name: 'أخضر', hex: '#25D366' }
   ];
   const isTheme = (id) => THEMES.some((t) => t.id === id);
   const themeKey = (phone) => 'qshilla.theme.' + (String(phone || '').replace(/\s+/g, '') || 'guest');

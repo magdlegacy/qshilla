@@ -42,6 +42,7 @@
 [data-theme="violet"]{--q:#A98BF5;--accent:#A98BF5;--accent-d:#9A7AE6;--accent-dd:#7E5FC9;--accent-ink:#140B24;--accent-soft:#C9B6FA}
 [data-theme="rose"]{--q:#F27A9B;--accent:#F27A9B;--accent-d:#E06A8B;--accent-dd:#C45274;--accent-ink:#240A12;--accent-soft:#F7B0C2}
 [data-theme="indigo"]{--q:#6C8CF5;--accent:#6C8CF5;--accent-d:#5F7DE6;--accent-dd:#4A66C9;--accent-ink:#0A1024;--accent-soft:#A9BAF8}
+[data-theme="green"]{--q:#25D366;--accent:#25D366;--accent-d:#1FBE59;--accent-dd:#17994A;--accent-ink:#04160B;--accent-soft:#7DEBA8}
 [data-theme="crimson"]{--q:#E4576B;--accent:#E4576B;--accent-d:#D24A5E;--accent-dd:#B23A4C;--accent-ink:#24060B;--accent-soft:#F094A1}
 
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -444,3 +445,12 @@ html[dir=ltr] .sheet h3,html[dir=ltr] .card h3{text-align:left}
 .empty span{font-size:13.5px;line-height:1.9;max-width:280px}
 .greet{margin:0 0 10px;font-size:14px;color:#8A918E;font-weight:600}
 .greet b{color:#F4F6F5;font-weight:800}
+
+
+/* ---- عمق الخلفية: تدرّج ناعم + نسيج نقطي خفيف ---- */
+.app{background:radial-gradient(130% 90% at 50% -12%, #191B1F 0%, #14161A 42%, #101215 72%, #0D0E11 100%)}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.05;
+  background-image:radial-gradient(rgba(255,255,255,.55) .8px, transparent .8px);
+  background-size:4px 4px}
+.app{position:relative;z-index:1}
+.auth{background:radial-gradient(120% 80% at 50% 0%, rgba(255,255,255,.035), transparent 60%)}
