@@ -29,7 +29,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="icons/emerald512.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/emerald180.png">
 <meta name="apple-mobile-web-app-title" content="Q Shilla">
-<link rel="stylesheet" href="styles.css?v=107">
+<link rel="stylesheet" href="styles.css?v=108">
 </head>
 <body>
 <div id="app" class="app"><div class="boot" id="boot">
@@ -40,7 +40,7 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="supabase.vendor.js"></script>
 <script src="config.js?v=29"></script>
-<script src="app.js?v=107"></script>
+<script src="app.js?v=108"></script>
 <script>
 (function(){
   function fail(){
@@ -57,6 +57,25 @@
   }, true);
 })();
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}</script>
+<script>
+if('serviceWorker' in navigator){
+  // Check for a new service worker on every open, bypassing the HTTP cache,
+  // and reload once when a new version takes control so updates show at once.
+  var hadController=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange',function(){
+    if(!hadController) return;
+    try{
+      if(sessionStorage.getItem('qshilla-sw-reloaded')==='108') return;
+      sessionStorage.setItem('qshilla-sw-reloaded','108');
+    }catch(e){}
+    location.reload();
+  });
+  window.addEventListener('load',function(){
+    navigator.serviceWorker.register('sw.js',{updateViaCache:'none'})
+      .then(function(reg){return reg.update()})
+      .catch(function(){});
+  });
+}
+</script>
 </body>
 </html>
