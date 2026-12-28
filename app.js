@@ -53,7 +53,9 @@
       genericError: 'مش عارفين نكمل دلوقتي — جرب تاني',
       signupError: 'مش عارفين نعمل الحساب دلوقتي — جرب تاني',
       linkCopied: 'اللينك اتنسخ', cantShare: 'مش عارفين نشارك',
-      chatNotCreated: 'المحادثة متعملتش', pickSomeone: 'اختار حد الأول', groupDefault: 'جروب جديد'
+      chatNotCreated: 'المحادثة متعملتش', pickSomeone: 'اختار حد الأول', groupDefault: 'جروب جديد',
+      noChats: 'مفيش محادثات لسه', noChatsHint: 'ابدأ محادثة من زرار + أو من تاب الأرقام',
+      noContactsHint: 'لو الأرقام مش ظاهرة، اتأكد إنك سمحت بالوصول للأرقام'
     },
     en: {
       tagline: 'Chats with your friends. Simple, no ads.',
@@ -88,7 +90,9 @@
       genericError: 'Something went wrong — try again',
       signupError: 'Could not create the account — try again',
       linkCopied: 'Link copied', cantShare: 'Could not share',
-      chatNotCreated: 'Chat was not created', pickSomeone: 'Pick someone first', groupDefault: 'New group'
+      chatNotCreated: 'Chat was not created', pickSomeone: 'Pick someone first', groupDefault: 'New group',
+      noChats: 'No chats yet', noChatsHint: 'Start one with the + button or from the Numbers tab',
+      noContactsHint: 'If no numbers show up, make sure contacts access is allowed'
     }
   };
   let lang = 'ar';
@@ -383,7 +387,7 @@
     }
     const list = contactsList();
     if (!list.length) {
-      return head + `<div class="pad"><div class="card"><p class="hint">${t('noContacts')}</p></div></div>` + tail;
+      return head + `<div class="pad"><div class="empty"><div class="eico">${I.users}</div><b>${t('noContacts')}</b><span>${t('noContactsHint')}</span></div></div>` + tail;
     }
     const rows = list.map((c) => {
       const p = CONTACTS.reg[c.norm];
@@ -866,6 +870,7 @@
       <div class="search">${I.search}<input id="q" placeholder="${t('searchChats')}" aria-label="${t('searchChats')}"></div>
     </div>
     <div class="chats" id="chats">
+      ${chats.length === 0 ? `<div class="empty"><div class="eico">${I.chat}</div><b>${t('noChats')}</b><span>${t('noChatsHint')}</span></div>` : ''}
       ${chats.map((c) => {
         const l = lastOf(c);
         const mine = l && l.from === 'me';

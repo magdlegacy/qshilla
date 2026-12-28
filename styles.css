@@ -429,3 +429,16 @@ html[dir=ltr] .sheet h3,html[dir=ltr] .card h3{text-align:left}
 .cbtn.accept{background:var(--q);color:#0B1114;border-color:transparent}
 .cbtn.end{background:#E4576B;color:#fff;border-color:transparent}
 .cbtn.on{outline:2px solid var(--q)}
+
+/* ---- تمرير الشاشات + مساحة شريط التابات ---- */
+.pad{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding-bottom:calc(104px + env(safe-area-inset-bottom,0px))}
+.chats{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+.fab{bottom:calc(84px + var(--safe-b) + env(safe-area-inset-bottom,0px))}
+.empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+  text-align:center;padding:56px 24px;color:#8A918E}
+.empty .eico{width:64px;height:64px;border-radius:22px;background:#1A1C1F;display:grid;place-items:center;
+  border:1px solid rgba(255,255,255,.07);color:var(--q)}
+.empty .eico .icon{width:28px;height:28px}
+.empty b{font-size:16px;color:#F4F6F5;font-weight:800}
+.empty span{font-size:13.5px;line-height:1.9;max-width:280px}
