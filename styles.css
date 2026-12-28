@@ -1016,3 +1016,94 @@ html[data-bubble="gold"] .bubble.out{background:linear-gradient(158deg,rgba(246,
 html[data-bubble="gold"] .bubble.in{background:linear-gradient(160deg,rgba(30,30,33,.82) 0%,rgba(15,15,17,.74) 100%) !important}
 html[data-bubble="royal"] .bubble.out{background:linear-gradient(158deg,rgba(132,54,102,.91) 0%,rgba(92,34,72,.87) 55%,rgba(64,21,52,.85) 100%) !important}
 html[data-bubble="royal"] .bubble.in{background:linear-gradient(160deg,rgba(32,27,33,.82) 0%,rgba(16,14,18,.74) 100%) !important}
+
+/* ============================================================
+   WHATSAPP DARK - the default look. Flat by design: no blur,
+   no grain, no glows. This is also the cheap path on the GPU.
+   ============================================================ */
+html[data-theme="wa"]{
+  --q:#00A884;--accent:#00A884;--accent-d:#00A884;--accent-dd:#008069;--accent-ink:#0B141A;--accent-soft:#25D366;
+  --bg:#0B141A;--bg2:#111B21;--surface:#202C33;--surface2:#202C33;
+  --line:rgba(134,150,160,.18);--line2:rgba(134,150,160,.28);
+  --txt:#E9EDEF;--txt2:#8696A0;--txt3:#667781;
+}
+html[data-theme="wa"] body,html[data-theme="wa"] .app,
+html[data-theme="wa"] .app:not(.chat-open),html[data-theme="wa"] .app.chat-open{
+  background:#0B141A !important;background-image:none !important;background-blend-mode:normal !important}
+html[data-theme="wa"] .app.chat-open::after{display:none !important}
+html[data-theme="wa"] .list-head,html[data-theme="wa"] .conv-head,html[data-theme="wa"] .composer,
+html[data-theme="wa"] .tabbar{
+  background:#202C33 !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important;
+  border-color:rgba(134,150,160,.15) !important;box-shadow:none !important}
+html[data-theme="wa"] .tabbar{border-top:1px solid rgba(134,150,160,.15) !important}
+html[data-theme="wa"] .tab{color:#8696A0 !important}
+html[data-theme="wa"] .tab.on{background:none !important;color:#E9EDEF !important}
+html[data-theme="wa"] .tab.on .icon{filter:none !important}
+html[data-theme="wa"] .list-head .mark,html[data-theme="wa"] .splitmark{filter:none !important}
+html[data-theme="wa"] .search{background:#202C33 !important;border:0 !important;border-radius:8px !important;box-shadow:none !important}
+html[data-theme="wa"] .chat-item:active{background:rgba(134,150,160,.12)}
+html[data-theme="wa"] .chat-item .tm{color:#8696A0 !important}
+html[data-theme="wa"] .badge{background:#00A884 !important;color:#0B141A !important;box-shadow:none !important}
+html[data-theme="wa"] .fab{background:#00A884 !important;color:#0B141A !important;border-radius:16px !important;box-shadow:0 2px 6px rgba(0,0,0,.35) !important}
+html[data-theme="wa"] .composer .input{background:#2A3942 !important;border:0 !important;border-radius:20px !important;box-shadow:none !important}
+html[data-theme="wa"] .composer .round.ghost{background:transparent !important;color:#8696A0 !important;box-shadow:none !important}
+html[data-theme="wa"] .composer .round.send{background:#00A884 !important;color:#0B141A !important;box-shadow:none !important}
+html[data-theme="wa"] .bubble{border-radius:8px !important;box-shadow:0 1px 0.5px rgba(0,0,0,.13) !important;
+  font-size:14.6px !important;line-height:1.38 !important;padding:6px 8px 7px 9px !important}
+html[data-theme="wa"] .bubble.out{border-bottom-right-radius:2px !important}
+html[data-theme="wa"] .bubble.in{border-bottom-left-radius:2px !important;border:0 !important}
+html[data-bubble="wa"] .bubble.out{background:#005C4B !important;color:#E9EDEF !important}
+html[data-bubble="wa"] .bubble.in{background:#202C33 !important;color:#E9EDEF !important}
+html[data-bubble="wa"] .bubble.out .meta,html[data-bubble="wa"] .bubble.out .meta span{color:rgba(233,237,239,.6) !important}
+html[data-bubble="wa"] .bubble.out .tick,html[data-bubble="wa"] .bubble.in .tick{color:#53BDEB !important}
+html[data-theme="wa"] .day{background:#182229 !important;color:#8696A0 !important;border:0 !important;
+  box-shadow:none !important;border-radius:8px !important;font-size:12px !important}
+html[data-theme="wa"] .avatar{box-shadow:none !important;background:#2A3942 !important;color:#E9EDEF !important}
+html[data-theme="wa"] .card,html[data-theme="wa"] .contact-row,html[data-theme="wa"] .theme-card,
+html[data-theme="wa"] .field,html[data-theme="wa"] .input,html[data-theme="wa"] .wall-card,
+html[data-theme="wa"] .theme-prev,html[data-theme="wa"] .wall-prev{
+  background:#111B21 !important;background-image:none !important;border:0 !important;
+  box-shadow:none !important;border-radius:12px !important}
+html[data-theme="wa"] .btn{background:#00A884 !important;color:#0B141A !important;border-radius:8px !important;box-shadow:none !important}
+html[data-theme="wa"] .btn.ghost{background:transparent !important;border:1px solid rgba(134,150,160,.3) !important;color:#00A884 !important}
+html[data-theme="wa"] .sheet{background:#111B21 !important;border-radius:16px 16px 0 0 !important;box-shadow:none !important}
+html[data-theme="wa"] .menu-row{border-radius:0 !important}
+html[data-theme="wa"] .menu-row .icon{color:#8696A0 !important}
+html[data-theme="wa"] .reply-bar{background:#202C33 !important}
+html[data-theme="wa"] .toast{background:#233138 !important;border:0 !important;box-shadow:none !important}
+html[data-theme="wa"] .photo-view{background:rgba(11,20,26,.97) !important}
+html[data-wall="wa"] .app.chat-open{background:#0B141A !important;background-image:none !important}
+.w-wa{background:#0B141A}
+.wall-prev[data-w="wa"]{background:#0B141A}
+
+/* ============================================================
+   WHATSAPP-STYLE WALLPAPERS - flat, patterned, no gradients
+   ============================================================ */
+html[data-wall="wa"] .app.chat-open{background:#0B141A !important;background-image:url("data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22180%22 height=%22180%22><g fill=%22none%22 stroke=%22%23E9EDEF%22 stroke-opacity=%220.055%22 stroke-width=%221.6%22 stroke-linecap=%22round%22><circle cx=%2230%22 cy=%2234%22 r=%2211%22/><path d=%22M62 24h18M71 15v18%22/><path d=%22M110 30c8-10 22-6 22 4s-14 12-22 4%22/><rect x=%22140%22 y=%2222%22 width=%2216%22 height=%2216%22 rx=%224%22 transform=%22rotate(18 148 30)%22/><path d=%22M18 78c12-8 24 2 18 12s-24 6-18-12z%22/><path d=%22M64 96l14-14 14 14-14 14z%22/><circle cx=%22124%22 cy=%2290%22 r=%226%22/><circle cx=%22142%22 cy=%22104%22 r=%223%22/><path d=%22M24 132h22M35 121v22%22/><path d=%22M78 140c10 0 14 8 8 12s-18 0-8-12z%22/><path d=%22M120 134l16 16M136 134l-16 16%22/><circle cx=%22158%22 cy=%22150%22 r=%228%22/><path d=%22M14 168c8-6 18-6 26 0%22/></g></svg>") !important;
+  background-size:180px 180px !important;background-repeat:repeat !important}
+html[data-wall="waplain"] .app.chat-open{background:#0B141A !important;background-image:none !important}
+html[data-wall="waslate"] .app.chat-open{background:#111B21 !important;background-image:none !important}
+html[data-wall="wagreen"] .app.chat-open{background:#0B1F1A !important;background-image:none !important}
+html[data-wall="wanavy"] .app.chat-open{background:#101C2B !important;background-image:none !important}
+html[data-wall="wadots"] .app.chat-open{background-color:#0B141A !important;
+  background-image:radial-gradient(rgba(233,237,239,.06) 1px,transparent 1px) !important;background-size:16px 16px !important}
+html[data-wall="walines"] .app.chat-open{background-color:#0B141A !important;
+  background-image:repeating-linear-gradient(45deg,rgba(233,237,239,.035) 0 1px,transparent 1px 12px) !important}
+html[data-wall="wadoodle2"] .app.chat-open{background:#111B21 !important;background-image:url("data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22180%22 height=%22180%22><g fill=%22none%22 stroke=%22%23E9EDEF%22 stroke-opacity=%220.055%22 stroke-width=%221.6%22 stroke-linecap=%22round%22><circle cx=%2230%22 cy=%2234%22 r=%2211%22/><path d=%22M62 24h18M71 15v18%22/><path d=%22M110 30c8-10 22-6 22 4s-14 12-22 4%22/><rect x=%22140%22 y=%2222%22 width=%2216%22 height=%2216%22 rx=%224%22 transform=%22rotate(18 148 30)%22/><path d=%22M18 78c12-8 24 2 18 12s-24 6-18-12z%22/><path d=%22M64 96l14-14 14 14-14 14z%22/><circle cx=%22124%22 cy=%2290%22 r=%226%22/><circle cx=%22142%22 cy=%22104%22 r=%223%22/><path d=%22M24 132h22M35 121v22%22/><path d=%22M78 140c10 0 14 8 8 12s-18 0-8-12z%22/><path d=%22M120 134l16 16M136 134l-16 16%22/><circle cx=%22158%22 cy=%22150%22 r=%228%22/><path d=%22M14 168c8-6 18-6 26 0%22/></g></svg>") !important;
+  background-size:150px 150px !important;background-repeat:repeat !important}
+.w-wa{background:#0B141A}
+.w-waplain{background:#0B141A}
+.w-waslate{background:#111B21}
+.w-wagreen{background:#0B1F1A}
+.w-wanavy{background:#101C2B}
+.w-wadots{background-color:#0B141A;background-image:radial-gradient(rgba(233,237,239,.18) 1px,transparent 1px);background-size:8px 8px}
+.w-walines{background-color:#0B141A;background-image:repeating-linear-gradient(45deg,rgba(233,237,239,.12) 0 1px,transparent 1px 7px)}
+.w-wadoodle2{background:#111B21}
+.wall-prev[data-w="wa"]{background:#0B141A}
+.wall-prev[data-w="waplain"]{background:#0B141A}
+.wall-prev[data-w="waslate"]{background:#111B21}
+.wall-prev[data-w="wagreen"]{background:#0B1F1A}
+.wall-prev[data-w="wanavy"]{background:#101C2B}
+.wall-prev[data-w="wadots"]{background-color:#0B141A;background-image:radial-gradient(rgba(233,237,239,.12) 1px,transparent 1px);background-size:12px 12px}
+.wall-prev[data-w="walines"]{background-color:#0B141A;background-image:repeating-linear-gradient(45deg,rgba(233,237,239,.07) 0 1px,transparent 1px 10px)}
+.wall-prev[data-w="wadoodle2"]{background:#111B21;background-image:url("data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22180%22 height=%22180%22><g fill=%22none%22 stroke=%22%23E9EDEF%22 stroke-opacity=%220.055%22 stroke-width=%221.6%22 stroke-linecap=%22round%22><circle cx=%2230%22 cy=%2234%22 r=%2211%22/><path d=%22M62 24h18M71 15v18%22/><path d=%22M110 30c8-10 22-6 22 4s-14 12-22 4%22/><rect x=%22140%22 y=%2222%22 width=%2216%22 height=%2216%22 rx=%224%22 transform=%22rotate(18 148 30)%22/><path d=%22M18 78c12-8 24 2 18 12s-24 6-18-12z%22/><path d=%22M64 96l14-14 14 14-14 14z%22/><circle cx=%22124%22 cy=%2290%22 r=%226%22/><circle cx=%22142%22 cy=%22104%22 r=%223%22/><path d=%22M24 132h22M35 121v22%22/><path d=%22M78 140c10 0 14 8 8 12s-18 0-8-12z%22/><path d=%22M120 134l16 16M136 134l-16 16%22/><circle cx=%22158%22 cy=%22150%22 r=%228%22/><path d=%22M14 168c8-6 18-6 26 0%22/></g></svg>");background-size:120px 120px}
