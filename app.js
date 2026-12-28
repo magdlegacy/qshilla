@@ -55,7 +55,8 @@
       linkCopied: 'اللينك اتنسخ', cantShare: 'مش عارفين نشارك',
       chatNotCreated: 'المحادثة متعملتش', pickSomeone: 'اختار حد الأول', groupDefault: 'جروب جديد',
       noChats: 'مفيش محادثات لسه', noChatsHint: 'ابدأ محادثة من زرار + أو من تاب الأرقام',
-      noContactsHint: 'لو الأرقام مش ظاهرة، اتأكد إنك سمحت بالوصول للأرقام'
+      noContactsHint: 'لو الأرقام مش ظاهرة، اتأكد إنك سمحت بالوصول للأرقام',
+      searchNumbers: 'ابحث بالاسم أو الرقم', noResults: 'مفيش نتايج'
     },
     en: {
       tagline: 'Chats with your friends. Simple, no ads.',
@@ -92,7 +93,8 @@
       linkCopied: 'Link copied', cantShare: 'Could not share',
       chatNotCreated: 'Chat was not created', pickSomeone: 'Pick someone first', groupDefault: 'New group',
       noChats: 'No chats yet', noChatsHint: 'Start one with the + button or from the Numbers tab',
-      noContactsHint: 'If no numbers show up, make sure contacts access is allowed'
+      noContactsHint: 'If no numbers show up, make sure contacts access is allowed',
+      searchNumbers: 'Search by name or number', noResults: 'No results'
     }
   };
   let lang = 'ar';
@@ -227,6 +229,13 @@
 
   /* ---------------- helpers ---------------- */
   const chatOf = (id) => load().chats.find((c) => c.id === id);
+  const personName = (u) => {
+    if (!u) return 'بدون اسم';
+    const n = String(u.name || '').trim();
+    if (n && n !== 'q') return n;
+    if (u.phone) return String(u.phone);
+    return 'بدون اسم';
+  };
   const otherOf = (c) => (c.type === 'group' ? null : (load().users[c.members[0]] || { name: 'بدون اسم', g: 'g2' }));
   const titleOf = (c) => (c.type === 'group' ? c.name : (otherOf(c).name || 'بدون اسم'));
   const avatarOf = (c) => (c.type === 'group' ? 'g1' : (otherOf(c).g || 'g2'));
@@ -305,6 +314,9 @@
     return d;
   };
   const phoneVariants = (n) => (n ? [n, '0' + n, '+20' + n, '20' + n] : []);
+  const normAr = (v) => String(v == null ? '' : v).toLowerCase()
+    .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/[ىي]/g, 'ي')
+    .replace(/\s+/g, '').trim();
   const hasBridge = () => !!(window.QContacts && window.QContacts.getContacts);
 
   function contactsList() {
@@ -386,25 +398,27 @@
       </div></div>` + tail;
     }
     const list = contactsList();
+    const searchBox = `<div class="search" style="margin:0 0 10px">${I.search}<input id="qc" placeholder="${t('searchNumbers')}" aria-label="${t('searchNumbers')}"></div>`;
     if (!list.length) {
       return head + `<div class="pad"><div class="empty"><div class="eico">${I.users}</div><b>${t('noContacts')}</b><span>${t('noContactsHint')}</span></div></div>` + tail;
     }
     const rows = list.map((c) => {
       const p = CONTACTS.reg[c.norm];
       if (p) {
-        return `<div class="contact-row" data-open-uid="${esc(p.id)}">
+        return `<div class="contact-row" data-open-uid="${esc(p.id)}" data-nm="${esc(normAr(p.name || c.name))}" data-nu="${esc(String(c.number).replace(/[^0-9]/g, ''))}">
           <div class="avatar sm g1"><span>${esc((p.name || c.name).charAt(0))}</span></div>
           <div class="cmeta"><b>${esc(p.name || c.name)}</b><span dir="ltr">${esc(c.number)}</span></div>
           <span class="go">${I.chat}</span></div>`;
       }
-      return `<div class="contact-row">
+      return `<div class="contact-row" data-nm="${esc(normAr(c.name))}" data-nu="${esc(String(c.number).replace(/[^0-9]/g, ''))}">
         <div class="avatar sm g2"><span>${esc(c.name.charAt(0))}</span></div>
         <div class="cmeta"><b>${esc(c.name)}</b><span dir="ltr">${esc(c.number)}</span></div>
         <button class="mini ghost" data-invite="${esc(c.name)}">${t('invite')}</button></div>`;
     }).join('');
     const regCount = list.filter((c) => CONTACTS.reg[c.norm]).length;
-    return head + `<div class="pad"><p class="hint">${t('countLine').replace('{0}', list.length).replace('{1}', regCount)}</p>
-      <div class="contacts">${rows}</div></div>` + tail;
+    return head + `<div class="pad">${searchBox}<p class="hint" id="cCount">${t('countLine').replace('{0}', list.length).replace('{1}', regCount)}</p>
+      <div class="contacts" id="clist">${rows}</div>
+      <div class="empty" id="cEmpty" hidden><div class="eico">${I.search}</div><b>${t('noResults')}</b></div></div>` + tail;
   }
 
   function wireContacts() {
@@ -418,6 +432,19 @@
         return;
       }
       try { window.QContacts.requestPermission(); } catch (e) { CONTACTS.status = 'error'; route(); }
+    });
+    const qc = $('#qc');
+    if (qc) qc.addEventListener('input', () => {
+      const q = normAr(qc.value);
+      const qd = String(qc.value || '').replace(/[^0-9]/g, '');
+      let shown = 0;
+      $$('#clist .contact-row').forEach((row) => {
+        const hit = !q || row.dataset.nm.indexOf(q) >= 0 || (qd && row.dataset.nu.indexOf(qd) >= 0);
+        row.style.display = hit ? '' : 'none';
+        if (hit) shown += 1;
+      });
+      const em = $('#cEmpty');
+      if (em) em.hidden = shown !== 0;
     });
     const os = $('#openSettings');
     if (os) os.addEventListener('click', () => { try { window.QContacts.openSettings(); } catch (e) {} });
@@ -1144,7 +1171,7 @@
 
   function newChatSheet() {
     const s = load();
-    const ids = Object.keys(s.users);
+    const ids = Object.keys(s.users).filter((id) => id !== 'q');
     const app = $('#app');
     const wrap = document.createElement('div');
     wrap.className = 'sheet-wrap';
@@ -1153,8 +1180,8 @@
       <h3>${t('newChat')}</h3>
       <p class="hint">${t('pickHint')}</p>
       ${ids.map((id) => `<div class="pick" data-uid="${id}">
-        <div class="avatar sm ${s.users[id].g}"><span>${esc(s.users[id].name.charAt(0))}</span></div>
-        <span class="nm">${esc(s.users[id].name)}</span><span class="chk">${I.check}</span></div>`).join('')}
+        <div class="avatar sm ${s.users[id].g}"><span>${esc(personName(s.users[id]).charAt(0))}</span></div>
+        <span class="nm">${esc(personName(s.users[id]))}</span><span class="chk">${I.check}</span></div>`).join('')}
       <input type="text" id="gname" placeholder="${t('groupName')}" hidden>
       <button class="btn" id="goNew">${t('startChat')}</button>
     </div>`;
