@@ -57,7 +57,8 @@
       noChats: 'مفيش محادثات لسه', noChatsHint: 'ابدأ محادثة من زرار + أو من تاب جهات الاتصال',
       noContactsHint: 'لو الأرقام مش ظاهرة، اتأكد إنك سمحت بالوصول للأرقام',
       searchNumbers: 'ابحث بالاسم أو الرقم', noResults: 'مفيش نتايج',
-      myMessages: 'رسائلي', you: 'أنت', selfSub: 'مساحة لنفسك', oneToOne: 'محادثة فردية', newGroup: 'مجموعة جديدة',
+      myMessages: 'رسائلي', you: 'أنت', recording: 'جاري التسجيل', cancelRec: 'إلغاء التسجيل', releaseCancel: 'سيب عشان تلغي', sendRec: 'إرسال التسجيل',
+      micDenied: 'لازم تسمح للميكروفون من إعدادات الموبايل', noMic: 'التسجيل مش متاح هنا', tooBig: 'التسجيل طويل أوي', selfSub: 'مساحة لنفسك', oneToOne: 'محادثة فردية', newGroup: 'مجموعة جديدة',
       addFriend: 'إضافة صديق', addFriendHint: 'اكتب رقم صاحبك — لو عنده حساب هيفتح معاه شات، ولو مش عنده هتبعته دعوة.',
       numberPlaceholder: 'رقم الموبايل', openOrInvite: 'افتح أو ابعت دعوة',
       notRegistered: 'الرقم ده مش عنده حساب — بعتناله دعوة', sayHi: 'ابدأ المحادثة', pickHintGroup: 'اختار أكتر من واحد واكتب اسم المجموعة'
@@ -99,7 +100,8 @@
       noChats: 'No chats yet', noChatsHint: 'Start one with the + button or from the Contacts tab',
       noContactsHint: 'If no numbers show up, make sure contacts access is allowed',
       searchNumbers: 'Search by name or number', noResults: 'No results',
-      myMessages: 'My messages', you: 'You', selfSub: 'Just for you', oneToOne: 'One to one', newGroup: 'New group',
+      myMessages: 'My messages', you: 'You', recording: 'Recording', cancelRec: 'Cancel recording', releaseCancel: 'Release to cancel', sendRec: 'Send recording',
+      micDenied: 'Allow the microphone from your phone settings', noMic: 'Recording is not available here', tooBig: 'That recording is too long', selfSub: 'Just for you', oneToOne: 'One to one', newGroup: 'New group',
       addFriend: 'Add a friend', addFriendHint: 'Type your friend\'s number — if they have an account their chat opens, otherwise you send them an invite.',
       numberPlaceholder: 'Mobile number', openOrInvite: 'Open or invite',
       notRegistered: 'That number has no account — an invite is ready', sayHi: 'Say hi', pickHintGroup: 'Pick more than one person and name the group'
@@ -968,8 +970,14 @@
         return dayHtml + `<div class="bubble ${out ? 'out' : 'in'} img"><img src="${esc(m.src)}" alt="صورة">${m.cap ? `<div class="cap">${esc(m.cap)}</div>` : ''}${meta}</div>`;
       }
       if (m.type === 'voice') {
+        const dur = '0:' + String(m.dur || 0).padStart(2, '0');
+        if (m.src) {
+          return dayHtml + `<div class="bubble ${out ? 'out' : 'in'} voice">
+          <div class="voice-row"><audio data-voice controls preload="none" src="${esc(m.src)}"></audio><span class="vdur">${dur}</span></div>
+          ${meta}</div>`;
+        }
         return dayHtml + `<div class="bubble ${out ? 'out' : 'in'} voice">
-          <div class="voice-row"><button class="play">${I.play}</button><div class="wave">${wave(30, m.dur / 3)}</div><span class="vdur">0:${String(m.dur).padStart(2, '0')}</span></div>
+          <div class="voice-row"><button class="play">${I.play}</button><div class="wave">${wave(30, (m.dur || 1) / 3)}</div><span class="vdur">${dur}</span></div>
           ${meta}</div>`;
       }
       return dayHtml + `<div class="bubble ${out ? 'out' : 'in'}">${sender}${esc(m.text)}${meta}</div>`;
@@ -992,6 +1000,12 @@
       <button class="ico-btn" id="btnCallVideo" aria-label="فيديو">${I.video}</button>`}
     </div>
     <div class="msgs" id="msgs">${body}</div>
+    <div class="rec-bar" id="recBar" hidden>
+      <button class="round ghost" id="recCancel" aria-label="${t('cancelRec')}">${I.x}</button>
+      <span class="rdot"></span><span class="rclock">0:00</span>
+      <span class="rtext">${t('recording')}</span>
+      <button class="round" id="recSend" aria-label="${t('sendRec')}">${I.send}</button>
+    </div>
     <div class="composer">
       <button class="round ghost" id="btnImg" aria-label="صورة">${I.clip}</button>
       <div class="input"><input id="txt" placeholder="اكتب رسالة" aria-label="اكتب رسالة"></div>
@@ -1156,6 +1170,13 @@
       const path = chatId + '/' + Date.now() + '.jpg';
       const up = await sb.storage.from('media').upload(path, blob, { contentType: 'image/jpeg' });
       if (!up.error) row.media_path = path;
+    }
+    if (msg.type === 'voice' && msg.blob) {
+      const ext = (msg.mime || '').indexOf('mp4') > -1 ? 'mp4' : 'webm';
+      const path = chatId + '/' + Date.now() + '.' + ext;
+      const up = await sb.storage.from('media').upload(path, msg.blob, { contentType: msg.mime || 'audio/webm' });
+      if (up.error) { toast('الصوت مطلعش، جرب تاني'); return; }
+      row.media_path = path;
     }
     const ins = await sb.from('messages').insert(row).select().single();
     if (ins.error) { toast('الرسالة مبعتتش، جرب تاني'); return; }
@@ -1329,25 +1350,109 @@
       r.onload = () => send({ from: 'me', type: 'image', src: r.result, dataUrl: r.result, cap: '' });
       r.readAsDataURL(f);
     });
-    let rec = null, recTimer = null, recStart = 0, chunks = [];
-    $('#btnMic').addEventListener('click', async () => {
-      if (rec) { // stop
-        const dur = Math.max(1, Math.round((Date.now() - recStart) / 1000));
-        clearInterval(recTimer);
-        try { rec.stop(); } catch (e) {}
-        const cur = rec; rec = null;
-        const btn = $('#btnMic'); btn.innerHTML = I.mic;
-        send({ from: 'me', type: 'voice', dur });
+    let rec = null, recTimer = null, recStart = 0, chunks = [], recStream = null, recCancelled = false;
+    const recBar = () => document.getElementById('recBar');
+    const stopTracks = () => { if (recStream) { recStream.getTracks().forEach((t) => t.stop()); recStream = null; } };
+    const paintRec = () => {
+      const bar = recBar();
+      if (!bar) return;
+      if (rec) {
+        const d = Math.round((Date.now() - recStart) / 1000);
+        bar.hidden = false;
+        bar.querySelector('.rclock').textContent = Math.floor(d / 60) + ':' + String(d % 60).padStart(2, '0');
+      } else {
+        bar.hidden = true;
+      }
+    };
+    const startRec = async () => {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+        toast(t('noMic'));
         return;
       }
-      const btn = $('#btnMic');
-      recStart = Date.now(); rec = true; btn.innerHTML = I.x;
-      toast('جاري التسجيل… دوس تاني عشان تبعت');
-      recTimer = setInterval(() => {
-        const d = Math.round((Date.now() - recStart) / 1000);
-        btn.setAttribute('aria-label', 'إيقاف ' + d);
-      }, 500);
+      try {
+        recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      } catch (e) {
+        toast(t('micDenied'));
+        return;
+      }
+      const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].filter((m) => MediaRecorder.isTypeSupported(m))[0] || '';
+      chunks = [];
+      recCancelled = false;
+      try { rec = new MediaRecorder(recStream, mime ? { mimeType: mime } : undefined); } catch (e) { toast(t('noMic')); stopTracks(); return; }
+      rec.ondataavailable = (ev) => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+      rec.onstop = async () => {
+        const dur = Math.max(1, Math.round((Date.now() - recStart) / 1000));
+        clearInterval(recTimer);
+        recTimer = null;
+        stopTracks();
+        const cancelled = recCancelled;
+        rec = null;
+        paintRec();
+        const btn = $('#btnMic'); if (btn) btn.innerHTML = I.mic;
+        if (cancelled || !chunks.length || dur < 1) return;
+        const blob = new Blob(chunks, { type: recMime() });
+        chunks = [];
+        if (blob.size > 12 * 1024 * 1024) { toast(t('tooBig')); return; }
+        send({ from: 'me', type: 'voice', dur, blob, mime: blob.type });
+      };
+      const recMime = () => (rec && rec.mimeType) || 'audio/webm';
+      recStart = Date.now();
+      rec.start();
+      $('#btnMic').innerHTML = I.micOn || I.mic;
+      paintRec();
+      recTimer = setInterval(paintRec, 300);
+    };
+    const cancelRec = () => {
+      if (!rec) return;
+      recCancelled = true;
+      try { rec.stop(); } catch (e) {}
+    };
+    const finishRec = () => {
+      if (!rec) return;
+      try { rec.stop(); } catch (e) {}
+    };
+    const mic = $('#btnMic');
+    let micStartY = 0, micStartX = 0, slideCancel = false;
+    mic.addEventListener('pointerdown', async (ev) => {
+      if (rec) return;
+      micStartX = ev.clientX; micStartY = ev.clientY; slideCancel = false;
+      try { mic.setPointerCapture(ev.pointerId); } catch (e) {}
+      await startRec();
     });
+    mic.addEventListener('pointermove', (ev) => {
+      if (!rec) return;
+      const dy = micStartY - ev.clientY;
+      const dx = Math.abs(ev.clientX - micStartX);
+      const away = dy > 70 || dx > 90;
+      if (away !== slideCancel) {
+        slideCancel = away;
+        const bar = recBar();
+        if (bar) {
+          bar.classList.toggle('sliding', away);
+          const tx = bar.querySelector('.rtext');
+          if (tx) tx.textContent = away ? t('releaseCancel') : t('recording');
+        }
+      }
+    });
+    const endMic = () => {
+      if (!rec) return;
+      if (slideCancel) { cancelRec(); return; }
+      finishRec();
+    };
+    mic.addEventListener('pointerup', endMic);
+    mic.addEventListener('pointercancel', () => { if (rec) cancelRec(); });
+    mic.addEventListener('click', async () => {
+      if (rec) { finishRec(); return; }
+      if (!('onpointerdown' in window)) await startRec();
+    });
+    const rSend = document.getElementById('recSend');
+    const rCancel = document.getElementById('recCancel');
+    if (rSend) rSend.addEventListener('click', finishRec);
+    if (rCancel) rCancel.addEventListener('click', cancelRec);
+
+    $$('audio[data-voice]').forEach((a) => a.addEventListener('play', () => {
+      $$('audio[data-voice]').forEach((o) => { if (o !== a) o.pause(); });
+    }));
     $$('.play').forEach((p) => p.addEventListener('click', () => {
       const playing = p.dataset.on === '1';
       $$('.play').forEach((o) => { o.dataset.on = '0'; o.innerHTML = I.play; });
