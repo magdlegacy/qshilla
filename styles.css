@@ -2263,15 +2263,18 @@ html[data-appearance="light"] .app.chat-open .proposal-head::after{border-top-co
 /* ارتباط الواجهة بالشات: بني ذهبي واحد في الفاتح والغامق (2026-12-28) */
 html[data-appearance="dark"] body,html[data-appearance="dark"] .app:not(.chat-open){
   background:radial-gradient(900px 520px at 85% -10%,rgba(212,175,55,.14),transparent 60%),linear-gradient(180deg,#171719 0%,#0A0A0C 100%)!important;color:#F7EFE3}
-html[data-appearance="dark"] .list-head{background:rgba(22,22,24,.88)!important;border-bottom:.5px solid rgba(212,175,55,.28)!important}
-html[data-appearance="dark"] .qchats-q{background:linear-gradient(135deg,#FFDC9F,#D4AF37 55%,#8A6A2F);-webkit-background-clip:text;background-clip:text}
-html[data-appearance="dark"] .qchats-word{color:#F7EFE3}
-html[data-appearance="dark"] .qchats-hi{color:#C8AE8F}
-html[data-appearance="dark"] .qchats-hi-word{color:#D4AF37}
-html[data-appearance="dark"] .qchats-hi b{color:#F7EFE3}
-html[data-appearance="dark"] .qchats-icon{box-shadow:0 10px 26px rgba(212,175,55,.30),inset 0 1px 0 rgba(255,255,255,.25)}
-html[data-appearance="dark"] .glass-btn{background:rgba(28,28,30,.82)!important;border:.5px solid rgba(212,175,55,.35)!important;color:#FFDC9F!important}
-html[data-appearance="dark"] .glass-btn.compose{color:#D4AF37!important}
+/* الهيدر والشعار القديم ثابتان لا يتغيران (طلب محمد 2026-12-28):
+   الشعار الزمردي وQ/HI بالأخضر وChats بالأبيض على الأسود، في الفاتح والغامق.
+   الارتباط البني الذهبي يبدأ من البحث والفلاتر وما تحت الهيدر. */
+html[data-appearance="dark"] .list-head,html[data-appearance="light"] .list-head{background:rgba(0,0,0,.88)!important;border-bottom:0!important}
+html[data-appearance="dark"] .qchats-q,html[data-appearance="light"] .qchats-q{background:linear-gradient(135deg,#7DEBA8,#25D366 45%,#00A884)!important;-webkit-background-clip:text;background-clip:text;color:transparent!important}
+html[data-appearance="dark"] .qchats-word,html[data-appearance="light"] .qchats-word{color:#FFFFFF!important}
+html[data-appearance="dark"] .qchats-hi,html[data-appearance="light"] .qchats-hi{color:#98989F!important}
+html[data-appearance="dark"] .qchats-hi-word,html[data-appearance="light"] .qchats-hi-word{color:#25D366!important}
+html[data-appearance="dark"] .qchats-hi b,html[data-appearance="light"] .qchats-hi b{color:#E9EDEF!important}
+html[data-appearance="dark"] .qchats-icon,html[data-appearance="light"] .qchats-icon{box-shadow:0 10px 26px rgba(0,168,132,.35),inset 0 1px 0 rgba(255,255,255,.25)!important}
+html[data-appearance="dark"] .list-head .glass-btn,html[data-appearance="light"] .list-head .glass-btn{background:rgba(28,28,30,.72)!important;border:.5px solid rgba(255,255,255,.14)!important;color:#FFFFFF!important}
+html[data-appearance="dark"] .list-head .glass-btn.compose,html[data-appearance="light"] .list-head .glass-btn.compose{color:#FFFFFF!important}
 html[data-appearance="dark"] .search{background:rgba(28,28,30,.9)!important;border:.5px solid rgba(212,175,55,.22)!important;color:#C8AE8F}
 html[data-appearance="dark"] .search input{color:#F7EFE3}
 html[data-appearance="dark"] .search input::placeholder{color:#C8AE8F}
@@ -2304,15 +2307,6 @@ html[data-appearance="dark"] .card,html[data-appearance="dark"] .contacts{backgr
 
 html[data-appearance="light"] body,html[data-appearance="light"] .app:not(.chat-open){
   background:radial-gradient(900px 520px at 85% -10%,rgba(212,175,55,.20),transparent 60%),linear-gradient(180deg,#FBF6EA 0%,#F6ECD8 55%,#EFE0C4 100%)!important;color:#2E2110}
-html[data-appearance="light"] .list-head{background:rgba(251,246,234,.88)!important;border-bottom:.5px solid rgba(184,145,47,.30)!important}
-html[data-appearance="light"] .qchats-q{background:linear-gradient(135deg,#C49A45,#8A6A2F 55%,#54401C);-webkit-background-clip:text;background-clip:text}
-html[data-appearance="light"] .qchats-word{color:#2E2110}
-html[data-appearance="light"] .qchats-hi{color:#7A5C33}
-html[data-appearance="light"] .qchats-hi-word{color:#8A6A2F}
-html[data-appearance="light"] .qchats-hi b{color:#2E2110}
-html[data-appearance="light"] .qchats-icon{box-shadow:0 10px 26px rgba(138,106,47,.35),inset 0 1px 0 rgba(255,255,255,.35)}
-html[data-appearance="light"] .glass-btn{background:rgba(255,253,247,.9)!important;border:.5px solid rgba(184,145,47,.40)!important;color:#54401C!important}
-html[data-appearance="light"] .glass-btn.compose{color:#8A6A2F!important}
 html[data-appearance="light"] .search{background:rgba(255,253,247,.92)!important;border:.5px solid rgba(184,145,47,.28)!important;color:#7A5C33}
 html[data-appearance="light"] .search input{color:#2E2110}
 html[data-appearance="light"] .search input::placeholder{color:#A8895C}
@@ -2342,3 +2336,21 @@ html[data-appearance="light"] .tab{color:#7A5C33!important}
 html[data-appearance="light"] .tab.on{color:#54401C!important;background:rgba(212,175,55,.22)!important}
 html[data-appearance="light"] .pad{background:transparent!important}
 html[data-appearance="light"] .card,html[data-appearance="light"] .contacts{background:#FFFDF7!important;border:.5px solid rgba(184,145,47,.25)}
+
+/* مكان الستوري زي واتساب: تبويب التحديثات، الحالات في أوله (2026-12-28) */
+.updates-body{padding:6px 0 120px}
+.updates-title{margin:14px 16px 4px;font-size:17px;font-weight:700}
+.updates-body .status-strip{border-bottom:0;padding-top:8px}
+.updates-row{display:flex;align-items:center;gap:14px;width:100%;padding:10px 16px;background:none;border:0;color:inherit;font:inherit;text-align:start;cursor:pointer;touch-action:manipulation}
+.updates-row .status-ring{flex:0 0 auto}
+.updates-meta{display:flex;flex-direction:column;gap:2px;min-width:0}
+.updates-meta b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.updates-meta span{font-size:13px;opacity:.72}
+.updates-empty{margin:10px 16px;font-size:14px;opacity:.75;line-height:1.7}
+html[data-appearance="dark"] .updates-title{color:#F7EFE3}
+html[data-appearance="dark"] .updates-row{color:#F7EFE3}
+html[data-appearance="dark"] .updates-meta span,html[data-appearance="dark"] .updates-empty{color:#C8AE8F;opacity:1}
+html[data-appearance="light"] .updates-title{color:#2E2110}
+html[data-appearance="light"] .updates-row{color:#2E2110}
+html[data-appearance="light"] .updates-meta span,html[data-appearance="light"] .updates-empty{color:#7A5C33;opacity:1}
+.updates-head h2{color:#FFFFFF!important}

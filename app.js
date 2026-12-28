@@ -25,7 +25,7 @@
       yourName: 'اسمك', mobile: 'رقم الموبايل', login: 'دخول',
       free: 'مجاني بالكامل', noFees: 'بلا رسوم', yourData: 'بياناتك ملكك',
       searchChats: 'ابحث في المحادثات', greet: 'أهلاً',
-      tabChats: 'المحادثات', tabNumbers: 'جهات الاتصال', tabSettings: 'الإعدادات', filterAll: 'الكل', filterUnread: 'غير المقروءة', filterGroups: 'المجموعات',
+      tabChats: 'المحادثات', tabUpdates: 'التحديثات', recentUpdates: 'التحديثات الأخيرة', noStatusYet: 'لا توجد حالات بعد — اضغط «حالتي» لإضافة أول حالة', tabNumbers: 'جهات الاتصال', tabSettings: 'الإعدادات', filterAll: 'الكل', filterUnread: 'غير المقروءة', filterGroups: 'المجموعات',
       profile: 'الملف الشخصي', appearance: 'المظهر', options: 'الإعدادات',
       profileHint: 'الاسم الذي يظهر لأصدقائك', saveName: 'حفظ الاسم',
       downloadApp: 'تحميل التطبيق للأندرويد', themeColor: 'المظهر واللون', logout: 'تسجيل الخروج',
@@ -107,7 +107,7 @@
       yourName: 'Your name', mobile: 'Mobile number', login: 'Sign in',
       free: 'Completely free', noFees: 'No fees', yourData: 'Your data is yours',
       searchChats: 'Search chats', greet: 'Hi',
-      tabChats: 'Chats', tabNumbers: 'Contacts', tabSettings: 'Settings', filterAll: 'All', filterUnread: 'Unread', filterGroups: 'Groups',
+      tabChats: 'Chats', tabUpdates: 'Updates', recentUpdates: 'Recent updates', noStatusYet: 'No status yet — tap My status to add the first one', tabNumbers: 'Contacts', tabSettings: 'Settings', filterAll: 'All', filterUnread: 'Unread', filterGroups: 'Groups',
       profile: 'Profile', appearance: 'Appearance', options: 'Settings',
       profileHint: 'The name your friends see', saveName: 'Save name',
       downloadApp: 'Download the Android app', themeColor: 'Theme & colour', logout: 'Sign out',
@@ -321,6 +321,7 @@
     // الـ3 نقط اللي فوق زي واتساب: ثلاث نقط ممتلئة عمودية (more-vert)
     waDots: ic('<path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" fill="currentColor" stroke="none"/>'),
     video: ic('<rect x="3" y="6" width="12" height="12" rx="2.5"/><path d="M15 10.5 21 7v10l-6-3.5z"/>'),
+    updates: ic('<circle cx="12" cy="12" r="8.5" stroke-dasharray="3.2 2.6"/><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/>'),
     users: ic('<circle cx="9" cy="8" r="3.2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.5a3.2 3.2 0 0 1 0 6M17.5 14.2A6.5 6.5 0 0 1 21.5 20"/>'),
     check: ic('<path d="M20 6 9 17l-5-5"/>'),
     checks: ic('<path d="M1.5 12.5 5 16l8-8"/><path d="M9.5 12.5 13 16l8-8"/>'),
@@ -681,6 +682,7 @@
   function tabbar(active) {
     return `<div class="tabbar">
       <button class="tab ${active === 'chats' ? 'on' : ''}" data-tab="chats">${I.chat}<span>${t('tabChats')}</span></button>
+      <button class="tab ${active === 'updates' ? 'on' : ''}" data-tab="updates">${I.updates}<span>${t('tabUpdates')}</span></button>
       <button class="tab ${active === 'contacts' ? 'on' : ''}" data-tab="contacts">${I.users}<span>${t('tabNumbers')}</span></button>
       <button class="tab ${active === 'settings' ? 'on' : ''}" data-tab="settings">${I.dots}<span>${t('tabSettings')}</span></button>
     </div>`;
@@ -1587,7 +1589,6 @@
       <div class="filter-chips"><button class="chip on" data-filter="all">${t('filterAll')}</button><button class="chip" data-filter="unread">${t('filterUnread')}</button><button class="chip" data-filter="group">${t('filterGroups')}</button></div>
     </div>
     <div class="chats" id="chats">
-      ${statusStrip()}
       ${chats.length === 0 ? `<div class="empty"><div class="eico">${I.chat}</div><b>${t('noChats')}</b><span>${t('noChatsHint')}</span></div>` : ''}
       ${chats.map((c) => {
         const l = lastOf(c);
@@ -1608,6 +1609,34 @@
       }).join('')}
     </div>
     ${tabbar('chats')}`;
+  }
+
+  // مكان الستوري زي واتساب: تبويب «التحديثات» لوحده، والحالات في أوله
+  function viewUpdates() {
+    const s = load(); const meId = s.me.id || 'me'; const seen = statusSeen();
+    const mine = STATUSES.find((d) => d.uid === meId);
+    const others = STATUSES.filter((d) => d.uid !== meId);
+    const row = (d) => {
+      const u = s.users[d.uid] || { name: d.name };
+      const last = d.items[d.items.length - 1];
+      const unseen = !seen[d.uid] || seen[d.uid] < last.ts;
+      return `<button type="button" class="updates-row" data-status="${esc(d.uid)}" aria-label="${t('statusView')} ${esc(u.name || d.name || '')}">
+        <span class="status-ring ${unseen ? 'unseen' : 'seen'}"><span class="avatar ${u.g || 'g1'}">${avaHtml(String(u.name || d.name || '?').charAt(0), avaPublic(u.avatar || ''))}</span></span>
+        <span class="updates-meta"><b>${esc(u.name || d.name || t('noName'))}</b><span>${shortTime(last.ts)}</span></span></button>`;
+    };
+    return `
+    <div class="list-head updates-head"><div class="row"><div class="brand"><h2>${t('tabUpdates')}</h2></div></div></div>
+    <div class="updates-body">
+      <h3 class="updates-title">${t('status')}</h3>
+      ${statusStrip()}
+      <h3 class="updates-title">${t('recentUpdates')}</h3>
+      ${others.length ? others.map(row).join('') : `<p class="updates-empty">${t('noStatusYet')}</p>`}
+    </div>
+    ${tabbar('updates')}`;
+  }
+  function wireUpdates() {
+    $$('[data-tab]').forEach((b) => b.addEventListener('click', () => go('#/' + b.dataset.tab)));
+    wireStatusStrip();
   }
 
   function viewChat(id) {
@@ -1759,6 +1788,9 @@
     } else if (h.startsWith('#/settings')) {
       app.innerHTML = viewSettings();
       wireSettings();
+    } else if (h.startsWith('#/updates')) {
+      app.innerHTML = viewUpdates();
+      wireUpdates();
     } else if (h.startsWith('#/contacts')) {
       app.innerHTML = viewContacts();
       wireContacts();
