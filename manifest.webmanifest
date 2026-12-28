@@ -5,11 +5,11 @@
   "dir": "rtl",
   "start_url": "./index.html#/chats",
   "display": "standalone",
-  "background_color": "#121316",
-  "theme_color": "#121316",
+  "background_color": "#0B0B0C",
+  "theme_color": "#0B0B0C",
   "icons": [
-    { "src": "icons/q192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icons/q512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icons/qmask512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "icons/gold192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/gold512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/goldmask512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
