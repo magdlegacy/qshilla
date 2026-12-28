@@ -895,7 +895,7 @@
 
   function viewChat(id) {
     const c = chatOf(id);
-    if (!c) return viewChats();
+    if (!c) return `<div class="pad"><div class="card"><p class="hint">بنجهز المحادثة…</p></div></div>`;
     const s = load();
     const msgs = c.msgs;
     let lastDay = '';
