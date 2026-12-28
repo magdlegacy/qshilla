@@ -1,0 +1,586 @@
+/* ============================================================
+   Q Shilla — نسخة أولى (وضع تجريبي بدون سيرفر)
+   واجهة محادثات عربية RTL، تعمل من الملف مباشرة أو من أي هوست ثابت.
+   طبقة البيانات هنا localStorage. في النسخة الحقيقية تتبدل بـ Supabase
+   (نفس الدوال: listChats / getChat / sendMessage / createChat).
+   ============================================================ */
+(function () {
+  'use strict';
+
+  // ====== مكان واحد لتغيير اسم التطبيق ======
+  const APP = { name: 'Q Shilla', tagline: 'محادثاتك إنت وأصحابك. بسيطة، بالعربي، ومن غير إعلانات.', icon: 'icons/icon-192.png' };
+  // ====== إعدادات الباك إند (تتغير من مكان واحد) ======
+  const CFG = {
+    url: window.QSHILLA_SUPABASE_URL || '',
+    key: window.QSHILLA_SUPABASE_KEY || '',
+    ai: window.QSHILLA_AI_ENDPOINT || '/api/ai'
+  };
+  const LIVE = !!(CFG.url && CFG.key);
+  let sb = null;
+  const KEY = 'shatla.v1';
+  // ====== الثيمات: الخلفية ثابتة، لون التمييز بس هو اللي بيتغير ======
+  const THEMES = [
+    { id: 'sky', name: 'سماوي', hex: '#4CC3F0' },
+    { id: 'orange', name: 'برتقالي', hex: '#F2933F' },
+    { id: 'violet', name: 'بنفسجي', hex: '#A98BF5' },
+    { id: 'rose', name: 'وردي', hex: '#F27A9B' },
+    { id: 'indigo', name: 'نيلي', hex: '#6C8CF5' },
+    { id: 'crimson', name: 'قرمزي', hex: '#E4576B' }
+  ];
+  const isTheme = (id) => THEMES.some((t) => t.id === id);
+  const themeKey = (phone) => 'qshilla.theme.' + (String(phone || '').replace(/\s+/g, '') || 'guest');
+  const applyTheme = (id) => { document.documentElement.dataset.theme = isTheme(id) ? id : 'sky'; };
+  const savedTheme = () => { try { const t = localStorage.getItem(themeKey(load().me.phone)); return isTheme(t) ? t : 'sky'; } catch (e) { return 'sky'; } };
+  const setTheme = (id) => {
+    if (!isTheme(id)) return;
+    applyTheme(id);
+    try { localStorage.setItem(themeKey(load().me.phone), id); } catch (e) {}
+  };
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* ---------------- icons ---------------- */
+  const ic = (d, o = '') => `<svg class="icon" viewBox="0 0 24 24" ${o}>${d}</svg>`;
+  // علامة Q — لونها من متغير CSS واحد (--q)
+  const qMark = () => '<svg class="qmark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11.4" cy="11.2" r="6.5"/><path d="M15.2 15.2 18.6 18.6"/></svg>';
+  const I = {
+    chat: ic('<path d="M21 11.5a8.4 8.4 0 0 1-8.9 8.4 9.5 9.5 0 0 1-3.9-.9L3 21l1.9-5A8.4 8.4 0 0 1 4 11.5 8.4 8.4 0 0 1 12.4 3 8.4 8.4 0 0 1 21 11.5z"/>'),
+    search: ic('<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/>'),
+    dots: ic('<circle cx="12" cy="5" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.5" fill="currentColor" stroke="none"/>'),
+    plus: ic('<path d="M12 5v14M5 12h14"/>'),
+    back: ic('<path d="M9 6l6 6-6 6"/>'),
+    clip: ic('<path d="M21.4 11.1l-9.2 9.2a5 5 0 0 1-7.1-7.1l9.2-9.2a3.5 3.5 0 0 1 5 5l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/>'),
+    mic: ic('<path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 1 0-7 0v5A3.5 3.5 0 0 0 12 15z"/><path d="M19 11.5a7 7 0 0 1-14 0M12 18.5V22"/>'),
+    send: ic('<path d="M21.5 3.5 10.5 14.5M21.5 3.5 15 21.5l-4.5-7-7-4.5 18-6.5z"/>'),
+    camera: ic('<path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/>'),
+    phone: ic('<path d="M6.5 3h3l1.5 4.5-2 1.5a12 12 0 0 0 6 6l1.5-2L21 14.5v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4 5.2 2 2 0 0 1 6.5 3z"/>'),
+    video: ic('<rect x="3" y="6" width="12" height="12" rx="2.5"/><path d="M15 10.5 21 7v10l-6-3.5z"/>'),
+    users: ic('<circle cx="9" cy="8" r="3.2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.5a3.2 3.2 0 0 1 0 6M17.5 14.2A6.5 6.5 0 0 1 21.5 20"/>'),
+    check: ic('<path d="M20 6 9 17l-5-5"/>'),
+    checks: ic('<path d="M1.5 12.5 5 16l8-8"/><path d="M9.5 12.5 13 16l8-8"/>'),
+    lock: ic('<rect x="4.5" y="10" width="15" height="10.5" rx="2.5"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/>'),
+    user: ic('<circle cx="12" cy="8" r="3.6"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>'),
+    play: ic('<path d="M8 5.5v13l11-6.5-11-6.5z" fill="currentColor" stroke="none"/>'),
+    pause: ic('<rect x="7" y="5" width="3.5" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="13.5" y="5" width="3.5" height="14" rx="1" fill="currentColor" stroke="none"/>'),
+    x: ic('<path d="M6 6l12 12M18 6 6 18"/>'),
+    palette: ic('<path d="M12 21a9 9 0 1 1 9-9c0 2.3-1.9 3.5-3.7 3.5h-1.6a1.9 1.9 0 0 0-1.4 3.2c.6.7.4 2.3-2.3 2.3z"/><circle cx="7.8" cy="10.4" r="1.15" fill="currentColor" stroke="none"/><circle cx="11.2" cy="7.6" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.4" cy="9" r="1.15" fill="currentColor" stroke="none"/>'),
+    arrowOut: ic('<path d="M10 5 3 12l7 7M3 12h12a6 6 0 0 1 6 6v1"/>')
+  };
+
+  /* ---------------- state ---------------- */
+  let mem = null;            // وضع العرض بدون سيرفر
+  let state = null;          // الوضع الحقيقي: نسخة محلية من بيانات سوبابيز
+  const load = () => {
+    if (LIVE) return state || { me: { id: '', name: '', phone: '' }, users: {}, chats: [], auth: false };
+    if (mem) return mem;
+    try { const raw = localStorage.getItem(KEY); if (raw) { mem = JSON.parse(raw); return mem; } } catch (e) {}
+    mem = seed(); persist(); return mem;
+  };
+  const persist = () => { if (LIVE) return; try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch (e) {} };
+  const GCOL = ['g2', 'g3', 'g4', 'g5'];
+  const gOf = (id) => GCOL[Math.abs(Array.from(String(id)).reduce((a, c) => a * 31 + c.charCodeAt(0), 7)) % GCOL.length];
+  const emailOf = (phone) => String(phone || '').replace(/\D/g, '') + '@qshilla.app';
+  const digits = (phone) => String(phone || '').replace(/\D/g, '');
+
+  const MIN = 60000, HOUR = 60 * MIN, DAY = 24 * HOUR;
+  function seed() {
+    const now = Date.now();
+    const u = {
+      u1: { id: 'u1', name: 'أحمد شوقي', g: 'g2', on: true },
+      u2: { id: 'u2', name: 'سارة منير', g: 'g4', on: true },
+      u3: { id: 'u3', name: 'محمود العشري', g: 'g3', on: false },
+      u4: { id: 'u4', name: 'كريم فتحي', g: 'g5', on: false }
+    };
+    const me = { id: 'me', name: 'مجد', phone: '0100 123 4567' };
+    const chat = (id, type, name, members, g, msgs, unread = 0) => ({ id, type, name, members, g, msgs, unread });
+    return {
+      me, users: u, auth: false,
+      chats: [
+        chat('c2', 'group', 'اللمة', ['u1', 'u2', 'u3'], 'g1', [
+          { id: 'm1', from: 'u1', type: 'text', text: 'يا جماعة مين فاضي الجمعة؟ نفسي نعمل حاجة برة البيت', ts: now - 52 * MIN },
+          { id: 'm2', from: 'u2', type: 'text', text: 'أنا فاضية بعد العصر إن شاء الله', ts: now - 44 * MIN },
+          { id: 'm4', from: 'u2', type: 'image', src: 'assets/demo-photo.jpg', cap: 'شوفوا المكان ده، راس سدر', ts: now - 26 * MIN },
+          { id: 'm5', from: 'me', type: 'text', text: 'جامد جدًا 😍 أنا معايا العربية، نتقابل ٣ ونمشي', ts: now - 21 * MIN, status: 'read' },
+          { id: 'm6', from: 'u1', type: 'voice', dur: 14, ts: now - 11 * MIN },
+          { id: 'm7', from: 'u3', type: 'text', text: 'تمام، هجيب معايا الحاجة اللي على الشط', ts: now - 4 * MIN }
+        ], 2),
+        chat('c1', 'dm', 'u1', ['u1'], 'g2', [
+          { id: 'm8', from: 'u1', type: 'text', text: 'الملف وصل يا مجد؟', ts: now - 2 * HOUR },
+          { id: 'm9', from: 'me', type: 'text', text: 'وصل، بقراه دلوقتي وأرد عليك', ts: now - 1 * HOUR - 50 * MIN, status: 'read' },
+          { id: 'm10', from: 'u1', type: 'text', text: 'خد وقتك 👌', ts: now - 26 * MIN }
+        ], 0),
+        chat('c3', 'dm', 'u2', ['u2'], 'g4', [
+          { id: 'm11', from: 'me', type: 'text', text: 'ممكن تبعتلي صور الرحلة القديمة؟', ts: now - 5 * HOUR, status: 'read' },
+          { id: 'm12', from: 'u2', type: 'voice', dur: 8, ts: now - 4 * HOUR - 30 * MIN },
+          { id: 'm13', from: 'me', type: 'text', text: 'سمعتها، تمام هجهزها', ts: now - 4 * HOUR - 10 * MIN, status: 'delivered' }
+        ], 1),
+        chat('c5', 'dm', 'u4', ['u4'], 'g5', [
+          { id: 'm16', from: 'u4', type: 'text', text: 'هبعتلك العقد بعد ما أراجعه', ts: now - DAY - 5 * HOUR },
+          { id: 'm17', from: 'me', type: 'text', text: 'مستنيه 👍', ts: now - DAY - 4 * HOUR, status: 'read' }
+        ], 0),
+        chat('c6', 'group', 'أصحاب الجامعة', ['u1', 'u4'], 'g2', [
+          { id: 'm18', from: 'u1', type: 'text', text: 'فاكرين يوم التخرج؟ 😂', ts: now - 2 * DAY - 3 * HOUR },
+          { id: 'm19', from: 'me', type: 'text', text: 'طبعًا، أحلى يوم', ts: now - 2 * DAY - 2 * HOUR, status: 'read' }
+        ], 0),
+        chat('c4', 'group', 'شغل المكتب', ['u3', 'u4'], 'g5', [
+          { id: 'm14', from: 'u4', type: 'text', text: 'اجتماع بكرة الساعة ١٠، متنسوش', ts: now - DAY - 2 * HOUR },
+          { id: 'm15', from: 'me', type: 'text', text: 'تمام، موجود', ts: now - DAY - 1 * HOUR, status: 'read' }
+        ], 0)
+      ]
+    };
+  }
+
+  /* ---------------- helpers ---------------- */
+  const chatOf = (id) => load().chats.find((c) => c.id === id);
+  const titleOf = (c) => (c.type === 'group' ? c.name : load().users[c.members[0]].name);
+  const avatarOf = (c) => (c.type === 'group' ? 'g1' : load().users[c.members[0]].g);
+  const initialOf = (c) => (c.type === 'group' ? '' : load().users[c.members[0]].name.trim().charAt(0));
+  const isPhoneName = (t) => /^[0-9+\s-]+$/.test(String(t || '').trim());
+  const avInner = (c) => {
+    if (c.type === 'group') return I.users.replace('class="icon"', 'class="icon grp-ico"');
+    if (isPhoneName(titleOf(c))) return I.user.replace('class="icon"', 'class="icon grp-ico"');
+    return `<span>${esc(initialOf(c))}</span>`;
+  };
+  const lastOf = (c) => c.msgs[c.msgs.length - 1];
+  const timeOf = (ts) => {
+    const d = new Date(ts);
+    const h = d.getHours(), m = String(d.getMinutes()).padStart(2, '0');
+    const hr = h % 12 === 0 ? 12 : h % 12;
+    return `${hr}:${m} ${h < 12 ? 'ص' : 'م'}`;
+  };
+  const dayLabel = (ts) => {
+    const d = new Date(ts), n = new Date();
+    const same = d.toDateString() === n.toDateString();
+    const y = new Date(n.getTime() - DAY);
+    if (same) return 'النهاردة';
+    if (d.toDateString() === y.toDateString()) return 'امبارح';
+    return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
+  };
+  const shortTime = (ts) => {
+    const d = new Date(ts), n = new Date();
+    if (d.toDateString() === n.toDateString()) return timeOf(ts);
+    if (d.toDateString() === new Date(n.getTime() - DAY).toDateString()) return 'امبارح';
+    return `${d.getDate()}/${d.getMonth() + 1}`;
+  };
+  const preview = (m) => {
+    if (!m) return '';
+    if (m.type === 'image') return '📷 صورة';
+    if (m.type === 'voice') return `🎤 رسالة صوتية (0:${String(m.dur).padStart(2, '0')})`;
+    return m.text;
+  };
+  const wave = (n, seedv) => Array.from({ length: n }, (_, i) => {
+    const v = 8 + Math.round(16 * Math.abs(Math.sin((i + 1) * (seedv || 1.7) * 0.9)));
+    return `<i style="height:${v}px"></i>`;
+  }).join('');
+  function toast(msg) {
+    const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+    clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2200);
+  }
+
+  /* ---------------- views ---------------- */
+  function viewAuth() {
+    const s = load();
+    return `
+    <div class="auth">
+      <div class="auth-top">
+        <div class="logo">${qMark()}</div>
+        <h1>${APP.name}</h1>
+        <p class="sub">${APP.tagline}</p>
+      </div>
+      <form id="authForm" autocomplete="on">
+        <div class="field">${I.user}<input name="name" placeholder="اسمك" value="${esc(s.me.name)}" autocomplete="name"></div>
+        <div class="field">${I.phone}<input name="phone" dir="ltr" style="text-align:right" placeholder="رقم الموبايل" inputmode="tel" value="${esc(s.me.phone)}"></div>
+        <div class="field">${I.lock}<input name="pass" type="password" placeholder="كلمة السر" value="••••••••" autocomplete="current-password"></div>
+        <button class="btn" type="submit">دخول</button>
+      </form>
+      <div class="switch">معندكش حساب؟ <b>اعمل حساب جديد</b></div>
+      <div class="auth-foot"><span>مجاني بالكامل</span><i></i><span>مفيش رسوم</span><i></i><span>بياناتك ليك</span></div>
+    </div>`;
+  }
+
+  function viewChats() {
+    const s = load();
+    const chats = s.chats.slice().sort((a, b) => lastOf(b).ts - lastOf(a).ts);
+    return `
+    <div class="list-head">
+      <div class="row">
+        <div class="brand"><div class="mark">${qMark()}</div><h2>${APP.name}</h2></div>
+        <div class="acts">
+          <button class="ico-btn" id="btnTheme" aria-label="المظهر">${I.palette}</button>
+          <button class="ico-btn" id="btnSearch" aria-label="بحث">${I.search}</button>
+          <button class="ico-btn" id="btnMore" aria-label="تحميل التطبيق">${I.dots}</button>
+        </div>
+      </div>
+      <div class="search">${I.search}<input id="q" placeholder="ابحث في المحادثات" aria-label="بحث في المحادثات"></div>
+    </div>
+    <div class="chats" id="chats">
+      ${chats.map((c) => {
+        const l = lastOf(c);
+        const mine = l && l.from === 'me';
+        return `
+        <div class="chat-item ${c.unread ? 'unread' : ''}" data-open="${c.id}">
+          <div class="avatar ${avatarOf(c)}">${avInner(c)}${c.type === 'dm' && load().users[c.members[0]].on ? '<i class="dot"></i>' : ''}</div>
+          <div class="body">
+            <div class="top"><span class="nm">${esc(titleOf(c))}</span><span class="tm">${l ? shortTime(l.ts) : ''}</span></div>
+            <div class="last">
+              ${mine ? `<span class="tick">${l.status === 'read' ? I.checks : I.check}</span>` : ''}
+              ${c.type === 'group' && !mine && l ? `<em>${esc(load().users[l.from].name.split(' ')[0])}:</em>` : ''}
+              <span>${esc(preview(l))}</span>
+            </div>
+          </div>
+          ${c.unread ? `<span class="badge">${c.unread}</span>` : ''}
+        </div>`;
+      }).join('')}
+    </div>
+    <button class="fab" id="fabNew" aria-label="محادثة جديدة">${I.plus}</button>`;
+  }
+
+  function viewChat(id) {
+    const c = chatOf(id);
+    if (!c) return viewChats();
+    const s = load();
+    const msgs = c.msgs;
+    let lastDay = '';
+    const body = msgs.map((m, i) => {
+      const out = m.from === 'me';
+      const day = dayLabel(m.ts);
+      let dayHtml = '';
+      if (day !== lastDay) { lastDay = day; dayHtml = `<div class="day">${esc(day)}</div>`; }
+      const sender = !out && c.type === 'group' ? `<span class="sender">${esc(s.users[m.from].name.split(' ')[0])}</span>` : '';
+      const meta = `<div class="meta"><span>${timeOf(m.ts)}</span>${out ? `<span class="tick">${m.status === 'read' ? I.checks : I.check}</span>` : ''}</div>`;
+      if (m.type === 'image') {
+        return dayHtml + `<div class="bubble ${out ? 'out' : 'in'} img"><img src="${esc(m.src)}" alt="صورة">${m.cap ? `<div class="cap">${esc(m.cap)}</div>` : ''}${meta}</div>`;
+      }
+      if (m.type === 'voice') {
+        return dayHtml + `<div class="bubble ${out ? 'out' : 'in'} voice">
+          <div class="voice-row"><button class="play">${I.play}</button><div class="wave">${wave(30, m.dur / 3)}</div><span class="vdur">0:${String(m.dur).padStart(2, '0')}</span></div>
+          ${meta}</div>`;
+      }
+      return dayHtml + `<div class="bubble ${out ? 'out' : 'in'}">${sender}${esc(m.text)}${meta}</div>`;
+    }).join('');
+
+    return `
+    <div class="conv-bg"></div>
+    <div class="conv-head">
+      <button class="ico-btn" data-nav="#/chats" aria-label="رجوع">${I.back}</button>
+      <div class="avatar sm ${avatarOf(c)}">${avInner(c)}</div>
+      <div class="who">
+        <p class="nm">${esc(titleOf(c))}</p>
+        <p class="st ${(c.type === 'group' || !s.users[c.members[0]].on) ? 'off' : ''}">${c.type === 'group' ? `${c.members.length + 1} أعضاء` : (s.users[c.members[0]].on ? 'متصل الآن' : 'آخر ظهور امبارح')}</p>
+      </div>
+      <button class="ico-btn" aria-label="اتصال">${I.phone}</button>
+      <button class="ico-btn" aria-label="فيديو">${I.video}</button>
+    </div>
+    <div class="msgs" id="msgs">${body}</div>
+    <div class="composer">
+      <button class="round ghost" id="btnImg" aria-label="صورة">${I.clip}</button>
+      <div class="input"><input id="txt" placeholder="اكتب رسالة" aria-label="اكتب رسالة"></div>
+      <button class="round" id="btnMic" aria-label="تسجيل صوتي">${I.mic}</button>
+    </div>
+    <input type="file" id="file" accept="image/*" hidden>`;
+  }
+
+  function viewTheme() {
+    const cur = savedTheme();
+    return `
+    <div class="conv-head">
+      <button class="ico-btn" data-nav="#/chats" aria-label="رجوع">${I.back}</button>
+      <div class="who"><p class="nm">المظهر</p><p class="st">لون التمييز بس، والخلفية زي ما هي</p></div>
+    </div>
+    <div class="theme-wrap">
+      <p class="hint">اختار اللون اللي يريحك. الخلفية الغامقة ثابتة في كل الألوان، والاختيار بيتحفظ على حسابك.</p>
+      <div class="theme-grid">
+        ${THEMES.map((t) => `
+          <button class="theme-card ${t.id === cur ? 'on' : ''}" data-pick="${t.id}" aria-pressed="${t.id === cur}">
+            <span class="sw" style="--sw:${t.hex}"></span>
+            <span class="tn">${t.name}</span>
+            <span class="chk">${I.check}</span>
+          </button>`).join('')}
+      </div>
+      <div class="theme-prev">
+        <div class="tp-head">${qMark()}<b>معاينة سريعة</b></div>
+        <div class="tp-body">
+          <div class="bubble in">عامل إيه يا مجد؟</div>
+          <div class="bubble out">تمام، بجهز الحاجة دلوقتي<span class="meta"><span>٣:٣٠ م</span><span class="tick">${I.checks}</span></span></div>
+        </div>
+        <div class="tp-foot"><button class="btn" data-nav="#/chats">تمام، استخدم اللون ده</button></div>
+      </div>
+    </div>`;
+  }
+
+  /* ---------------- render ---------------- */
+  function route() {
+    const h = location.hash || '#/auth';
+    const app = $('#app');
+    if (h.startsWith('#/chat/')) {
+      app.innerHTML = viewChat(h.slice(7));
+      wireChat(h.slice(7));
+    } else if (h.startsWith('#/theme')) {
+      app.innerHTML = viewTheme();
+      wireTheme();
+    } else if (h.startsWith('#/chats')) {
+      app.innerHTML = viewChats();
+      wireChats();
+    } else {
+      app.innerHTML = viewAuth();
+      wireAuth();
+    }
+  }
+  const go = (h) => { location.hash = h; };
+
+  function wireAuth() {
+    $('#authForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = new FormData(e.target);
+      const name = (f.get('name') || '').toString().trim();
+      const phone = digits(f.get('phone'));
+      const pass = (f.get('pass') || '').toString();
+      if (!LIVE) {
+        const s = load();
+        s.me.name = name || 'مجد'; s.me.phone = phone; s.auth = true;
+        persist(); applyTheme(savedTheme()); go('#/chats'); return;
+      }
+      if (!phone || pass.length < 6) return toast('اكتب رقم الموبايل وباسورد ٦ حروف على الأقل');
+      const btn = $('#authForm .btn'); btn.disabled = true; btn.textContent = 'لحظة…';
+      const mail = emailOf(phone);
+      let res = await sb.auth.signInWithPassword({ email: mail, password: pass });
+      if (res.error && /invalid/i.test(res.error.message)) {
+        res = await sb.auth.signUp({ email: mail, password: pass, options: { data: { name: name || phone, phone } } });
+        if (!res.error && res.data && !res.data.session) {
+          res = await sb.auth.signInWithPassword({ email: mail, password: pass });
+        }
+      }
+      btn.disabled = false; btn.textContent = 'دخول';
+      if (res.error) return toast('الرقم أو الباسورد غلط');
+      await refreshState(); applyTheme(savedTheme()); go('#/chats');
+    });
+    $('.switch b').addEventListener('click', () => {
+      const f = $('#authForm');
+      const phone = digits(f.querySelector('input[name=phone]').value);
+      const pass = f.querySelector('input[name=pass]').value;
+      if (!phone || pass.length < 6) return toast('اكتب رقم الموبايل وباسورد ٦ حروف على الأقل');
+      f.dispatchEvent(new Event('submit', { cancelable: true }));
+    });
+  }
+
+  /* ---------------- data layer (live) ---------------- */
+  async function refreshState() {
+    const { data: ses } = await sb.auth.getSession();
+    const uid = ses && ses.session ? ses.session.user.id : null;
+    if (!uid) { state = null; return; }
+    const [p, c, m, ms] = await Promise.all([
+      sb.from('profiles').select('id,name,phone'),
+      sb.from('chats').select('id,kind,name,created_at'),
+      sb.from('chat_members').select('chat_id,user_id'),
+      sb.from('messages').select('id,chat_id,sender_id,kind,body,media_path,duration,created_at').order('created_at')
+    ]);
+    const users = {};
+    (p.data || []).forEach((u) => { users[u.id] = { id: u.id, name: u.name || 'بدون اسم', g: gOf(u.id), on: false }; });
+    const meP = (p.data || []).find((u) => u.id === uid) || { name: '' };
+    const mine = new Set((m.data || []).filter((r) => r.user_id === uid).map((r) => r.chat_id));
+    const byChat = {};
+    (ms.data || []).forEach((r) => { (byChat[r.chat_id] = byChat[r.chat_id] || []).push({
+      id: r.id,
+      from: r.sender_id ? (r.sender_id === uid ? 'me' : r.sender_id) : 'q',
+      type: r.kind,
+      text: r.body || '',
+      cap: r.kind === 'image' ? (r.body || '') : '',
+      src: r.media_path ? CFG.url + '/storage/v1/object/public/media/' + r.media_path : '',
+      dur: r.duration || 0,
+      ts: Date.parse(r.created_at),
+      status: 'read'
+    }); });
+    if (!users.q) users.q = { id: 'q', name: 'Q', g: 'g1', on: true };
+    const chats = (c.data || []).filter((ch) => mine.has(ch.id)).map((ch) => {
+      const others = (m.data || []).filter((r) => r.chat_id === ch.id && r.user_id !== uid).map((r) => r.user_id);
+      return { id: ch.id, type: ch.kind, name: ch.name, members: others, g: ch.kind === 'group' ? 'g1' : gOf(others[0]), msgs: byChat[ch.id] || [], unread: 0 };
+    });
+    state = { me: { id: uid, name: meP.name || '', phone: (meP.phone || '') }, users, chats, auth: true };
+  }
+
+  async function liveSend(chatId, msg) {
+    const { data: ses } = await sb.auth.getSession();
+    const uid = ses.session.user.id;
+    const row = { chat_id: chatId, sender_id: uid, kind: msg.type, body: msg.text || msg.cap || null, duration: msg.dur || null };
+    if (msg.type === 'image' && msg.dataUrl) {
+      const blob = await (await fetch(msg.dataUrl)).blob();
+      const path = chatId + '/' + Date.now() + '.jpg';
+      const up = await sb.storage.from('media').upload(path, blob, { contentType: 'image/jpeg' });
+      if (!up.error) row.media_path = path;
+    }
+    const ins = await sb.from('messages').insert(row).select().single();
+    if (ins.error) { toast('الرسالة مبعتتش، جرب تاني'); return; }
+    await refreshState(); route();
+    if (/^(@Q|يا Q|يا كيو)/i.test(msg.text || '')) askAssistant(chatId);
+  }
+
+  async function askAssistant(chatId) {
+    const ch = state.chats.find((c) => c.id === chatId);
+    const last = (ch ? ch.msgs : []).slice(-12).map((m) => ({
+      role: m.from === 'q' ? 'assistant' : 'user',
+      content: (state.users[m.from] ? state.users[m.from].name + ': ' : '') + (m.text || '')
+    }));
+    try {
+      const r = await fetch(CFG.ai, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ chat_id: chatId, messages: last }) });
+      if (!r.ok) throw new Error('ai');
+      await refreshState(); route();
+    } catch (e) { toast('المساعد مش متاح دلوقتي'); }
+  }
+
+  function wireTheme() {
+    $$('[data-pick]').forEach((b) => b.addEventListener('click', () => {
+      setTheme(b.dataset.pick);
+      route();
+      toast('اللون اتغير واتحفظ');
+    }));
+    $$('[data-nav]').forEach((b) => b.addEventListener('click', () => go(b.dataset.nav)));
+  }
+
+  function wireChats() {
+    const tb = $('#btnTheme');
+    if (tb) tb.addEventListener('click', () => go('#/theme'));
+    const mb = $('#btnMore');
+    if (mb) mb.addEventListener('click', () => { location.href = '/download.html'; });
+    $$('[data-nav]').forEach((b) => b.addEventListener('click', () => go(b.dataset.nav)));
+    $$('[data-open]').forEach((n) => n.addEventListener('click', () => go('#/chat/' + n.dataset.open)));
+    $('#fabNew').addEventListener('click', newChatSheet);
+    const q = $('#q');
+    q.addEventListener('input', () => {
+      const v = q.value.trim();
+      $$('#chats .chat-item').forEach((n) => {
+        const c = chatOf(n.dataset.open);
+        n.style.display = !v || titleOf(c).includes(v) || preview(lastOf(c)).includes(v) ? '' : 'none';
+      });
+    });
+  }
+
+  function newChatSheet() {
+    const s = load();
+    const ids = Object.keys(s.users);
+    const app = $('#app');
+    const wrap = document.createElement('div');
+    wrap.className = 'sheet-wrap';
+    wrap.innerHTML = `<div class="sheet">
+      <div class="grab"></div>
+      <h3>محادثة جديدة</h3>
+      <p class="hint">اختار واحد للكلام الفردي، أو أكتر من واحد لعمل جروب.</p>
+      ${ids.map((id) => `<div class="pick" data-uid="${id}">
+        <div class="avatar sm ${s.users[id].g}"><span>${esc(s.users[id].name.charAt(0))}</span></div>
+        <span class="nm">${esc(s.users[id].name)}</span><span class="chk">${I.check}</span></div>`).join('')}
+      <input type="text" id="gname" placeholder="اسم الجروب (لو اخترت أكتر من واحد)" hidden>
+      <button class="btn" id="goNew">ابدأ المحادثة</button>
+    </div>`;
+    app.appendChild(wrap);
+    const picked = new Set();
+    wrap.addEventListener('click', (e) => {
+      if (e.target === wrap) wrap.remove();
+      const p = e.target.closest('.pick');
+      if (p) {
+        const id = p.dataset.uid;
+        picked.has(id) ? picked.delete(id) : picked.add(id);
+        p.classList.toggle('on');
+        $('#gname').hidden = picked.size < 2;
+      }
+    });
+    $('#goNew').addEventListener('click', () => {
+      if (!picked.size) return toast('اختار حد الأول');
+      const arr = Array.from(picked);
+      const group = arr.length > 1;
+      const name = group ? ($('#gname').value.trim() || 'جروب جديد') : null;
+      if (LIVE) {
+        const p = group ? { p_kind: 'group', p_name: name, p_members: arr } : { p_other: arr[0] };
+        sb.rpc(group ? 'create_chat' : 'dm_with', p).then(async (r) => {
+          wrap.remove();
+          if (r.error) return toast('المحادثة متعملتش');
+          await refreshState(); go('#/chat/' + r.data);
+        });
+        return;
+      }
+      const c = { id: 'c' + Date.now(), type: group ? 'group' : 'dm', name, members: arr, g: group ? 'g1' : s.users[arr[0]].g, msgs: [], unread: 0 };
+      s.chats.push(c); persist(); wrap.remove(); go('#/chat/' + c.id);
+    });
+  }
+
+  function wireChat(id) {
+    const box = $('#msgs');
+    if (!box) return;
+    box.scrollTop = box.scrollHeight;
+    const s = load();
+    const c = chatOf(id);
+    c.unread = 0; persist();
+
+    const send = (msg) => {
+      if (LIVE) { liveSend(id, msg); return; }
+      msg.id = 'm' + Date.now(); msg.ts = Date.now();
+      if (msg.from === 'me') msg.status = 'delivered';
+      c.msgs.push(msg); persist();
+      route(); // re-render
+    };
+
+    $('#txt').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && e.target.value.trim()) {
+        send({ from: 'me', type: 'text', text: e.target.value.trim() });
+      }
+    });
+    $('#btnImg').addEventListener('click', () => $('#file').click());
+    $('#file').addEventListener('change', (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      const r = new FileReader();
+      r.onload = () => send({ from: 'me', type: 'image', src: r.result, dataUrl: r.result, cap: '' });
+      r.readAsDataURL(f);
+    });
+    let rec = null, recTimer = null, recStart = 0, chunks = [];
+    $('#btnMic').addEventListener('click', async () => {
+      if (rec) { // stop
+        const dur = Math.max(1, Math.round((Date.now() - recStart) / 1000));
+        clearInterval(recTimer);
+        try { rec.stop(); } catch (e) {}
+        const cur = rec; rec = null;
+        const btn = $('#btnMic'); btn.innerHTML = I.mic;
+        send({ from: 'me', type: 'voice', dur });
+        return;
+      }
+      const btn = $('#btnMic');
+      recStart = Date.now(); rec = true; btn.innerHTML = I.x;
+      toast('جاري التسجيل… دوس تاني عشان تبعت');
+      recTimer = setInterval(() => {
+        const d = Math.round((Date.now() - recStart) / 1000);
+        btn.setAttribute('aria-label', 'إيقاف ' + d);
+      }, 500);
+    });
+    $$('.play').forEach((p) => p.addEventListener('click', () => {
+      const playing = p.dataset.on === '1';
+      $$('.play').forEach((o) => { o.dataset.on = '0'; o.innerHTML = I.play; });
+      if (!playing) { p.dataset.on = '1'; p.innerHTML = I.pause; }
+    }));
+  }
+
+  /* ---------------- boot ---------------- */
+  // وضع المعاينة: أي رابط داخلي بيفتح التطبيق على طول من غير شاشة الدخول
+  const qTheme = new URLSearchParams(location.search).get('theme');
+  applyTheme(qTheme || savedTheme());
+  window.addEventListener('hashchange', route);
+  if (LIVE) {
+    sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true } });
+    (async () => {
+      const { data } = await sb.auth.getSession();
+      if (data && data.session) {
+        await refreshState();
+        sb.channel('msgs').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, async () => {
+          await refreshState();
+          const h = location.hash || '';
+          if (h.startsWith('#/chat/') || h.startsWith('#/chats')) route();
+        }).subscribe();
+        if (!location.hash || location.hash === '#/auth') location.hash = '#/chats';
+      } else if (!location.hash) {
+        location.hash = '#/auth';
+      }
+      route();
+    })();
+  } else {
+    if (!location.hash) location.hash = '#/auth';
+    route();
+  }
+  window.__shatla = { reset() { try { localStorage.removeItem(KEY); } catch (e) {} mem = null; location.hash = '#/auth'; location.reload(); } };
+})();
