@@ -812,8 +812,8 @@
   function tabbar(active) {
     const s = load();
     const unreadTotal = (s.chats || []).filter((c) => !flagOf(c.id, 'archive')).reduce((n, c) => n + unreadOf(c), 0);
-    const seen = statusSeen(); const meId = s.me.id || 'me';
-    const unseenStatus = STATUSES.some((d) => d.uid !== meId && d.items.length && (!seen[d.uid] || seen[d.uid] < d.items[d.items.length - 1].ts));
+    const seen = statusSeen() || {}; const meId = (s.me && s.me.id) || 'me';
+    const unseenStatus = (STATUSES || []).some((d) => d && d.uid !== meId && Array.isArray(d.items) && d.items.length && (!seen[d.uid] || seen[d.uid] < d.items[d.items.length - 1].ts));
     const missed = missedUnseen();
     const badge = (n) => n ? `<span class="tab-badge">${n > 99 ? '99+' : arDigits(n)}</span>` : '';
     return `<div class="tabbar">
@@ -1694,7 +1694,7 @@
           <button class="menu-row set-row" id="goUnarchive"><span class="set-ico tone-grey">${I.archive}</span><span class="set-meta"><b>${t('showArchived')}</b></span><span class="sp-chev">${I.chev}</span></button>
         </div>
         <div class="card set-card"><button class="menu-row set-row danger" id="doLogout"><span class="set-ico tone-red">${I.lock}</span><span class="set-meta"><b>${t('logout')}</b></span></button></div>
-        <p class="hint center">Q Shilla — ${t('version')} 1.2.1</p>
+        <p class="hint center">Q Shilla — ${t('version')} 1.2.2</p>
       </div>${tabbar('settings')}`;
   }
   function viewLists(){const chats=load().chats||[];const un=chats.filter(c=>unreadOf(c)).length;const gr=chats.filter(c=>c.type==='group').length;const ar=chats.filter(c=>flagOf(c.id,'archive')).length;
@@ -1713,7 +1713,7 @@
     ${chats.map(c=>`<label class="menu-row"><input type="checkbox" class="bc-pick" value="${esc(c.id)}"><span>${esc(titleOf(c))}</span></label>`).join('')}
     </div><textarea id="bcText" class="input" rows="3" placeholder="${t('typeMsg')}"></textarea>
     <button class="btn" id="bcSend">${t('send')}</button></div>`+tabbar('settings');}
-  function viewLinked(){return subHead(t('linkedDevices'))+`<div class="pad settings-pad"><div class="card"><h3>${t('thisDevice')}</h3><p class="hint">Q Shilla 1.2.1 · ${esc(navigator.userAgent.includes('QShillaApp')?'Android':'Web')}</p></div></div>`+tabbar('settings');}
+  function viewLinked(){return subHead(t('linkedDevices'))+`<div class="pad settings-pad"><div class="card"><h3>${t('thisDevice')}</h3><p class="hint">Q Shilla 1.2.2 · ${esc(navigator.userAgent.includes('QShillaApp')?'Android':'Web')}</p></div></div>`+tabbar('settings');}
   function viewAccount(){const me=meProfile();
     return subHead(t('account'))+`<div class="pad settings-pad"><div class="card set-card">
     ${setRow('goProfile2',I.user,t('profile'),esc(me.name||''),'tone-blue')}
@@ -1753,7 +1753,7 @@
     <button class="btn" id="savePin">${t('save')}</button>
     ${p.lockHash?`<button class="btn ghost danger-btn" id="removePin" style="margin-top:10px">${t('removePin')}</button>`:''}</div>
     <div class="card set-card"><div class="set-choice"><b>${t('lockAfter')}</b><div class="seg seg-wrap">${times.map(o=>`<button class="${Number(p.lockAfter)===o[0]?'on':''}" data-choice="lockAfter:${o[0]}">${o[1]}</button>`).join('')}</div></div></div></div>`+tabbar('settings');}
-  function viewHelp(){return subHead(t('help'))+`<div class="pad settings-pad"><div class="card"><h3>Q Shilla</h3><p class="hint">${t('helpBody')}</p><p class="hint">${t('version')} 1.2.1</p><button class="btn" id="goInvite2">${t('inviteFriend')}</button></div></div>`+tabbar('settings');}
+  function viewHelp(){return subHead(t('help'))+`<div class="pad settings-pad"><div class="card"><h3>Q Shilla</h3><p class="hint">${t('helpBody')}</p><p class="hint">${t('version')} 1.2.2</p><button class="btn" id="goInvite2">${t('inviteFriend')}</button></div></div>`+tabbar('settings');}
   function viewLock(){return `<div class="lock-screen"><img class="auth-icon" src="icons/emerald512.png" alt=""><h2>${t('appLocked')}</h2><p>${t('enterPin')}</p><input id="unlockPin" class="input pin-input" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN"><button class="btn" id="unlockBtn">${t('unlock')}</button></div>`;}
   function wireSubSettings(){
     $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>go('#/'+b.dataset.tab)));
@@ -3185,7 +3185,7 @@
   }
 
   /* ---------------- render ---------------- */
-  function route() { paintNet();
+  function routeInner() { paintNet();
     document.querySelectorAll('.sheet-wrap,.status-viewer,.photo-view').forEach((x) => x.remove());
     const ap = document.getElementById('app');
     if (ap) ap.classList.toggle('chat-open', (location.hash || '').indexOf('#/chat/') === 0);
@@ -3244,6 +3244,18 @@
       location.hash = authed ? '#/chats' : '#/auth';
     }
   }
+  let __routeHealed=false;
+  const route = () => { try { routeInner(); } catch (e) {
+    /* v117 self-heal: a corrupt cache/render error must never leave
+       the app stuck on the boot screen. Drop the cached state (the
+       login session is kept) and repaint from a clean slate. */
+    if (__routeHealed) { try { document.getElementById('app').innerHTML = viewAuth(); wireAuth(); } catch (_) {} return; }
+    __routeHealed = true;
+    try { localStorage.removeItem(CACHE_KEY); } catch (_) {}
+    state = null; STATUSES = [];
+    try { if (location.hash !== '#/auth') location.hash = '#/auth'; routeInner(); }
+    catch (_) { try { document.getElementById('app').innerHTML = viewAuth(); wireAuth(); } catch (__) {} }
+  } };
   const go = (h) => { location.hash = h; };
 
   const AUTH_SALT = 'qshilla-login-v1';
@@ -3358,7 +3370,13 @@
   const saveOutbox=(q)=>writeJSON(OUTBOX_KEY,q);
   function saveCache(){ if(!state) return; try{ const slim=JSON.parse(JSON.stringify(state,(k,v)=>k==='src'&&typeof v==='string'&&v.startsWith('data:')&&v.length>200000?'':v)); writeJSON(CACHE_KEY,{state:slim,statuses:STATUSES,savedAt:Date.now()}); }catch(e){} }
   const loadCachePeek=()=>{try{const c=readJSON(CACHE_KEY,null);return !!(c&&c.state&&c.state.me&&c.state.me.id);}catch(e){return false}};
-  function loadCache(){ const c=readJSON(CACHE_KEY,null); if(c&&c.state){state=c.state;STATUSES=c.statuses||[];return true} return false; }
+  function loadCache(){ try{ const c=readJSON(CACHE_KEY,null); if(c&&c.state&&c.state.me&&c.state.me.id){
+      const st=c.state; st.users=(st.users&&typeof st.users==='object')?st.users:{};
+      st.chats=Array.isArray(st.chats)?st.chats.filter((x)=>x&&x.id).map((x)=>{x.members=Array.isArray(x.members)?x.members:[];x.msgs=Array.isArray(x.msgs)?x.msgs.filter((m)=>m&&typeof m==='object'):[];return x}):[];
+      state=st;
+      STATUSES=Array.isArray(c.statuses)?c.statuses.filter((d)=>d&&d.uid).map((d)=>({uid:d.uid,name:d.name||'',items:Array.isArray(d.items)?d.items.filter((i)=>i&&i.ts):[]})):[];
+      return true; } }catch(e){ try{localStorage.removeItem(CACHE_KEY)}catch(_){} }
+    return false; }
   function paintNet(){
     let el=document.getElementById('netBar');
     if(!el){el=document.createElement('div');el.id='netBar';document.body.appendChild(el)}
@@ -4046,12 +4064,10 @@
   /* ---------------- boot ---------------- */
   // وضع المعاينة: أي رابط داخلي بيفتح التطبيق على طول من غير شاشة الدخول
   const qTheme = new URLSearchParams(location.search).get('theme');
-  migrateWaLook();
-  applyTheme(qTheme || savedTheme());
-  try { const b = localStorage.getItem('qshilla.bubble'); if (b) document.documentElement.dataset.bubble = b; } catch (e) {}
-  applyBubble(savedBubble());
-  applyWall(savedWall());
-  loadLang(); applyPrefs();
+  [() => migrateWaLook(), () => applyTheme(qTheme || savedTheme()),
+   () => { const b = localStorage.getItem('qshilla.bubble'); if (b) document.documentElement.dataset.bubble = b; },
+   () => applyBubble(savedBubble()), () => applyWall(savedWall()),
+   () => loadLang(), () => applyPrefs()].forEach((fn) => { try { fn(); } catch (e) {} });
   try { if (hasBridge() && window.QContacts.hasPermission && window.QContacts.hasPermission()) setTimeout(() => { try { window.QContacts.getContacts(); } catch (e) {} }, 1200); } catch (e) {}
   window.addEventListener('hashchange', route);
   if (LIVE) {
