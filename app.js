@@ -1352,13 +1352,12 @@
     return `
     <div class="list-head">
       <div class="row">
-        <div class="brand">${myAva() ? `<span class="hdr-ava"><img src="${esc(myAva())}" alt=""></span>` : '<span class="splitmark" aria-hidden="true"></span>'}<h2 class="who-name">${esc((s.me && s.me.name) || (s.me && s.users && s.users[s.me.id] && s.users[s.me.id].name) || APP.name)}</h2></div>
+        <div class="brand"><h2 class="who-name">${esc(APP.name)}</h2></div>
         <div class="acts">
           <button class="ico-btn" id="btnSearch" aria-label="${t('search')}">${I.search}</button>
           <button class="ico-btn" id="btnMore" aria-label="${t('menu')}">${I.dots}</button>
         </div>
       </div>
-      <p class="greet">${t('greet')} <b>${esc((s.me && s.me.name) || (s.me && s.users && s.users[s.me.id] && s.users[s.me.id].name) || '')}</b></p>
       <div class="search">${I.search}<input id="q" placeholder="${t('searchChats')}" aria-label="${t('searchChats')}"></div>
     </div>
     <div class="chats" id="chats">
