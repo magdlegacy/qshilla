@@ -56,7 +56,11 @@
       chatNotCreated: 'المحادثة متعملتش', pickSomeone: 'اختار حد الأول', groupDefault: 'جروب جديد',
       noChats: 'مفيش محادثات لسه', noChatsHint: 'ابدأ محادثة من زرار + أو من تاب جهات الاتصال',
       noContactsHint: 'لو الأرقام مش ظاهرة، اتأكد إنك سمحت بالوصول للأرقام',
-      searchNumbers: 'ابحث بالاسم أو الرقم', noResults: 'مفيش نتايج'
+      searchNumbers: 'ابحث بالاسم أو الرقم', noResults: 'مفيش نتايج',
+      myMessages: 'رسائلي', you: 'أنت', oneToOne: 'محادثة فردية', newGroup: 'مجموعة جديدة',
+      addFriend: 'إضافة صديق', addFriendHint: 'اكتب رقم صاحبك — لو عنده حساب هيفتح معاه شات، ولو مش عنده هتبعته دعوة.',
+      numberPlaceholder: 'رقم الموبايل', openOrInvite: 'افتح أو ابعت دعوة',
+      notRegistered: 'الرقم ده مش عنده حساب — بعتناله دعوة', pickHintGroup: 'اختار أكتر من واحد واكتب اسم المجموعة'
     },
     en: {
       tagline: 'Chats with your friends. Simple, no ads.',
@@ -94,7 +98,11 @@
       chatNotCreated: 'Chat was not created', pickSomeone: 'Pick someone first', groupDefault: 'New group',
       noChats: 'No chats yet', noChatsHint: 'Start one with the + button or from the Contacts tab',
       noContactsHint: 'If no numbers show up, make sure contacts access is allowed',
-      searchNumbers: 'Search by name or number', noResults: 'No results'
+      searchNumbers: 'Search by name or number', noResults: 'No results',
+      myMessages: 'My messages', you: 'You', oneToOne: 'One to one', newGroup: 'New group',
+      addFriend: 'Add a friend', addFriendHint: 'Type your friend\'s number — if they have an account their chat opens, otherwise you send them an invite.',
+      numberPlaceholder: 'Mobile number', openOrInvite: 'Open or invite',
+      notRegistered: 'That number has no account — an invite is ready', pickHintGroup: 'Pick more than one person and name the group'
     }
   };
   let lang = 'ar';
@@ -238,8 +246,12 @@
     return 'بدون اسم';
   };
   const otherOf = (c) => (c.type === 'group' ? null : (load().users[c.members[0]] || { name: 'بدون اسم', g: 'g2' }));
-  const titleOf = (c) => (c.type === 'group' ? c.name : (otherOf(c).name || 'بدون اسم'));
-  const avatarOf = (c) => (c.type === 'group' ? 'g1' : (otherOf(c).g || 'g2'));
+  const titleOf = (c) => {
+    if (c.type === 'group') return c.name;
+    if (c.type === 'self') return t('myMessages');
+    return otherOf(c).name || 'بدون اسم';
+  };
+  const avatarOf = (c) => (c.type === 'group' ? 'g1' : (c.type === 'self' ? 'g2' : (otherOf(c).g || 'g2')));
   const initialOf = (c) => (c.type === 'group' ? '' : String(otherOf(c).name || '').trim().charAt(0));
   const isPhoneName = (t) => /^[0-9+\s-]+$/.test(String(t || '').trim());
   const avInner = (c) => {
@@ -403,8 +415,15 @@
     if (!list.length) {
       return head + `<div class="pad"><div class="empty"><div class="eico">${I.users}</div><b>${t('noContacts')}</b><span>${t('noContactsHint')}</span></div></div>` + tail;
     }
+    const myNorm = normPhone((state && state.me && state.me.phone) || (load().me && load().me.phone) || '');
     const rows = list.map((c) => {
       const p = CONTACTS.reg[c.norm];
+      if (myNorm && c.norm === myNorm) {
+        return `<div class="contact-row" data-self="1">
+          <div class="avatar sm g1"><span>${esc(c.name.charAt(0))}</span></div>
+          <div class="cmeta"><b>${esc(c.name)} <em class="you">${t('you')}</em></b><span dir="ltr">${esc(c.number)}</span></div>
+          <span class="go">${I.chat}</span></div>`;
+      }
       if (p) {
         return `<div class="contact-row" data-open-uid="${esc(p.id)}" data-nm="${esc(normAr(p.name || c.name))}" data-nu="${esc(String(c.number).replace(/[^0-9]/g, ''))}">
           <div class="avatar sm g1"><span>${esc((p.name || c.name).charAt(0))}</span></div>
@@ -449,6 +468,13 @@
     });
     const os = $('#openSettings');
     if (os) os.addEventListener('click', () => { try { window.QContacts.openSettings(); } catch (e) {} });
+    $$('[data-self]').forEach((b) => b.addEventListener('click', async () => {
+      b.style.opacity = '.6';
+      const r = await sb.rpc('self_chat');
+      b.style.opacity = '';
+      if (r.error) return toast(t('chatNotCreated'));
+      await refreshState(); go('#/chat/' + r.data);
+    }));
     $$('[data-open-uid]').forEach((b) => b.addEventListener('click', async () => {
       const uid = b.dataset.openUid;
       b.disabled = true;
@@ -1179,15 +1205,58 @@
     wrap.innerHTML = `<div class="sheet">
       <div class="grab"></div>
       <h3>${t('newChat')}</h3>
-      <p class="hint">${t('pickHint')}</p>
+      <div class="modes">
+        <button class="mode on" data-mode="dm">${t('oneToOne')}</button>
+        <button class="mode" data-mode="group">${t('newGroup')}</button>
+        <button class="mode" data-mode="add">${t('addFriend')}</button>
+      </div>
+      <p class="hint" id="sheetHint">${t('pickHint')}</p>
+      <div id="addBox" hidden>
+        <input type="text" id="addNum" dir="ltr" inputmode="tel" placeholder="${t('numberPlaceholder')}">
+        <button class="btn" id="addGo">${t('openOrInvite')}</button>
+      </div>
+      <div id="pickList">
       ${ids.map((id) => `<div class="pick" data-uid="${id}">
         <div class="avatar sm ${s.users[id].g}"><span>${esc(personName(s.users[id]).charAt(0))}</span></div>
         <span class="nm">${esc(personName(s.users[id]))}</span><span class="chk">${I.check}</span></div>`).join('')}
       <input type="text" id="gname" placeholder="${t('groupName')}" hidden>
+      </div>
       <button class="btn" id="goNew">${t('startChat')}</button>
     </div>`;
     app.appendChild(wrap);
     const picked = new Set();
+    let mode = 'dm';
+    const setMode = (m) => {
+      mode = m;
+      $$('.mode', wrap).forEach((b) => b.classList.toggle('on', b.dataset.mode === m));
+      $('#pickList').hidden = m === 'add';
+      $('#addBox').hidden = m !== 'add';
+      $('#gname').hidden = m !== 'group' || picked.size < 2;
+      $('#goNew').hidden = m === 'add';
+      $('#sheetHint').textContent = m === 'group' ? t('pickHintGroup') : (m === 'add' ? t('addFriendHint') : t('pickHint'));
+    };
+    $$('.mode', wrap).forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
+    const addGo = $('#addGo');
+    if (addGo) addGo.addEventListener('click', async () => {
+      const num = digits($('#addNum').value);
+      if (num.length < 9) return toast(t('needPhone'));
+      const vars = phoneVariants(normPhone(num));
+      const r = await sb.from('profiles').select('id,name,phone').in('phone', vars);
+      if (r.error) return toast(t('genericError'));
+      const hit = (r.data || [])[0];
+      if (hit) {
+        const dm = await sb.rpc('dm_with', { p_other: hit.id });
+        wrap.remove();
+        if (dm.error) return toast(t('chatNotCreated'));
+        await refreshState(); go('#/chat/' + dm.data);
+        return;
+      }
+      const text = INVITE_TEXT;
+      if (window.QContacts && window.QContacts.share) window.QContacts.share(text);
+      else if (navigator.share) navigator.share({ text });
+      else { navigator.clipboard.writeText(text); toast(t('linkCopied')); }
+      toast(t('notRegistered'));
+    });
     wrap.addEventListener('click', (e) => {
       if (e.target === wrap) wrap.remove();
       const p = e.target.closest('.pick');
@@ -1201,7 +1270,7 @@
     $('#goNew').addEventListener('click', () => {
       if (!picked.size) return toast(t('pickSomeone'));
       const arr = Array.from(picked);
-      const group = arr.length > 1;
+      const group = mode === 'group' || arr.length > 1;
       const name = group ? ($('#gname').value.trim() || t('groupDefault')) : null;
       if (LIVE) {
         const p = group ? { p_kind: 'group', p_name: name, p_members: arr } : { p_other: arr[0] };
