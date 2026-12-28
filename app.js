@@ -60,11 +60,11 @@
       today: 'اليوم', yesterday: 'أمس', noName: 'بلا اسم', members: '{0} أعضاء',
       online: 'متصل الآن', lastSeen: 'آخر ظهور أمس', back: 'رجوع', search: 'بحث', menu: 'القائمة',
       preparingChat: 'جارٍ تجهيز المحادثة…', photo: 'صورة', voiceNote: 'رسالة صوتية', voice: 'رسالة صوتية', close: 'إغلاق', cancel: 'إلغاء', fileMsg: 'ملف', downloadFile: 'تحميل الملف', notifDenied: 'الإشعارات غير مسموحة — فعّلها من إعدادات الهاتف', notifUnsupported: 'الإشعارات غير متاحة هنا — حدّث التطبيق', notifSent: 'تم إرسال إشعار تجريبي', noSearchResults: 'لا توجد نتائج للبحث', searchInChat: 'ابحث في المحادثة', deleteStatus: 'حذف الحالة', viewMyStatus: 'عرض حالتي', statusDeleted: 'تم حذف الحالة', groupNeedTwo: 'اختر شخصين على الأقل للمجموعة', dmOneOnly: 'المحادثة الفردية لشخص واحد', lists: 'القوائم', broadcast: 'رسائل جماعية', starredMsgs: 'الرسائل المميزة بنجمة', linkedDevices: 'الأجهزة المرتبطة', account: 'الحساب', appLanguage: 'لغة التطبيق', thisDevice: 'هذا الجهاز', noStarred: 'لا توجد رسائل مميزة بعد', broadcastHint: 'اختر المحادثات واكتب رسالة واحدة تصل للجميع', broadcastSent: 'تم إرسال الرسالة الجماعية', archivedChats: 'المحادثات المؤرشفة',
-      wallpaper: 'خلفية المحادثة', wallTitle: 'خلفية المحادثة', wallSub: 'اختر خلفية تناسب ذوقك',
-      wallBody: 'تُحفظ الخلفية على هذا الجهاز، وتظهر في كل المحادثات.',
+      contactInfo: 'بيانات جهة الاتصال', groupInfo: 'بيانات الجروب', mediaLinksDocs: 'الوسائط والروابط والمستندات', aboutLabel: 'نبذة', wallpaper: 'خلفية المحادثة', wallTitle: 'خلفية المحادثة', wallSub: 'اختر خلفية تناسب ذوقك',
+      wallBody: 'اختر صورة من صورك أو خلفية جاهزة. تُحفظ على هذا الجهاز وتظهر في كل المحادثات.',
       wallSaved: 'تم حفظ الخلفية', wallGlow: 'توهج ذهبي', wallNoir: 'أسود مطفي', wallGrain: 'نسيج داكن',
       wallMesh: 'شبكة ناعمة', wallWine: 'عنابي عميق', wallPhoto: 'من صوري',
-      pickPhoto: 'اختيار صورة من الجهاز', photoReady: 'الصورة جاهزة، اضغط حفظ', photoTooBig: 'تعذّر استخدام الصورة، جرّب صورة أصغر',
+      pickPhoto: 'اختيار صورة من صوري', photoReady: 'تم وضع صورتك خلفية للمحادثة', photoTooBig: 'تعذّر استخدام الصورة، جرّب صورة أصغر',
       bubbleTitle: 'لون الفقاعات', bubbleWa: 'أخضر واتساب',      wallWa: 'دعائم واتساب', wallWaPlain: 'أسود داكن', wallWaSlate: 'رمادي داكن', wallWaGreen: 'أخضر داكن',
       wallWaNavy: 'كحلي داكن', wallWaDots: 'نقاط', wallWaLines: 'خطوط مائلة', wallWaDoodle: 'زخرفة داكنة',
  bubbleGold: 'ذهبي معدني', bubbleRoyal: 'عنابي ملكي',
@@ -143,11 +143,11 @@
       today: 'Today', yesterday: 'Yesterday', noName: 'No name', members: '{0} members',
       online: 'Online', lastSeen: 'Last seen yesterday', back: 'Back', search: 'Search', menu: 'Menu',
       preparingChat: 'Preparing the chat…', photo: 'Photo', voiceNote: 'Voice message', voice: 'Voice message', close: 'Close', cancel: 'Cancel', fileMsg: 'File', downloadFile: 'Download file', notifDenied: 'Notifications are not allowed — enable them in phone settings', notifUnsupported: 'Notifications are not available here — update the app', notifSent: 'Test notification sent', noSearchResults: 'No search results', searchInChat: 'Search in chat', deleteStatus: 'Delete status', viewMyStatus: 'View my status', statusDeleted: 'Status deleted', groupNeedTwo: 'Pick at least two people for a group', dmOneOnly: 'A one-to-one chat is for one person', lists: 'Lists', broadcast: 'Broadcast messages', starredMsgs: 'Starred messages', linkedDevices: 'Linked devices', account: 'Account', appLanguage: 'App language', thisDevice: 'This device', noStarred: 'No starred messages yet', broadcastHint: 'Pick chats and write one message for everyone', broadcastSent: 'Broadcast sent', archivedChats: 'Archived chats',
-      wallpaper: 'Chat wallpaper', wallTitle: 'Chat wallpaper', wallSub: 'Pick a background you like',
-      wallBody: 'The wallpaper is saved on this device and used in every chat.',
+      contactInfo: 'Contact info', groupInfo: 'Group info', mediaLinksDocs: 'Media, links and docs', aboutLabel: 'About', wallpaper: 'Chat wallpaper', wallTitle: 'Chat wallpaper', wallSub: 'Pick a background you like',
+      wallBody: 'Pick one of your own photos or a ready wallpaper. It is saved on this device and used in every chat.',
       wallSaved: 'Wallpaper saved', wallGlow: 'Gold glow', wallNoir: 'Matte black', wallGrain: 'Dark grain',
       wallMesh: 'Soft mesh', wallWine: 'Deep wine', wallPhoto: 'My photo',
-      pickPhoto: 'Choose a photo from this device', photoReady: 'Photo ready, tap save', photoTooBig: 'That photo could not be used, try a smaller one',
+      pickPhoto: 'Choose a photo from my photos', photoReady: 'Your photo is now the chat wallpaper', photoTooBig: 'That photo could not be used, try a smaller one',
       bubbleTitle: 'Bubble colour', bubbleWa: 'WhatsApp green',      wallWa: 'WhatsApp doodle', wallWaPlain: 'Plain black', wallWaSlate: 'Dark slate', wallWaGreen: 'Deep green',
       wallWaNavy: 'Deep navy', wallWaDots: 'Dots', wallWaLines: 'Diagonal lines', wallWaDoodle: 'Dark pattern',
  bubbleGold: 'Metallic gold', bubbleRoyal: 'Royal wine',
@@ -257,21 +257,37 @@
   };
   const saveWall = (id) => { applyWall(id); try { localStorage.setItem(wallKey(load().me.phone), isWall(id) ? id : 'wa'); } catch (e) {} };
   let wallDraft = null;
-  const shrinkImage = (file, max, q) => new Promise((resolve, reject) => {
-    const img = new Image();
-    const url = URL.createObjectURL(file);
-    img.onload = () => {
-      const sc = Math.min(1, max / Math.max(img.width, img.height));
+  let wallReturn = '#/settings';
+  const openWall = () => { wallReturn = (location.hash && location.hash !== '#/wall') ? location.hash : '#/settings'; wallDraft = null; location.hash = '#/wall'; };
+  const shrinkImage = async (file, max, q) => {
+    let bmp = null;
+    try { bmp = await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch (e) {}
+    if (!bmp) { try { bmp = await createImageBitmap(file); } catch (e) {} }
+    const draw = (src, w, h, limit, quality) => {
+      const sc = Math.min(1, limit / Math.max(w, h));
       const c = document.createElement('canvas');
-      c.width = Math.max(1, Math.round(img.width * sc));
-      c.height = Math.max(1, Math.round(img.height * sc));
-      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(url);
-      resolve(c.toDataURL('image/jpeg', q));
+      c.width = Math.max(1, Math.round(w * sc));
+      c.height = Math.max(1, Math.round(h * sc));
+      c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+      return c.toDataURL('image/jpeg', quality);
     };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image')); };
-    img.src = url;
-  });
+    if (bmp) { const out = draw(bmp, bmp.width, bmp.height, max, q); if (bmp.close) bmp.close(); return out; }
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+      img.onload = () => { const out = draw(img, img.naturalWidth || img.width, img.naturalHeight || img.height, max, q); URL.revokeObjectURL(url); resolve(out); };
+      img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image')); };
+      img.src = url;
+    });
+  };
+  /* A phone photo at full size can exceed localStorage and silently fail.
+     Shrink until it comfortably fits, so any photo from the gallery works. */
+  const wallPhotoData = async (file) => {
+    let data = await shrinkImage(file, 1200, 0.82);
+    if (data.length > 650000) data = await shrinkImage(file, 900, 0.74);
+    if (data.length > 650000) data = await shrinkImage(file, 720, 0.66);
+    return data;
+  };
   const themeKey = (phone) => 'qshilla.theme.' + (String(phone || '').replace(/\s+/g, '') || 'guest');
   const applyTheme = (id) => { document.documentElement.dataset.theme = isTheme(id) ? id : 'wa'; };
   const savedTheme = () => { try { const t = localStorage.getItem(themeKey(load().me.phone)); return isTheme(t) ? t : 'wa'; } catch (e) { return 'wa'; } };
@@ -1286,51 +1302,68 @@
     });
   }
 
-  function chatInfoSheet(id) {
-    const c = chatOf(id); if (!c) return;
-    document.querySelectorAll('.sheet-wrap').forEach((x) => x.remove());
+  let pendingChatSearch = '';
+  function viewInfo(id) {
+    const c = chatOf(id); if (!c) return '';
     const s = load();
     const isGroup = c.type === 'group';
-    const peer = isGroup ? null : (s.users[c.members[0]] || {});
-    const members = isGroup ? (c.members || []).map((uid) => {
-      const u = s.users[uid] || { name: t('noName') };
-      return `<div class="info-member"><span class="avatar sm ${u.g || 'g1'}">${avaHtml(String(personName(u)).charAt(0), avaPublic(u.avatar || ''))}</span>
-        <span class="info-meta"><b>${esc(personName(u))}</b><small dir="ltr">${esc(u.phone || '')}</small></span>
-        ${isOnline(uid) ? `<span class="info-online">${t('online')}</span>` : ''}</div>`;
-    }).join('') : '';
+    const isSelf = c.type === 'self';
+    const peer = isGroup || isSelf ? null : (s.users[c.members[0]] || {});
     const muted = flagOf(id, 'mute');
-    const w = document.createElement('div'); w.className = 'sheet-wrap';
-    w.innerHTML = `<div class="sheet info-sheet"><div class="grab"></div>
-      <div class="info-head">
-        <span class="avatar lg ${avatarOf(c)}">${avInner(c)}</span>
-        <b>${esc(titleOf(c))}</b>
-        <span>${esc(isGroup ? t('members').replace('{0}', c.members.length + 1) : peerStatusText(c))}</span>
-        ${!isGroup && peer.phone ? `<span dir="ltr">${esc(peer.phone)}</span>` : ''}
+    const mediaCount = visibleMsgs(c).filter((m) => m.type === 'image' || m.type === 'file' || /https?:\/\//.test(m.text || m.cap || '')).length;
+    const me = s.me || {};
+    const memberRow = (name, phone, uid, avatar, g) => `<div class="info-member"><span class="avatar sm ${g || 'g1'}">${avaHtml(String(name || '?').charAt(0), avaPublic(avatar || ''))}</span><span class="info-meta"><b>${esc(name || t('noName'))}</b>${phone ? `<small dir="ltr">${esc(phone)}</small>` : ''}</span>${uid && isOnline(uid) ? `<span class="info-online">${t('online')}</span>` : ''}</div>`;
+    const members = isGroup ? memberRow(t('you'), me.phone || '', null, me.avatar, 'g1') + (c.members || []).map((uid) => {
+      const u = s.users[uid] || {};
+      return memberRow(personName(u), u.phone || '', uid, u.avatar, u.g);
+    }).join('') : '';
+    const sub = isGroup ? t('members').replace('{0}', c.members.length + 1)
+      : isSelf ? (me.phone || '') : peerStatusText(c);
+    return `
+    <div class="info-page">
+      <div class="info-top">
+        <button class="wa-back" id="infoBack" type="button" aria-label="${t('back')}">${I.back}<span>${esc(titleOf(c))}</span></button>
       </div>
-      ${c.type !== 'self' ? `<div class="info-actions">
-        <button type="button" data-info="audio">${I.handset}<span>${t('callAudio')}</span></button>
-        <button type="button" data-info="video">${I.video}<span>${t('callVideo')}</span></button>
-        <button type="button" data-info="search">${I.search}<span>${t('search')}</span></button>
-      </div>` : ''}
-      ${isGroup ? `<h3 class="info-title">${t('membersList')}</h3><div class="info-members">${members}</div>` : ''}
-      <button type="button" class="menu-row" data-info="mute">${I_MUTE}<span>${muted ? t('unmute') : t('mute')}</span></button>
-      <button type="button" class="menu-row" data-info="wall">${I.img}<span>${t('wallpaper')}</span></button>
-      <button type="button" class="menu-row" data-info="clear">${I.trash}<span>${t('clearChat')}</span></button>
-      <button type="button" class="menu-row danger" data-info="delete">${I.x}<span>${t('deleteChat')}</span></button>
+      <div class="info-scroll">
+        <div class="info-hero">
+          <span class="avatar info-ava ${avatarOf(c)}">${avInner(c)}</span>
+          <b>${esc(titleOf(c))}</b>
+          <span>${esc(sub)}</span>
+          ${peer && peer.phone ? `<span dir="ltr">${esc(peer.phone)}</span>` : ''}
+        </div>
+        ${isSelf ? '' : `<div class="info-actions info-actions-page">
+          <button type="button" data-info="audio">${I.handset}<span>${t('callAudio')}</span></button>
+          <button type="button" data-info="video">${I.video}<span>${t('callVideo')}</span></button>
+          <button type="button" data-info="search">${I.search}<span>${t('search')}</span></button>
+        </div>`}
+        ${peer && peer.about ? `<div class="info-card"><div class="info-row static"><span class="info-row-main"><small>${t('aboutLabel')}</small><b>${esc(peer.about)}</b></span></div></div>` : ''}
+        <div class="info-card">
+          <div class="info-row static"><span class="info-row-ic">${I.img}</span><span class="info-row-main"><b>${t('mediaLinksDocs')}</b></span><span class="info-row-val">${mediaCount}</span></div>
+          <button type="button" class="info-row" data-info="mute"><span class="info-row-ic">${I_MUTE}</span><span class="info-row-main"><b>${t('mute')}</b></span><span class="switch ${muted ? 'on' : ''}" aria-hidden="true"><i></i></span></button>
+          <button type="button" class="info-row" data-info="wall"><span class="info-row-ic">${I.img}</span><span class="info-row-main"><b>${t('wallpaper')}</b></span><span class="info-chev">${I.back}</span></button>
+        </div>
+        ${isGroup ? `<h3 class="info-title">${t('membersList')}</h3><div class="info-card info-members-card">${members}</div>` : ''}
+        <div class="info-card">
+          <button type="button" class="info-row danger" data-info="clear"><span class="info-row-main"><b>${t('clearChat')}</b></span></button>
+          <button type="button" class="info-row danger" data-info="delete"><span class="info-row-main"><b>${t('deleteChat')}</b></span></button>
+        </div>
+      </div>
     </div>`;
-    document.body.appendChild(w);
-    w.addEventListener('click', (e) => {
-      if (e.target === w) { w.remove(); return; }
-      const b = e.target.closest('[data-info]'); if (!b) return;
-      const a = b.dataset.info; w.remove();
+  }
+  function wireInfo(id) {
+    const back = $('#infoBack');
+    if (back) back.addEventListener('click', () => go('#/chat/' + id));
+    const muted = flagOf(id, 'mute');
+    $$('[data-info]').forEach((b) => b.addEventListener('click', () => {
+      const a = b.dataset.info;
       if (a === 'audio') callStart(id, 'audio');
       else if (a === 'video') callStart(id, 'video');
-      else if (a === 'search') { const bs = document.getElementById('btnChatSearch'); if (bs) bs.click(); }
-      else if (a === 'mute') { setFlag(id, 'mute', !muted); toast(muted ? t('unmuted') : t('muted')); }
-      else if (a === 'wall') go('#/wall');
-      else if (a === 'clear') { setFlagVal(id, 'clearedAt', Date.now()); toast(t('chatCleared')); route(); }
+      else if (a === 'search') { pendingChatSearch = id; go('#/chat/' + id); }
+      else if (a === 'mute') { setFlag(id, 'mute', !muted); toast(muted ? t('unmuted') : t('muted')); route(); }
+      else if (a === 'wall') openWall();
+      else if (a === 'clear') { setFlagVal(id, 'clearedAt', Date.now()); toast(t('chatCleared')); go('#/chat/' + id); }
       else if (a === 'delete') { setFlagVal(id, 'clearedAt', Date.now()); setFlag(id, 'archive', true); toast(t('chatDeleted')); go('#/chats'); }
-    });
+    }));
   }
 
   function meProfile() {
@@ -1674,7 +1707,7 @@
     $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>go('#/'+b.dataset.tab)));
     $$('[data-nav]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.nav)));
     $$('[data-open-star]').forEach(b=>b.addEventListener('click',()=>go('#/chat/'+b.dataset.openStar)));
-    const nav=(id,h)=>{const el=$(id);if(el)el.addEventListener('click',()=>go(h));};
+    const nav=(id,h)=>{const el=$(id);if(el)el.addEventListener('click',()=>h?go(h):openWall());};
     nav('#goProfile2','#/profile');nav('#goPrivacy2','#/privacy');nav('#goLock3','#/applock');
     const un=$('#goUnarchive2');if(un)un.addEventListener('click',()=>{const all=chatFlags();Object.keys(all).forEach(k=>{if(all[k])all[k].archive=false;});_flagsCache=all;try{localStorage.setItem(flagsKey(),JSON.stringify(all));}catch(e){}toast(t('archivedShown'));go('#/chats');});
     const bs=$('#bcSend');if(bs)bs.addEventListener('click',async()=>{
@@ -1710,7 +1743,7 @@
     $$('[data-toggle]').forEach(b=>b.addEventListener('click',async()=>{const k=b.dataset.toggle;const v=!prefs()[k];setPref(k,v);route();if(k==='notifications'&&v){const r=await requestNotifPermission();toast(r==='granted'?t('saved'):r==='denied'?t('notifDenied'):r==='unsupported'?t('notifUnsupported'):t('saved'));}else toast(t('saved'));}));
     $$('[data-choice]').forEach(b=>b.addEventListener('click',()=>{const [k,v]=b.dataset.choice.split(':');const keep={};['curPin','newPin','confPin'].forEach(id=>{const el=document.getElementById(id);if(el)keep[id]=el.value;});setPref(k,k==='lockAfter'?Number(v):v);route();Object.keys(keep).forEach(id=>{const el=document.getElementById(id);if(el)el.value=keep[id];});toast(t('saved'));}));
     const nav=(id,h)=>{const el=$(id);if(el)el.addEventListener('click',()=>go(h));};
-    nav('#goWall2','#/wall');nav('#goTheme2','#/theme');nav('#goLock2','#/applock');
+    nav('#goWall2',null);nav('#goTheme2','#/theme');nav('#goLock2','#/applock');
     const tn=$('#testNotif');if(tn)tn.addEventListener('click',async()=>{const p=prefs();if(p.vibration&&navigator.vibrate&&!nativeNotify()){try{navigator.vibrate(120);}catch(e){}}const r=await requestNotifPermission();const ok=await notifyUser('Q Shilla',p.notifPreview?(lang==='ar'?'هذه تجربة إشعار':'This is a test notification'):'Q Shilla','');toast(ok?t('notifSent'):r==='denied'?t('notifDenied'):t('notifUnsupported'));});
     const ex=$('#exportChats');if(ex)ex.addEventListener('click',()=>{const data={app:'Q Shilla',exportedAt:new Date().toISOString(),me:{name:(load().me||{}).name||'',phone:(load().me||{}).phone||''},chats:(load().chats||[]).map(c=>({id:c.id,type:c.type,name:titleOf(c),members:c.members||[],messages:(c.msgs||[]).map(m=>({from:m.from,type:m.type,text:m.text||m.cap||'',src:(m.src&&m.src.startsWith('http'))?m.src:'',ts:m.ts}))}))};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='qshilla-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast(t('backupDone'));});
     const cc=$('#clearCache');if(cc)cc.addEventListener('click',async()=>{try{if('caches' in window){const ks=await caches.keys();await Promise.all(ks.filter(k=>k.indexOf('qshilla-')===0).map(k=>caches.delete(k)));}localStorage.removeItem('qshilla.cache.v1');}catch(e){}toast(t('cacheCleared'));route();});
@@ -1734,7 +1767,7 @@
     const th = $('#goTheme');
     if (th) th.addEventListener('click', () => go('#/theme'));
     const wl = $('#goWall');
-    if (wl) wl.addEventListener('click', () => go('#/wall'));
+    if (wl) wl.addEventListener('click', () => openWall());
     const un = $('#goUnarchive');
     if (un) un.addEventListener('click', () => {
       const all = chatFlags();
@@ -2704,7 +2737,7 @@
             <span class="chk">${I.check}</span>
           </button>`).join('')}
       </div>
-      <button class="btn ghost" data-nav="#/wall" style="margin-top:14px">${t('wallpaper')}</button>
+      <button class="btn ghost" id="goWallTheme" style="margin-top:14px">${t('wallpaper')}</button>
       <div class="theme-prev">
         <div class="tp-head">${qMark()}<b>${t('quickPreview')}</b></div>
         <div class="tp-body">
@@ -2727,7 +2760,10 @@
     const authed = !LIVE || !!(state && state.me && state.me.id) || !!(loadCachePeek());
     if (appLocked && prefs().lockHash) { try { callHide(); } catch (e) {} app.innerHTML=viewLock(); wireLock(); return; }
     if (LIVE && !authed && !h.startsWith('#/auth')) h = '#/auth';
-    if (h.startsWith('#/chat/')) {
+    if (h.startsWith('#/info/')) {
+      const iid = decodeURIComponent(h.slice(7));
+      app.innerHTML = viewInfo(iid); wireInfo(iid);
+    } else if (h.startsWith('#/chat/')) {
       const cid = decodeURIComponent(h.slice(7));
       const oldTxt = document.getElementById('txt');
       const keep = oldTxt && document.activeElement === oldTxt
@@ -2970,6 +3006,7 @@
       route();
       toast(t('colorSaved'));
     }));
+    const gw = $('#goWallTheme'); if (gw) gw.addEventListener('click', () => openWall());
     $$('[data-nav]').forEach((b) => b.addEventListener('click', () => go(b.dataset.nav)));
   }
 
@@ -2979,7 +3016,7 @@
     const ph = wallPhoto();
     return `
     <div class="conv-head">
-      <button class="ico-btn" data-nav="#/settings" aria-label="${t('back')}">${I.back}</button>
+      <button class="ico-btn" data-nav="${wallReturn}" aria-label="${t('back')}">${I.back}</button>
       <div class="who"><p class="nm">${t('wallTitle')}</p><p class="st">${t('wallSub')}</p></div>
     </div>
     <div class="theme-wrap">
@@ -2996,8 +3033,9 @@
         <span class="wp-b in">${t('quickPreview')}</span>
         <span class="wp-b out">${t('wallPreviewMsg')}</span>
       </div>
-      <label class="btn ghost wall-file">${t('pickPhoto')}<input type="file" accept="image/*" id="wallFile" hidden></label>
-      <button class="btn" id="wallSave">${t('save')}</button>
+      <label class="btn wall-file">${ph ? t('changePhoto') : t('pickPhoto')}<input type="file" accept="image/*" id="wallFile" hidden></label>
+      ${ph ? `<button class="btn ghost" id="wallRemove" style="margin-top:10px">${t('removePhoto')}</button>` : ''}
+      <button class="btn ghost" id="wallSave" style="margin-top:10px">${t('save')}</button>
     </div>`;
   }
 
@@ -3005,7 +3043,7 @@
     $$('[data-wall]').forEach((b) => b.addEventListener('click', () => {
       wallDraft = b.dataset.wall;
       if (wallDraft === 'photo' && !wallPhoto()) { const f = $('#wallFile'); if (f) f.click(); return; }
-      applyWall(wallDraft);
+      saveWall(wallDraft); /* applies and persists at once, like WhatsApp */
       route();
     }));
     const f = $('#wallFile');
@@ -3013,19 +3051,25 @@
       const file = f.files && f.files[0];
       if (!file) return;
       try {
-        const data = await shrinkImage(file, 1400, 0.82);
+        const data = await wallPhotoData(file);
         localStorage.setItem(wallPhotoKey(), data);
         wallDraft = 'photo';
-        applyWall('photo');
+        saveWall('photo'); /* no second Save tap: the photo is the wallpaper now */
         route();
         toast(t('photoReady'));
       } catch (e) { toast(t('photoTooBig')); }
+      f.value = '';
+    });
+    const rm = $('#wallRemove');
+    if (rm) rm.addEventListener('click', () => {
+      try { localStorage.removeItem(wallPhotoKey()); } catch (e) {}
+      wallDraft = 'wa'; saveWall('wa'); route(); toast(t('photoRemoved'));
     });
     const sv = $('#wallSave');
     if (sv) sv.addEventListener('click', () => {
       saveWall(wallDraft || savedWall());
       toast(t('wallSaved'));
-      go('#/settings');
+      go(wallReturn);
     });
     $$('[data-nav]').forEach((b) => b.addEventListener('click', () => go(b.dataset.nav)));
   }
@@ -3224,7 +3268,7 @@
         wrap.remove();
         if (b.dataset.cm === 'search') doChatSearch();
         else if (b.dataset.cm === 'mute') { setFlag(id, 'mute', !muted); toast(muted ? t('unmuted') : t('muted')); }
-        else if (b.dataset.cm === 'wall') go('#/wall');
+        else if (b.dataset.cm === 'wall') openWall();
         else if (b.dataset.cm === 'clear') { setFlagVal(id, 'clearedAt', Date.now()); toast(t('chatCleared')); route(); }
         else if (b.dataset.cm === 'delete') { setFlagVal(id, 'clearedAt', Date.now()); setFlag(id, 'archive', true); toast(t('chatDeleted')); go('#/chats'); }
         else { setFlag(id, 'archive', true); toast(t('archived')); go('#/chats'); }
@@ -3232,7 +3276,8 @@
     };
     const bs = document.getElementById('btnChatSearch'); if (bs) bs.addEventListener('click', doChatSearch);
     const bst = document.getElementById('btnChatSearchTop'); if (bst) bst.addEventListener('click', chatMenu);
-    const bci = document.getElementById('btnChatInfo'); if (bci) bci.addEventListener('click', () => chatInfoSheet(id));
+    const bci = document.getElementById('btnChatInfo'); if (bci) bci.addEventListener('click', () => go('#/info/' + id));
+    if (pendingChatSearch === id) { pendingChatSearch = ''; setTimeout(doChatSearch, 60); }
     if (LIVE && chatOf(id) && chatOf(id).type === 'dm') callChannel(id);
     const box = $('#msgs');
     if (!box) return;

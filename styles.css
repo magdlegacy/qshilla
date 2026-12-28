@@ -2293,3 +2293,63 @@ html[data-appearance="light"] .info-actions button{color:#008069}
 .pv-bar{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));inset-inline-end:14px;display:flex;gap:9px;z-index:5}
 .pv-btn{display:flex;align-items:center;gap:6px;background:rgba(28,28,30,.78);color:#fff;border:0;border-radius:999px;padding:9px 15px;font-size:14px;font-weight:600;text-decoration:none;cursor:pointer;backdrop-filter:blur(12px)}
 .pv-btn .icon{width:19px;height:19px}
+
+/* ===== v113: own-photo chat wallpaper =====
+   Final, strongest layer so no earlier list/chat background can cover it.
+   Light dimming only, so the photo itself stays clearly visible. */
+html[data-appearance][data-wall="photo"] .app.chat-open{
+  background-color:#0B141A!important;
+  background-image:linear-gradient(180deg,rgba(0,0,0,.14),rgba(0,0,0,.30)),var(--wall-photo)!important;
+  background-size:cover,cover!important;background-position:center,center!important;background-repeat:no-repeat,no-repeat!important}
+html[data-appearance="light"][data-wall="photo"] .app.chat-open{
+  background-color:#EFEAE2!important;
+  background-image:linear-gradient(180deg,rgba(255,255,255,.10),rgba(0,0,0,.14)),var(--wall-photo)!important}
+html[data-appearance][data-wall="photo"] .app.chat-open .msgs{background:transparent!important}
+.wall-prev[data-w="photo"]{background-size:cover!important;background-position:center!important}
+.wall-card .w-photo{background-size:cover!important;background-position:center!important}
+.wall-file{cursor:pointer}
+
+/* ===== v114: tap chat header -> contact/group info page (iPhone WhatsApp) ===== */
+html[data-appearance] .app.chat-open .wa-who{min-height:52px!important;flex:1!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html[data-appearance] .app.chat-open .wa-who:active{opacity:.65}
+.info-page{display:flex;flex-direction:column;height:100%;min-height:0}
+html[data-appearance="dark"] .info-page{background:#000}
+html[data-appearance="light"] .info-page{background:#F2F2F7}
+.info-top{display:flex;align-items:center;padding:calc(6px + env(safe-area-inset-top,0px)) 8px 6px;backdrop-filter:blur(20px) saturate(1.7);-webkit-backdrop-filter:blur(20px) saturate(1.7)}
+html[data-appearance="dark"] .info-top{background:rgba(0,0,0,.86);border-bottom:.5px solid rgba(255,255,255,.12)}
+html[data-appearance="light"] .info-top{background:rgba(246,246,246,.92);border-bottom:.5px solid rgba(0,0,0,.08)}
+.info-top .wa-back{display:inline-flex;align-items:center;gap:2px;background:transparent;border:0;box-shadow:none;padding:8px 6px;font-size:17px;font-weight:500;cursor:pointer;color:#25D366;max-width:100%}
+html[data-appearance="light"] .info-top .wa-back{color:#008069}
+.info-top .wa-back span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 16px calc(28px + env(safe-area-inset-bottom,0px))}
+.info-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:6px 0 18px}
+.info-ava{width:112px;height:112px;font-size:44px;margin-bottom:8px}
+.info-hero b{font-size:28px;line-height:1.2}
+html[data-appearance="dark"] .info-hero b{color:#fff}
+html[data-appearance="light"] .info-hero b{color:#111B21}
+.info-hero span{color:#8E8E93;font-size:16px}
+.info-actions-page{gap:10px;padding:0 0 18px}
+.info-actions-page button{flex:1;padding:12px 4px;border-radius:14px}
+html[data-appearance="dark"] .info-actions-page button{background:#1C1C1E}
+html[data-appearance="light"] .info-actions-page button{background:#fff}
+.info-card{border-radius:14px;overflow:hidden;margin-bottom:22px}
+html[data-appearance="dark"] .info-card{background:#1C1C1E}
+html[data-appearance="light"] .info-card{background:#fff}
+.info-row{display:flex;align-items:center;gap:12px;width:100%;padding:13px 16px;background:transparent;border:0;text-align:start;cursor:pointer;font:inherit;touch-action:manipulation}
+.info-row.static{cursor:default}
+.info-row + .info-row{border-top:.5px solid rgba(142,142,147,.28)}
+.info-row-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.info-row-main b{font-size:17px;font-weight:500}
+.info-row-main small{color:#8E8E93;font-size:13px}
+html[data-appearance="dark"] .info-row-main b{color:#fff}
+html[data-appearance="light"] .info-row-main b{color:#111B21}
+.info-row-ic{display:inline-flex;color:#25D366}
+html[data-appearance="light"] .info-row-ic{color:#008069}
+.info-row-ic .icon{width:24px;height:24px}
+.info-row-val{color:#8E8E93;font-size:17px}
+.info-chev{display:inline-flex;color:#8E8E93;transform:scaleX(-1)}
+[dir="rtl"] .info-chev{transform:none}
+.info-chev .icon{width:20px;height:20px}
+.info-row.danger .info-row-main b{color:#FF3B30!important}
+.info-members-card .info-member{padding:10px 16px}
+.info-members-card .info-member + .info-member{border-top:.5px solid rgba(142,142,147,.28)}
