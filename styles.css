@@ -1627,3 +1627,37 @@ html[data-appearance="light"] .app.chat-open .rec-bar{background:rgba(255,255,25
 html[data-appearance="light"] .typing{background:#fff;border:.5px solid rgba(4,120,87,.14)}
 html[data-appearance="light"] .app.chat-open .day{background:rgba(255,255,255,.94)!important;color:#5F7A6E!important}
 html[data-appearance="dark"] .app.chat-open .day{background:rgba(22,40,63,.94)!important;color:#A9C3E4!important}
+
+/* ---------- Chat header: floating rounded, bigger, emerald light / navy dark ---------- */
+.app.chat-open .conv-head{
+  margin:calc(10px + env(safe-area-inset-top,0px)) 12px 8px!important;
+  padding:12px 14px!important;
+  gap:12px!important;min-height:76px;align-items:center;
+  border-radius:32px!important;
+  position:relative;z-index:5;overflow:hidden;
+  box-shadow:0 16px 36px -16px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.22)!important;
+}
+.app.chat-open .conv-head .avatar,.app.chat-open .conv-head .avatar.sm{width:50px!important;height:50px!important;font-size:19px!important;flex:0 0 50px}
+.app.chat-open .conv-head .nm{font-size:19px!important;font-weight:700!important;line-height:1.25}
+.app.chat-open .conv-head .st{font-size:14px!important;margin-top:3px!important}
+.app.chat-open .conv-head .ico-btn{width:44px!important;height:44px!important}
+.app.chat-open .conv-head .ico-btn svg{width:25px;height:25px}
+html[data-appearance="light"] .app.chat-open .conv-head{
+  background:linear-gradient(135deg,#12B981 0%,#0A9D6E 48%,#047857 100%)!important;
+  border:.5px solid rgba(4,80,55,.35)!important;color:#fff;
+}
+html[data-appearance="light"] .app.chat-open .conv-head .nm{color:#FFFFFF!important}
+html[data-appearance="light"] .app.chat-open .conv-head .st,
+html[data-appearance="light"] .app.chat-open .conv-head .st.off{color:#D1FAE5!important}
+html[data-appearance="light"] .app.chat-open .conv-head .ico-btn{color:#FFFFFF!important}
+html[data-appearance="dark"] .app.chat-open .conv-head{
+  background:linear-gradient(135deg,#173763 0%,#10294D 52%,#0A1A33 100%)!important;
+  border:.5px solid rgba(147,197,253,.22)!important;color:#fff;
+}
+html[data-appearance="dark"] .app.chat-open .conv-head .nm{color:#F2F7FF!important}
+html[data-appearance="dark"] .app.chat-open .conv-head .st,
+html[data-appearance="dark"] .app.chat-open .conv-head .st.off{color:#A9C3E4!important}
+html[data-appearance="dark"] .app.chat-open .conv-head .ico-btn{color:#EAF2FF!important}
+
+.conv-head .back-btn{position:relative;z-index:6;pointer-events:auto;touch-action:manipulation;flex:0 0 44px}
+.conv-head .back-btn svg{pointer-events:none}

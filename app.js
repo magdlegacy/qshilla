@@ -1651,7 +1651,7 @@
     return `
     <div class="conv-bg"></div>
     <div class="conv-head">
-      <button class="ico-btn" data-nav="#/chats" aria-label="${t('back')}">${I.back}</button>
+      <button class="ico-btn back-btn" id="btnBackChat" type="button" data-nav="#/chats" aria-label="${t('back')}">${I.back}</button>
       <div class="avatar sm ${avatarOf(c)}">${avInner(c)}</div>
       <div class="who">
         <p class="nm">${esc(titleOf(c))}</p>
@@ -2141,6 +2141,9 @@
   }
 
   function wireChat(id) {
+    const bb = $('#btnBackChat');
+    if (bb) bb.addEventListener('click', (e) => { e.preventDefault(); go('#/chats'); });
+    $$('.conv-head [data-nav]').forEach((b) => { if (b !== bb) b.addEventListener('click', () => go(b.dataset.nav)); });
     const ca = $('#btnCallAudio');
     if (ca) ca.addEventListener('click', () => callStart(id, 'audio'));
     const cv = $('#btnCallVideo');
