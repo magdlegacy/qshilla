@@ -782,7 +782,7 @@
     return avaPublic(a);
   };
   const avaHtml = (letter, url) => url
-    ? `<img class="ava-img" src="${esc(url)}" alt="">`
+    ? `<img class="ava-img" src="${esc(url)}" alt="" loading="lazy" decoding="async">`
     : `<span>${esc(letter)}</span>`;
 
   let cropSrc = '', cropZoom = 1, cropX = 0, cropY = 0;
@@ -1390,7 +1390,7 @@
       const sender = !out && c.type === 'group' ? `<span class="sender">${esc(s.users[m.from].name.split(' ')[0])}</span>` : '';
       const meta = `<div class="meta"><span>${timeOf(m.ts)}</span>${out ? `<span class="tick">${m.status === 'read' ? I.checks : I.check}</span>` : ''}</div>`;
       if (m.type === 'image') {
-        return dayHtml + `<div class="bubble ${out ? 'out' : 'in'} img" data-mid="${esc(m.id)}"><img src="${esc(m.src)}" alt="${t('photo')}">${m.cap ? `<div class="cap">${esc(m.cap)}</div>` : ''}${meta}</div>`;
+        return dayHtml + `<div class="bubble ${out ? 'out' : 'in'} img" data-mid="${esc(m.id)}"><img src="${esc(m.src)}" alt="${t('photo')}" loading="lazy" decoding="async">${m.cap ? `<div class="cap">${esc(m.cap)}</div>` : ''}${meta}</div>`;
       }
       if (m.type === 'voice') {
         const dur = '0:' + String(m.dur || 0).padStart(2, '0');
@@ -2090,6 +2090,17 @@
     }));
   }
 
+  let refreshTimer = null;
+  const scheduleRefresh = () => {
+    if (refreshTimer) return;
+    refreshTimer = setTimeout(async () => {
+      refreshTimer = null;
+      await refreshState();
+      const h = location.hash || '';
+      if (h.startsWith('#/chat/') || h.startsWith('#/chats')) route();
+    }, 300);
+  };
+
   /* ---------------- boot ---------------- */
   // وضع المعاينة: أي رابط داخلي بيفتح التطبيق على طول من غير شاشة الدخول
   const qTheme = new URLSearchParams(location.search).get('theme');
@@ -2105,11 +2116,7 @@
       const { data } = await sb.auth.getSession();
       if (data && data.session) {
         await refreshState();
-        sb.channel('msgs').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, async () => {
-          await refreshState();
-          const h = location.hash || '';
-          if (h.startsWith('#/chat/') || h.startsWith('#/chats')) route();
-        }).subscribe();
+        sb.channel('msgs').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, () => scheduleRefresh()).subscribe();
         if (!location.hash || location.hash === '#/auth') location.hash = '#/chats';
       } else if (!location.hash) {
         location.hash = '#/auth';
