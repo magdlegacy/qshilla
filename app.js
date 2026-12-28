@@ -70,6 +70,8 @@
       takePhoto: 'التقاط صورة', fromGallery: 'اختيار من المعرض', viewPhoto: 'عرض الصورة', removePhoto: 'إزالة الصورة',
       cropPhoto: 'قصّ الصورة', cropHint: 'حرّك الصورة وكبّرها ثم احفظ', zoom: 'تكبير', save: 'حفظ',
       photoSaved: 'تم حفظ الصورة', photoSaveFailed: 'تعذّر حفظ الصورة', photoRemoved: 'تمت إزالة الصورة', changePhoto: 'تغيير الصورة',
+      reply: 'رد', copy: 'نسخ', star: 'تمييز', delMsg: 'حذف الرسالة', copied: 'تم النسخ',
+      copyFailed: 'تعذّر النسخ', starred: 'تم تمييز الرسالة',
       themeTitle: 'المظهر', themeSub: 'لون التمييز فقط، والخلفية كما هي',
       themeBody: 'اختر لون التمييز، ثم خلفية المحادثة من الإعدادات. يُحفظ اختيارك على هذا الجهاز.',
       quickPreview: 'معاينة سريعة', useThis: 'استخدام هذا اللون', colorSaved: 'تم حفظ اللون',
@@ -138,6 +140,8 @@
       takePhoto: 'Take photo', fromGallery: 'Choose from gallery', viewPhoto: 'View photo', removePhoto: 'Remove photo',
       cropPhoto: 'Crop photo', cropHint: 'Drag and zoom, then save', zoom: 'Zoom', save: 'Save',
       photoSaved: 'Photo saved', photoSaveFailed: 'The photo could not be saved', photoRemoved: 'Photo removed', changePhoto: 'Change photo',
+      reply: 'Reply', copy: 'Copy', star: 'Star', delMsg: 'Delete message', copied: 'Copied',
+      copyFailed: 'Could not copy', starred: 'Message starred',
       themeTitle: 'Appearance', themeSub: 'Accent colour only, background unchanged',
       themeBody: 'Pick the accent colour, then the chat wallpaper from settings. Your choice is saved on this device.',
       quickPreview: 'Quick preview', useThis: 'Use this colour', colorSaved: 'Colour saved',
@@ -648,6 +652,76 @@
       else if (b.dataset.menu === 'theme') go('#/theme');
       else if (b.dataset.menu === 'language') go('#/language');
       else go('#/settings');
+    });
+  }
+
+  let replyTo = null;
+  function paintReply() {
+    const bar = $('#replyBar');
+    if (!bar) return;
+    if (!replyTo) { bar.hidden = true; return; }
+    bar.hidden = false;
+    const n = $('#rbName'), x = $('#rbText');
+    if (n) n.textContent = replyTo.name || '';
+    if (x) x.textContent = replyTo.text || '';
+  }
+  function findMsg(mid) {
+    if (!state || !state.chats) return null;
+    for (const c of state.chats) {
+      const m = (c.msgs || []).find((x) => x.id === mid);
+      if (m) return { chat: c, msg: m };
+    }
+    return null;
+  }
+  async function deleteMsg(chatId, id) {
+    if (LIVE) {
+      const r = await sb.from('messages').delete().eq('id', id);
+      if (r.error) return toast(t('msgFailed'));
+      await refreshState();
+    } else if (state) {
+      const c = state.chats.find((x) => x.id === chatId);
+      if (c) { c.msgs = c.msgs.filter((x) => x.id !== id); persist(); }
+    }
+    route();
+  }
+  function msgSheet(mid) {
+    const hit = findMsg(mid);
+    if (!hit) return;
+    const m = hit.msg;
+    const app = $('#app');
+    const w = document.createElement('div');
+    w.className = 'sheet-wrap';
+    w.innerHTML = `<div class="sheet">
+      <div class="grab"></div>
+      <button class="menu-row" data-ms="reply">${I.back}<span>${t('reply')}</span></button>
+      <button class="menu-row" data-ms="copy">${I.file}<span>${t('copy')}</span></button>
+      <button class="menu-row" data-ms="star">${I.check}<span>${t('star')}</span></button>
+      <button class="menu-row danger" data-ms="del">${I.x}<span>${t('delMsg')}</span></button>
+    </div>`;
+    app.appendChild(w);
+    w.addEventListener('click', async (e) => {
+      if (e.target === w) { w.remove(); return; }
+      const b = e.target.closest('[data-ms]');
+      if (!b) return;
+      const a = b.dataset.ms;
+      w.remove();
+      if (a === 'reply') {
+        replyTo = {
+          id: m.id,
+          text: m.text || (m.type === 'image' ? t('photo') : t('voice')),
+          name: m.from === 'me' ? t('you') : (personName(state.users[m.from]) || '')
+        };
+        paintReply();
+        const tx = $('#txt');
+        if (tx) tx.focus();
+      } else if (a === 'copy') {
+        try { await navigator.clipboard.writeText(m.text || ''); toast(t('copied')); }
+        catch (err) { toast(t('copyFailed')); }
+      } else if (a === 'star') {
+        toast(t('starred'));
+      } else if (a === 'del') {
+        await deleteMsg(hit.chat.id, m.id);
+      }
     });
   }
 
@@ -1259,7 +1333,7 @@
       const sender = !out && c.type === 'group' ? `<span class="sender">${esc(s.users[m.from].name.split(' ')[0])}</span>` : '';
       const meta = `<div class="meta"><span>${timeOf(m.ts)}</span>${out ? `<span class="tick">${m.status === 'read' ? I.checks : I.check}</span>` : ''}</div>`;
       if (m.type === 'image') {
-        return dayHtml + `<div class="bubble ${out ? 'out' : 'in'} img"><img src="${esc(m.src)}" alt="${t('photo')}">${m.cap ? `<div class="cap">${esc(m.cap)}</div>` : ''}${meta}</div>`;
+        return dayHtml + `<div class="bubble ${out ? 'out' : 'in'} img" data-mid="${esc(m.id)}"><img src="${esc(m.src)}" alt="${t('photo')}">${m.cap ? `<div class="cap">${esc(m.cap)}</div>` : ''}${meta}</div>`;
       }
       if (m.type === 'voice') {
         const dur = '0:' + String(m.dur || 0).padStart(2, '0');
@@ -1280,7 +1354,8 @@
           <div class="voice-row"><button class="play">${I.play}</button><div class="wave">${wave(30, (m.dur || 1) / 3)}</div><span class="vdur">${dur}</span></div>
           ${meta}</div>`;
       }
-      return dayHtml + `<div class="bubble ${out ? 'out' : 'in'}">${sender}${esc(m.text)}${meta}</div>`;
+      const quote = m.reply ? `<div class="quote"><b>${esc(m.reply.name || '')}</b><span>${esc(m.reply.text || '')}</span></div>` : '';
+      return dayHtml + `<div class="bubble ${out ? 'out' : 'in'}" data-mid="${esc(m.id)}">${sender}${quote}${esc(m.text)}${meta}</div>`;
     }).join('');
 
     const isSelf = c.type === 'self';
@@ -1305,6 +1380,10 @@
       <span class="rdot"></span><span class="rclock">0:00</span>
       <span class="rtext">${t('recording')}</span>
       <button class="round" id="recSend" aria-label="${t('sendRec')}">${I.send}</button>
+    </div>
+    <div class="reply-bar" id="replyBar" hidden>
+      <div class="rb-body"><b id="rbName"></b><span id="rbText"></span></div>
+      <button class="rb-x" id="rbX" aria-label="${t('cancel')}">${I.x}</button>
     </div>
     <div class="composer">
       <button class="round ghost" id="btnImg" aria-label="${t('attach')}">${I.clip}</button>
@@ -1456,7 +1535,7 @@
       sb.from('profiles').select('id,name,phone,avatar_url'),
       sb.from('chats').select('id,kind,name,created_at'),
       sb.from('chat_members').select('chat_id,user_id'),
-      sb.from('messages').select('id,chat_id,sender_id,kind,body,media_path,duration,created_at').order('created_at')
+      sb.from('messages').select('id,chat_id,sender_id,kind,body,media_path,duration,created_at,reply_text,reply_name').order('created_at')
     ]);
     const users = {};
     (p.data || []).forEach((u) => { users[u.id] = { id: u.id, name: u.name || t('noName'), g: gOf(u.id), on: false }; });
@@ -1472,6 +1551,7 @@
       src: r.media_path ? CFG.url + '/storage/v1/object/public/media/' + r.media_path : '',
       dur: r.duration || 0,
       ts: Date.parse(r.created_at),
+      reply: r.reply_text ? { text: r.reply_text, name: r.reply_name || '' } : null,
       status: 'read'
     }); });
     if (!users.q) users.q = { id: 'q', name: 'Q', g: 'g1', on: true };
@@ -1486,6 +1566,7 @@
     const { data: ses } = await sb.auth.getSession();
     const uid = ses.session.user.id;
     const row = { chat_id: chatId, sender_id: uid, kind: msg.type, body: msg.text || msg.cap || null, duration: msg.dur || null };
+    if (msg.reply) { row.reply_text = msg.reply.text || ''; row.reply_name = msg.reply.name || ''; }
     if (msg.type === 'image' && msg.dataUrl) {
       const blob = await (await fetch(msg.dataUrl)).blob();
       const path = chatId + '/' + Date.now() + '.jpg';
@@ -1708,6 +1789,17 @@
     }
     const box = $('#msgs');
     if (!box) return;
+    paintReply();
+    const rbX = $('#rbX');
+    if (rbX) rbX.addEventListener('click', () => { replyTo = null; paintReply(); });
+    let lpTimer = null;
+    box.addEventListener('pointerdown', (e) => {
+      const b = e.target.closest('[data-mid]');
+      if (!b) return;
+      lpTimer = setTimeout(() => { lpTimer = null; msgSheet(b.dataset.mid); }, 450);
+    });
+    ['pointerup', 'pointercancel', 'pointermove', 'scroll'].forEach((ev) =>
+      box.addEventListener(ev, () => { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } }));
     box.scrollTop = box.scrollHeight;
     const headEl = $('.conv-head');
     const syncHead = () => { if (headEl) headEl.classList.toggle('scrolled', box.scrollTop > 4); };
@@ -1718,6 +1810,7 @@
     c.unread = 0; persist();
 
     const send = (msg) => {
+      if (replyTo) { msg.reply = { text: replyTo.text, name: replyTo.name }; replyTo = null; paintReply(); }
       if (LIVE) { liveSend(id, msg); return; }
       msg.id = 'm' + Date.now(); msg.ts = Date.now();
       if (msg.from === 'me') msg.status = 'delivered';
