@@ -518,11 +518,79 @@ html[dir=rtl] .voice-row audio{direction:ltr}
 
 /* warmer chat wallpaper, theme-aware */
 .conv-bg{
+  opacity:1 !important;
   background:
-    radial-gradient(120% 60% at 80% -10%, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 60%),
-    radial-gradient(90% 50% at 10% 110%, rgba(255,180,120,.10) 0%, transparent 65%),
-    linear-gradient(180deg,#191B1F 0%,#141519 55%,#101114 100%) !important}
-.conv-bg::after{content:"";position:absolute;inset:0;opacity:.35;
-  background-image:radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px);background-size:22px 22px}
+    radial-gradient(130% 70% at 85% -15%, color-mix(in srgb, var(--accent) 30%, transparent) 0%, transparent 62%),
+    radial-gradient(100% 60% at 5% 115%, rgba(255,168,96,.20) 0%, transparent 68%),
+    radial-gradient(80% 50% at 50% 45%, rgba(120,140,170,.10) 0%, transparent 70%),
+    linear-gradient(180deg,#242A33 0%,#1B2027 42%,#15181E 100%) !important}
+.conv-bg::after{content:"";position:absolute;inset:0;opacity:.5;
+  background-image:radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px);background-size:20px 20px}
 .bubble.in{background:#22252A;border:.5px solid rgba(255,255,255,.07)}
-.bubble.out{background:color-mix(in srgb, var(--accent) 88%, #0b0c0e)}
+/* outgoing bubbles: no accent blue. Three premium palettes, switched with data-bubble on <html>. */
+.bubble.out{background:#35322D;color:#F7F3EC;box-shadow:0 1px 2px rgba(0,0,0,.28),0 8px 18px -12px rgba(0,0,0,.6)}
+html[data-bubble="espresso"] .bubble.out{background:#3B302A;color:#F8F1EA}
+html[data-bubble="espresso"] .bubble.in{background:#241F1C}
+html[data-bubble="sage"] .bubble.out{background:#2E3A33;color:#EEF5EF}
+html[data-bubble="sage"] .bubble.in{background:#202522}
+html[data-bubble="espresso"] .conv-bg{
+  background:
+    radial-gradient(130% 70% at 85% -15%, rgba(255,168,96,.26) 0%, transparent 62%),
+    radial-gradient(100% 60% at 5% 115%, rgba(196,120,80,.20) 0%, transparent 68%),
+    linear-gradient(180deg,#2A2320 0%,#1E1A18 45%,#15120F 100%) !important}
+html[data-bubble="sage"] .conv-bg{
+  background:
+    radial-gradient(130% 70% at 85% -15%, rgba(140,190,160,.22) 0%, transparent 62%),
+    radial-gradient(100% 60% at 5% 115%, rgba(120,150,130,.18) 0%, transparent 68%),
+    linear-gradient(180deg,#1F2622 0%,#181D1A 45%,#121513 100%) !important}
+
+/* ---- custom voice player ---- */
+.vp{display:flex;align-items:center;gap:10px;min-width:190px}
+.vp-btn{width:30px;height:30px;border-radius:50%;border:0;display:grid;place-items:center;
+  background:rgba(0,0,0,.28);color:inherit;flex:0 0 30px}
+.vp-btn .icon{width:15px;height:15px}
+.vp-mid{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;justify-content:center;gap:5px}
+.vp-wave{display:flex;align-items:center;gap:2px;height:18px;overflow:hidden}
+.vp-wave i{width:2px;border-radius:2px;background:rgba(255,255,255,.42)}
+.vp-wave i.on{background:rgba(255,255,255,.95)}
+.vp-prog{height:2px;border-radius:2px;background:rgba(255,255,255,.22);overflow:hidden}
+.vp-prog i{display:block;height:100%;width:0;background:rgba(255,255,255,.95);transition:width .12s linear}
+.vp .vdur{font-size:11px;opacity:.85;font-variant-numeric:tabular-nums}
+.bubble.in .vp-btn{background:rgba(255,255,255,.10)}
+.bubble.in .vp-wave i{background:rgba(255,255,255,.28)}
+
+/* ---- four premium palettes for his pick (no blue) ---- */
+html[data-bubble="emerald"] .bubble.out{background:#1F4A3D;color:#EAF6EF}
+html[data-bubble="emerald"] .bubble.in{background:#222A26;color:#F2F7F4;border-color:rgba(255,255,255,.06)}
+html[data-bubble="emerald"] .conv-bg{
+  background:
+    radial-gradient(130% 70% at 85% -15%, rgba(76,190,150,.22) 0%, transparent 62%),
+    radial-gradient(100% 60% at 5% 115%, rgba(60,120,95,.18) 0%, transparent 68%),
+    linear-gradient(180deg,#1E2A25 0%,#17201C 45%,#101614 100%) !important}
+
+html[data-bubble="bronze"] .bubble.out{background:#6B4A2A;color:#FBF2E6}
+html[data-bubble="bronze"] .bubble.in{background:#2A231D;color:#F6EFE6;border-color:rgba(255,255,255,.06)}
+html[data-bubble="bronze"] .conv-bg{
+  background:
+    radial-gradient(130% 70% at 85% -15%, rgba(232,160,90,.24) 0%, transparent 62%),
+    radial-gradient(100% 60% at 5% 115%, rgba(160,110,60,.20) 0%, transparent 68%),
+    linear-gradient(180deg,#2C231A 0%,#211A13 45%,#15110C 100%) !important}
+
+html[data-bubble="charcoal"] .bubble.out{
+  background:linear-gradient(160deg,#3A3F46 0%,#2A2E34 100%);color:#F5F7F9;
+  box-shadow:0 1px 1px rgba(255,255,255,.06) inset,0 8px 18px -12px rgba(0,0,0,.7)}
+html[data-bubble="charcoal"] .bubble.in{background:#23262B;color:#F2F4F6;border-color:rgba(255,255,255,.06)}
+html[data-bubble="charcoal"] .conv-bg{
+  background:
+    radial-gradient(130% 70% at 85% -15%, rgba(180,195,215,.16) 0%, transparent 62%),
+    radial-gradient(100% 60% at 5% 115%, rgba(140,150,170,.14) 0%, transparent 68%),
+    linear-gradient(180deg,#262B32 0%,#1B1F25 45%,#131519 100%) !important}
+
+html[data-bubble="ivory"] .bubble.out{background:#EFE6D6;color:#2A2620}
+html[data-bubble="ivory"] .bubble.in{background:#2B2925;color:#F6F2EA;border-color:rgba(255,255,255,.07)}
+html[data-bubble="ivory"] .bubble.out .meta,html[data-bubble="ivory"] .bubble.out .meta span{color:rgba(42,38,32,.62)}
+html[data-bubble="ivory"] .conv-bg{
+  background:
+    radial-gradient(130% 70% at 85% -15%, rgba(240,225,200,.18) 0%, transparent 62%),
+    radial-gradient(100% 60% at 5% 115%, rgba(200,175,140,.16) 0%, transparent 68%),
+    linear-gradient(180deg,#2A2723 0%,#1E1C19 45%,#141311 100%) !important}
