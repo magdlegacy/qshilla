@@ -1317,7 +1317,7 @@
           <button class="menu-row set-row" id="goUnarchive"><span class="set-ico tone-grey">${I.archive}</span><span class="set-meta"><b>${t('showArchived')}</b></span><span class="sp-chev">${I.chev}</span></button>
         </div>
         <div class="card set-card"><button class="menu-row set-row danger" id="doLogout"><span class="set-ico tone-red">${I.lock}</span><span class="set-meta"><b>${t('logout')}</b></span></button></div>
-        <p class="hint center">Q Shilla — ${t('version')} 1.1.7</p>
+        <p class="hint center">Q Shilla — ${t('version')} 1.1.8</p>
       </div>${tabbar('settings')}`;
   }
   function viewLists(){const chats=load().chats||[];const un=chats.filter(c=>unreadOf(c)).length;const gr=chats.filter(c=>c.type==='group').length;const ar=chats.filter(c=>flagOf(c.id,'archive')).length;
@@ -1336,7 +1336,7 @@
     ${chats.map(c=>`<label class="menu-row"><input type="checkbox" class="bc-pick" value="${esc(c.id)}"><span>${esc(titleOf(c))}</span></label>`).join('')}
     </div><textarea id="bcText" class="input" rows="3" placeholder="${t('typeMsg')}"></textarea>
     <button class="btn" id="bcSend">${t('send')}</button></div>`+tabbar('settings');}
-  function viewLinked(){return subHead(t('linkedDevices'))+`<div class="pad settings-pad"><div class="card"><h3>${t('thisDevice')}</h3><p class="hint">Q Shilla 1.1.7 · ${esc(navigator.userAgent.includes('QShillaApp')?'Android':'Web')}</p></div></div>`+tabbar('settings');}
+  function viewLinked(){return subHead(t('linkedDevices'))+`<div class="pad settings-pad"><div class="card"><h3>${t('thisDevice')}</h3><p class="hint">Q Shilla 1.1.8 · ${esc(navigator.userAgent.includes('QShillaApp')?'Android':'Web')}</p></div></div>`+tabbar('settings');}
   function viewAccount(){const me=meProfile();
     return subHead(t('account'))+`<div class="pad settings-pad"><div class="card set-card">
     ${setRow('goProfile2',I.user,t('profile'),esc(me.name||''),'tone-blue')}
@@ -1376,7 +1376,7 @@
     <button class="btn" id="savePin">${t('save')}</button>
     ${p.lockHash?`<button class="btn ghost danger-btn" id="removePin" style="margin-top:10px">${t('removePin')}</button>`:''}</div>
     <div class="card set-card"><div class="set-choice"><b>${t('lockAfter')}</b><div class="seg seg-wrap">${times.map(o=>`<button class="${Number(p.lockAfter)===o[0]?'on':''}" data-choice="lockAfter:${o[0]}">${o[1]}</button>`).join('')}</div></div></div></div>`+tabbar('settings');}
-  function viewHelp(){return subHead(t('help'))+`<div class="pad settings-pad"><div class="card"><h3>Q Shilla</h3><p class="hint">${t('helpBody')}</p><p class="hint">${t('version')} 1.1.7</p><button class="btn" id="goInvite2">${t('inviteFriend')}</button></div></div>`+tabbar('settings');}
+  function viewHelp(){return subHead(t('help'))+`<div class="pad settings-pad"><div class="card"><h3>Q Shilla</h3><p class="hint">${t('helpBody')}</p><p class="hint">${t('version')} 1.1.8</p><button class="btn" id="goInvite2">${t('inviteFriend')}</button></div></div>`+tabbar('settings');}
   function viewLock(){return `<div class="lock-screen"><img class="auth-icon" src="icons/emerald512.png" alt=""><h2>${t('appLocked')}</h2><p>${t('enterPin')}</p><input id="unlockPin" class="input pin-input" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN"><button class="btn" id="unlockBtn">${t('unlock')}</button></div>`;}
   function wireSubSettings(){
     $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>go('#/'+b.dataset.tab)));
@@ -2284,7 +2284,7 @@
           <span class="st ${statusOff ? 'off' : ''}">${esc(statusTxt)}</span>
         </span>
       </button>
-      <span class="wa-head-actions">${isSelf || c.type !== 'dm' ? '' : `<button class="ico-btn js-call-video" type="button" aria-label="${t('callVideo')}" title="${t('callVideo')}">${I.video}</button><button class="ico-btn js-call-audio" type="button" aria-label="${t('callAudio')}" title="${t('callAudio')}">${I.handset}</button>`}</span>
+      <span class="wa-head-actions">${isSelf ? '' : `<button class="ico-btn js-call-video" type="button" aria-label="${t('callVideo')}" title="${t('callVideo')}">${I.video}</button><button class="ico-btn js-call-audio" type="button" aria-label="${t('callAudio')}" title="${t('callAudio')}">${I.handset}</button>`}</span>
     </div>
     <div class="msgs" id="msgs">${hasEarlier ? `<button type="button" class="btn ghost earlier-btn" id="btnEarlier">${t('search') === 'بحث' ? 'الرسائل الأقدم' : 'Earlier messages'}</button>` : ''}${body}</div>
     <div class="rec-bar" id="recBar" hidden>
