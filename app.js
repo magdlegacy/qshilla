@@ -281,14 +281,18 @@
   /* ---------------- WhatsApp-like settings (device prefs) ---------------- */
   const PREF_DEFAULTS = { lastSeen:'everyone', photoPrivacy:'everyone', aboutPrivacy:'everyone', statusPrivacy:'everyone', readReceipts:true,
     notifications:true, notifPreview:true, notifSound:true, vibration:true, groupNotifications:true,
-    enterSend:true, fontSize:'medium', appearance:'system', autoWifi:true, autoMobile:false, keepArchived:true, lockHash:'', lockAfter:0 };
+    enterSend:true, fontSize:'medium', appearance:'dark', darkDefaultApplied:true, autoWifi:true, autoMobile:false, keepArchived:true, lockHash:'', lockAfter:0 };
   const prefsKey = () => 'qshilla.prefs.' + (String((load().me || {}).phone || '').replace(/\s+/g,'') || 'guest');
-  const prefs = () => { try { return Object.assign({}, PREF_DEFAULTS, JSON.parse(localStorage.getItem(prefsKey()) || '{}')); } catch(e){ return Object.assign({}, PREF_DEFAULTS); } };
+  const prefs = () => { try { const parsed=JSON.parse(localStorage.getItem(prefsKey()) || '{}'); const raw=parsed&&typeof parsed==='object'?parsed:{}; const p=Object.assign({}, PREF_DEFAULTS, raw);
+    /* الدارك هو الافتراضي: ترحيل مرة واحدة من الافتراضي القديم، وبعدها اختيار المستخدم يفضل محفوظًا. */
+    if(!raw.darkDefaultApplied){ p.appearance='dark'; p.darkDefaultApplied=true; try{localStorage.setItem(prefsKey(),JSON.stringify(p));}catch(e){} }
+    return p; } catch(e){ return Object.assign({}, PREF_DEFAULTS); } };
   const setPref = (k,v) => { const p=prefs(); p[k]=v; try{localStorage.setItem(prefsKey(),JSON.stringify(p));}catch(e){} applyPrefs(); return p; };
   const applyPrefs = () => { const p=prefs(); document.documentElement.dataset.fontsize=p.fontSize; document.documentElement.dataset.receipts=p.readReceipts?'on':'off';
-    const pref=['system','light','dark'].includes(p.appearance)?p.appearance:'system';
+    const pref=['system','light','dark'].includes(p.appearance)?p.appearance:'dark';
     document.documentElement.dataset.appearancePref=pref;
-    document.documentElement.dataset.appearance = pref==='system' ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : pref; };
+    document.documentElement.dataset.appearance = pref==='system' ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : pref;
+    document.documentElement.style.colorScheme=document.documentElement.dataset.appearance; };
   if (window.matchMedia) { const mq=window.matchMedia('(prefers-color-scheme: light)'); const onMq=()=>{ if(prefs().appearance==='system'){ applyPrefs(); } }; if(mq.addEventListener) mq.addEventListener('change',onMq); else if(mq.addListener) mq.addListener(onMq); }
   let appLocked=false, hiddenAt=0;
   const pinHash = async (pin) => { const str='qshilla-pin-v1:'+String((load().me||{}).phone||'')+':'+pin; const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str)); return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join(''); };
@@ -919,7 +923,7 @@
     return `<div class="conv-head">
       <button class="ico-btn" data-nav="#/profile" aria-label="${t('back')}">${I.back}</button>
       <div class="who"><p class="nm">${t('cropPhoto')}</p><p class="st">${t('cropHint')}</p></div>
-      <button class="btn crop-save" id="cropSave">${t('save')}</button>
+      <button type="button" class="btn crop-save" id="cropSave">${t('save')}</button>
     </div>
     <div class="crop-wrap">
       <div class="crop-stage" id="cropStage">
@@ -958,39 +962,56 @@
     $$('[data-nav]').forEach((b) => b.addEventListener('click', () => go(b.dataset.nav)));
   }
 
+  let avatarSaving = false;
   async function saveAvatar() {
-    const stage = $('#cropStage'), img = $('#cropImg');
-    if (!stage || !img) return;
-    const S = stage.clientWidth || 300;
-    const w = S * cropZoom;
-    const k = 512 / S;
-    const cv = document.createElement('canvas');
-    cv.width = 512; cv.height = 512;
-    const ctx = cv.getContext('2d');
-    ctx.fillStyle = '#0B0B0C';
-    ctx.fillRect(0, 0, 512, 512);
-    const iw=img.naturalWidth||512, ih=img.naturalHeight||512, side=Math.min(iw,ih)/cropZoom;
-    const sx=Math.max(0,Math.min(iw-side,(iw-side)/2-(cropX/S)*side)), sy=Math.max(0,Math.min(ih-side,(ih-side)/2-(cropY/S)*side));
-    ctx.drawImage(img,sx,sy,side,side,0,0,512,512);
-    const dataUrl = cv.toDataURL('image/jpeg', 0.9);
-    if (!LIVE) return;
+    if (avatarSaving) return;
+    const stage = $('#cropStage'), img = $('#cropImg'), btn = $('#cropSave');
+    if (!stage || !img || !img.naturalWidth) return toast(t('photoSaveFailed'));
+    avatarSaving = true;
+    if (btn) { btn.disabled = true; btn.textContent = t('sending'); }
     try {
-      const blob = await (await fetch(dataUrl)).blob();
+      if (!LIVE) throw new Error('offline-config');
+      const S = stage.clientWidth || 300;
+      const cv = document.createElement('canvas');
+      cv.width = 512; cv.height = 512;
+      const ctx = cv.getContext('2d');
+      if (!ctx) throw new Error('canvas');
+      ctx.fillStyle = '#0B0B0C';
+      ctx.fillRect(0, 0, 512, 512);
+      const iw=img.naturalWidth||512, ih=img.naturalHeight||512, side=Math.min(iw,ih)/cropZoom;
+      const sx=Math.max(0,Math.min(iw-side,(iw-side)/2-(cropX/S)*side)), sy=Math.max(0,Math.min(ih-side,(ih-side)/2-(cropY/S)*side));
+      ctx.drawImage(img,sx,sy,side,side,0,0,512,512);
+      /* toBlob directly: fetching a data URL can fail silently in Android WebView,
+         which made Save look dead on the phone (2026-12-28). */
+      let blob = await new Promise((resolve) => {
+        try { cv.toBlob(resolve, 'image/jpeg', 0.9); } catch (e) { resolve(null); }
+      });
+      if (!blob) {
+        const dataUrl = cv.toDataURL('image/jpeg', 0.9);
+        const bin = atob(dataUrl.split(',')[1] || '');
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        blob = new Blob([bytes], { type: 'image/jpeg' });
+      }
+      if (!blob || !blob.size) throw new Error('blob');
       const { data: ses } = await sb.auth.getSession();
       const uid = ses && ses.session ? ses.session.user.id : null;
-      if (!uid) return toast(t('photoSaveFailed'));
+      if (!uid) throw new Error('session');
       const path = 'avatars/' + uid + '.jpg';
-      const up = await sb.storage.from('media').upload(path, blob, { contentType: 'image/jpeg', upsert: true });
-      if (up.error) return toast(t('photoSaveFailed'));
+      const up = await sb.storage.from('media').upload(path, blob, { contentType: 'image/jpeg', upsert: true, cacheControl: '0' });
+      if (up.error) throw up.error;
       const url = CFG.url + '/storage/v1/object/public/media/' + path + '?t=' + Date.now();
       const r = await sb.from('profiles').update({ avatar_url: url }).eq('id', uid);
-      if (r.error) return toast(t('photoSaveFailed'));
+      if (r.error) throw r.error;
       const st = load(); st.me.avatar = url; persist();
       await refreshState();
       cropSrc = '';
       toast(t('photoSaved'));
       go('#/profile');
-    } catch (e) { toast(t('photoSaveFailed')); }
+    } catch (e) {
+      toast(t('photoSaveFailed'));
+      if (btn) { btn.disabled = false; btn.textContent = t('save'); }
+    } finally { avatarSaving = false; }
   }
 
   function viewProfile() {
@@ -1162,6 +1183,7 @@
     if (lg) lg.addEventListener('click', () => go('#/language'));
     const lo = $('#doLogout');
     if (lo) lo.addEventListener('click', async () => {
+      try { callTeardown(); Object.values(CALL.channels).forEach((ch) => sb.removeChannel(ch)); CALL.channels = {}; CALL.channelReady = {}; } catch (e) {}
       try { if (LIVE) await sb.auth.signOut(); } catch (e) {}
       const st = load();
       st.auth = false; st.me = { name: '', phone: '' }; persist();
@@ -1174,6 +1196,7 @@
   /* ---------------- مكالمات صوت وفيديو (WebRTC) ---------------- */
   const CALL = {
     pc: null, local: null, remote: null, ch: null, chatId: null, peer: null,
+    channels: {}, channelReady: {}, pendingIce: [], offerTimer: null, callSeq: 0,
     kind: 'audio', role: null, startedAt: 0, timer: null, ringing: null,
     ICE: [
       { urls: 'stun:stun.cloudflare.com:3478' },
@@ -1225,11 +1248,13 @@
           ${state === 'outgoing' ? `<button class="cbtn end" id="callEnd">${I.phone}<span>${t('callCancel')}</span></button>` : ''}
         </div>
       </div>`;
+    const au = el.querySelector('#callRemoteAudio');
+    if (au && CALL.remote) { au.srcObject = CALL.remote; au.volume = CALL.speaker ? 1 : 0.85; au.play && au.play().catch(() => {}); }
     if (s.video) {
       const rv = el.querySelector('#callRemoteVideo');
-      if (rv && CALL.remote) rv.srcObject = CALL.remote;
+      if (rv && CALL.remote) { rv.srcObject = CALL.remote; rv.play && rv.play().catch(() => {}); }
       const lv = el.querySelector('#callLocalVideo');
-      if (lv && CALL.local) lv.srcObject = CALL.local;
+      if (lv && CALL.local) { lv.srcObject = CALL.local; lv.play && lv.play().catch(() => {}); }
     }
     const bind = (id, fn) => { const b = el.querySelector('#' + id); if (b) b.addEventListener('click', fn); };
     bind('callAccept', () => callAccept());
@@ -1273,27 +1298,67 @@
   }
 
   function callChannel(chatId) {
-    if (CALL.ch && CALL.chatId === chatId) return CALL.ch;
-    if (CALL.ch) { try { sb.removeChannel(CALL.ch); } catch (e) {} }
-    CALL.chatId = chatId;
+    if (!chatId || !sb) return null;
+    if (CALL.channels[chatId]) return CALL.channels[chatId];
     const ch = sb.channel('call-' + chatId, { config: { broadcast: { self: false } } });
-    ch.on('broadcast', { event: 'sig' }, (msg) => callOnSignal(msg.payload || {}));
-    ch.subscribe();
-    CALL.ch = ch;
+    ch.on('broadcast', { event: 'sig' }, (msg) => callOnSignal(chatId, msg.payload || {}));
+    CALL.channelReady[chatId] = new Promise((resolve) => {
+      let done = false;
+      const finish = (ok) => { if (!done) { done = true; resolve(ok); } };
+      try {
+        ch.subscribe((status) => {
+          if (status === 'SUBSCRIBED') finish(true);
+          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') finish(false);
+        });
+      } catch (e) { finish(false); }
+      setTimeout(() => finish(false), 6000);
+    });
+    CALL.channels[chatId] = ch;
     return ch;
   }
 
-  const callSend = (data) => {
-    if (!CALL.ch) return;
-    const payload = Object.assign({ from: (state && state.me && state.me.phone) || 'me', kind: CALL.kind }, data);
-    CALL.ch.send({ type: 'broadcast', event: 'sig', payload });
-  };
+  /* Listen for incoming calls on every DM, not only the chat currently
+     open. Previously the callee received nothing unless that exact chat
+     was already on screen, so calls appeared completely broken. */
+  function ensureCallChannels() {
+    if (!LIVE || !state || !sb) return;
+    (state.chats || []).forEach((c) => { if (c && c.type === 'dm') callChannel(c.id); });
+  }
+
+  async function callSend(data, chatId) {
+    const targetChatId = chatId || CALL.chatId;
+    if (!targetChatId) return false;
+    const ch = callChannel(targetChatId);
+    if (!ch) return false;
+    const ready = await CALL.channelReady[targetChatId];
+    if (!ready) return false;
+    const payload = Object.assign({
+      from: (state && state.me && state.me.id) || 'me',
+      fromPhone: (state && state.me && state.me.phone) || '',
+      chatId: targetChatId, kind: CALL.kind
+    }, data);
+    try {
+      const result = await ch.send({ type: 'broadcast', event: 'sig', payload });
+      return result === 'ok' || result === undefined;
+    } catch (e) { return false; }
+  }
 
   async function callMedia(kind) {
-    const constraints = kind === 'video'
-      ? { audio: true, video: { facingMode: 'user', width: { ideal: 640 } } }
-      : { audio: true, video: false };
-    const stream = await navigator.mediaDevices.getUserMedia(constraints);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('media-unavailable');
+    const audio = { echoCancellation: true, noiseSuppression: true, autoGainControl: true };
+    let stream;
+    if (kind === 'video') {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ audio, video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } } });
+      } catch (videoError) {
+        /* Older APKs have no CAMERA permission. Connect as audio instead
+           of failing the whole call; the new APK grants camera too. */
+        stream = await navigator.mediaDevices.getUserMedia({ audio, video: false });
+        CALL.kind = 'audio';
+      }
+    } else {
+      stream = await navigator.mediaDevices.getUserMedia({ audio, video: false });
+    }
     CALL.local = stream;
     return stream;
   }
@@ -1302,17 +1367,22 @@
     const pc = new RTCPeerConnection({ iceServers: CALL.ICE });
     pc.onicecandidate = (e) => { if (e.candidate) callSend({ t: 'ice', c: e.candidate }); };
     pc.ontrack = (e) => {
-      CALL.remote = e.streams[0];
+      CALL.remote = (e.streams && e.streams[0]) || CALL.remote || new MediaStream();
+      if ((!e.streams || !e.streams[0]) && e.track && !CALL.remote.getTracks().includes(e.track)) CALL.remote.addTrack(e.track);
       const rv = document.getElementById('callRemoteVideo');
-      if (rv) rv.srcObject = e.streams[0];
+      if (rv) { rv.srcObject = CALL.remote; rv.play && rv.play().catch(() => {}); }
       const au = document.getElementById('callRemoteAudio');
-      if (au) au.srcObject = e.streams[0];
+      if (au) { au.srcObject = CALL.remote; au.volume = CALL.speaker ? 1 : 0.85; au.play && au.play().catch(() => {}); }
     };
     pc.onconnectionstatechange = () => {
       if (pc.connectionState === 'connected') callConnected();
-      if (pc.connectionState === 'failed' || pc.connectionState === 'disconnected') {
-        if (CALL.role) callRender('ended', { name: CALL.peerName, label: t('callEnded') });
+      if (pc.connectionState === 'failed') {
+        if (CALL.role) { callRender('ended', { name: CALL.peerName, label: t('callEnded') }); setTimeout(callHide, 1800); }
+        callTeardown();
       }
+    };
+    pc.oniceconnectionstatechange = () => {
+      if (pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed') callConnected();
     };
     CALL.pc = pc;
     return pc;
@@ -1331,45 +1401,82 @@
     }, 1000);
   }
 
-  async function callStart(chatId, kind) {
-    if (!LIVE || !navigator.mediaDevices) return toast(t('callOnlyApp'));
-    const c = chatOf(chatId);
-    if (!c || c.type !== 'dm') return toast(t('callOnlyDm'));
-    CALL.role = 'caller'; CALL.kind = kind || 'audio'; CALL.peerName = titleOf(c);
-    CALL.muted = false; CALL.speaker = false; CALL.startedAt = 0;
-    callRender('outgoing', { name: CALL.peerName, label: t('callConnecting') });
-    try {
-      const stream = await callMedia(CALL.kind);
-      const pc = callPeer();
-      stream.getTracks().forEach((t) => pc.addTrack(t, stream));
-      callChannel(chatId);
-      const offer = await pc.createOffer();
-      await pc.setLocalDescription(offer);
-      setTimeout(() => callSend({ t: 'offer', sdp: pc.localDescription, kind: CALL.kind }), 400);
-    } catch (e) {
-      callRender('ended', { name: CALL.peerName, label: t('callNoMic') });
-      setTimeout(callHide, 2200);
+  async function flushPendingIce() {
+    if (!CALL.pc || !CALL.pc.remoteDescription) return;
+    const queued = CALL.pendingIce.splice(0);
+    for (const candidate of queued) {
+      try { await CALL.pc.addIceCandidate(new RTCIceCandidate(candidate)); } catch (e) {}
     }
   }
 
-  async function callOnSignal(msg) {
+  async function callStart(chatId, kind) {
+    if (CALL.role) return;
+    if (!LIVE || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return toast(t('callOnlyApp'));
+    const c = chatOf(chatId);
+    if (!c || c.type !== 'dm') return toast(t('callOnlyDm'));
+    CALL.chatId = chatId; CALL.ch = callChannel(chatId);
+    CALL.role = 'caller'; CALL.kind = kind || 'audio'; CALL.peerName = titleOf(c);
+    CALL.muted = false; CALL.speaker = false; CALL.startedAt = 0; CALL.pendingIce = [];
+    const seq = ++CALL.callSeq;
+    callRender('outgoing', { name: CALL.peerName, label: t('callConnecting') });
+    try {
+      const stream = await callMedia(CALL.kind);
+      if (seq !== CALL.callSeq || CALL.role !== 'caller') return;
+      const pc = callPeer();
+      stream.getTracks().forEach((track) => pc.addTrack(track, stream));
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      const sendOffer = () => {
+        if (seq === CALL.callSeq && CALL.role === 'caller' && !CALL.startedAt) {
+          callSend({ t: 'offer', sdp: pc.localDescription, kind: CALL.kind }, chatId);
+        }
+      };
+      const sent = await callSend({ t: 'offer', sdp: pc.localDescription, kind: CALL.kind }, chatId);
+      if (!sent && seq === CALL.callSeq) throw new Error('signaling-unavailable');
+      clearInterval(CALL.offerTimer);
+      let repeats = 0;
+      CALL.offerTimer = setInterval(() => {
+        repeats += 1;
+        if (repeats > 15 || CALL.startedAt || CALL.role !== 'caller') { clearInterval(CALL.offerTimer); CALL.offerTimer = null; return; }
+        sendOffer();
+      }, 2000);
+    } catch (e) {
+      if (seq !== CALL.callSeq) return;
+      callRender('ended', { name: CALL.peerName, label: t('callNoMic') });
+      setTimeout(callHide, 2200);
+      callTeardown();
+    }
+  }
+
+  async function callOnSignal(chatId, msg) {
     if (!msg || !msg.t) return;
+    if (msg.from && state && state.me && msg.from === state.me.id) return;
     if (msg.t === 'offer') {
-      if (CALL.role === 'callee' && CALL.pc) return;
-      CALL.role = 'callee'; CALL.kind = msg.kind || 'audio'; CALL.pendingOffer = msg.sdp;
-      const c = chatOf(CALL.chatId);
+      if (CALL.role) return; /* duplicate ringing offer or already busy */
+      CALL.chatId = chatId; CALL.ch = callChannel(chatId);
+      CALL.role = 'callee'; CALL.kind = msg.kind || 'audio'; CALL.pendingOffer = msg.sdp; CALL.pendingIce = [];
+      const c = chatOf(chatId);
       CALL.peerName = c ? titleOf(c) : t('call');
-      CALL.startedAt = 0;
+      CALL.muted = false; CALL.speaker = false; CALL.startedAt = 0;
       callRender('incoming', { name: CALL.peerName, label: CALL.kind === 'video' ? t('callIncomingVideo') : t('callIncomingAudio') });
       startRing();
       return;
     }
-    if (msg.t === 'answer' && CALL.pc) {
-      await CALL.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+    if (chatId !== CALL.chatId) return;
+    if (msg.t === 'answer' && CALL.pc && CALL.role === 'caller') {
+      clearInterval(CALL.offerTimer); CALL.offerTimer = null;
+      if (!CALL.pc.remoteDescription) {
+        await CALL.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+        await flushPendingIce();
+      }
       return;
     }
-    if (msg.t === 'ice' && CALL.pc) {
-      try { await CALL.pc.addIceCandidate(new RTCIceCandidate(msg.c)); } catch (e) {}
+    if (msg.t === 'ice' && msg.c) {
+      if (CALL.pc && CALL.pc.remoteDescription) {
+        try { await CALL.pc.addIceCandidate(new RTCIceCandidate(msg.c)); } catch (e) {}
+      } else {
+        CALL.pendingIce.push(msg.c);
+      }
       return;
     }
     if (msg.t === 'hangup' || msg.t === 'decline') {
@@ -1390,12 +1497,15 @@
       const pc = callPeer();
       stream.getTracks().forEach((t) => pc.addTrack(t, stream));
       await pc.setRemoteDescription(new RTCSessionDescription(CALL.pendingOffer));
+      await flushPendingIce();
       const answer = await pc.createAnswer();
       await pc.setLocalDescription(answer);
-      callSend({ t: 'answer', sdp: pc.localDescription });
+      const sent = await callSend({ t: 'answer', sdp: pc.localDescription }, CALL.chatId);
+      if (!sent) throw new Error('signaling-unavailable');
     } catch (e) {
       callRender('ended', { name: CALL.peerName, label: t('callNoMic') });
       setTimeout(callHide, 2000);
+      callTeardown();
     }
   }
 
@@ -1431,7 +1541,9 @@
   }
 
   function callHangup(decline) {
-    callSend({ t: decline ? 'decline' : 'hangup' });
+    const chatId = CALL.chatId;
+    CALL.callSeq += 1;
+    if (chatId) callSend({ t: decline ? 'decline' : 'hangup' }, chatId);
     callRender('ended', { name: CALL.peerName, label: decline ? t('callDeclined') : t('callEnded') });
     setTimeout(callHide, 1200);
     callTeardown();
@@ -1439,10 +1551,12 @@
 
   function callTeardown() {
     clearInterval(CALL.timer);
+    clearInterval(CALL.offerTimer); CALL.offerTimer = null;
     stopRing();
     if (CALL.pc) { try { CALL.pc.close(); } catch (e) {} }
-    if (CALL.local) { CALL.local.getTracks().forEach((t) => t.stop()); }
+    if (CALL.local) { CALL.local.getTracks().forEach((track) => track.stop()); }
     CALL.pc = null; CALL.local = null; CALL.remote = null; CALL.role = null;
+    CALL.chatId = null; CALL.ch = null; CALL.pendingIce = [];
     CALL.startedAt = 0; CALL.pendingOffer = null;
   }
 
@@ -1732,7 +1846,7 @@
     </div>
     <div class="theme-wrap">
       <p class="hint">${t('themeBody')}</p>
-      <div class="set-choice appearance-choice"><b>${t('appearanceMode')}</b><div class="seg">${[['system',t('modeSystem')],['light',t('modeLight')],['dark',t('modeDark')]].map(o=>`<button class="${(prefs().appearance||'system')===o[0]?'on':''}" data-appearance="${o[0]}">${o[1]}</button>`).join('')}</div></div>
+      <div class="set-choice appearance-choice"><b>${t('appearanceMode')}</b><div class="seg">${[['system',t('modeSystem')],['light',t('modeLight')],['dark',t('modeDark')]].map(o=>`<button class="${(prefs().appearance||'dark')===o[0]?'on':''}" data-appearance="${o[0]}">${o[1]}</button>`).join('')}</div></div>
       <div class="theme-grid">
         ${THEMES.map((t) => `
           <button class="theme-card ${t.id === cur ? 'on' : ''}" data-pick="${t.id}" aria-pressed="${t.id === cur}">
@@ -1899,6 +2013,7 @@
       return { id: ch.id, type: ch.kind, name: ch.name, members: others, g: ch.kind === 'group' ? 'g1' : gOf(others[0]), msgs: byChat[ch.id] || [], unread: 0 };
     });
     state = { me: { id: uid, name: meP.name || '', phone: (meP.phone || ''), avatar: meP.avatar_url || '' }, users, chats, auth: true };
+    ensureCallChannels();
     outbox().forEach((item)=>{const c=state.chats.find((x)=>x.id===item.chatId);if(c&&!c.msgs.some((m)=>m.id===item.qid))c.msgs.push({id:item.qid,from:'me',type:item.msg.type,text:item.msg.text||'',cap:item.msg.cap||'',src:item.msg.dataUrl||'',dur:item.msg.dur||0,ts:item.ts,reply:item.msg.reply||null,status:'pending'})});
     await loadStatuses(); saveCache(); paintNet();
   }
@@ -2199,9 +2314,7 @@
       if (hit) { hit.scrollIntoView({ behavior: 'smooth', block: 'center' }); hit.classList.add('search-hit'); setTimeout(() => hit.classList.remove('search-hit'), 1800); }
     };
     ['btnChatSearch','btnChatSearchTop'].forEach((bid) => { const b = document.getElementById(bid); if (b) b.addEventListener('click', doChatSearch); });
-    if (LIVE && chatOf(id) && chatOf(id).type === 'dm' && (!CALL.ch || CALL.chatId !== id)) {
-      if (!CALL.role) callChannel(id);
-    }
+    if (LIVE && chatOf(id) && chatOf(id).type === 'dm') callChannel(id);
     const box = $('#msgs');
     if (!box) return;
     paintReply();
@@ -2471,6 +2584,14 @@
     fn();
   };
   document.addEventListener('click', (e) => {
+    const callBtn = e.target.closest && e.target.closest('#btnCallAudio,#btnCallVideo,.js-call-audio');
+    if (callBtn) {
+      const match = (location.hash || '').match(/^#\/chat\/(.+)$/);
+      if (match) callStart(decodeURIComponent(match[1]), callBtn.id === 'btnCallVideo' ? 'video' : 'audio');
+      return;
+    }
+    const cropSave = e.target.closest && e.target.closest('#cropSave');
+    if (cropSave) { saveAvatar(); return; }
     const more = e.target.closest && e.target.closest('#btnMore');
     if (more) { openSheetOnce(menuSheet); return; }
     const add = e.target.closest && e.target.closest('[data-status-add]');
