@@ -708,20 +708,24 @@
   }
 
   function pickAvatar(camera) {
-    const inp = document.createElement('input');
-    inp.type = 'file';
-    inp.accept = 'image/*';
-    if (camera) inp.setAttribute('capture', 'environment');
-    inp.addEventListener('change', async () => {
-      const f = inp.files && inp.files[0];
-      if (!f) return;
-      try {
-        cropSrc = await shrinkImage(f, 1400, 0.92);
-        cropZoom = 1; cropX = 0; cropY = 0;
-        go('#/avatar');
-      } catch (e) { toast(t('photoTooBig')); }
+    const inp = $(camera ? '#avaCam' : '#avaFile');
+    if (inp) inp.click();
+  }
+
+  function wireAvatarInputs() {
+    ['#avaFile', '#avaCam'].forEach((sel) => {
+      const inp = $(sel);
+      if (!inp) return;
+      inp.addEventListener('change', async () => {
+        const f = inp.files && inp.files[0];
+        if (!f) return;
+        try {
+          cropSrc = await shrinkImage(f, 1400, 0.92);
+          cropZoom = 1; cropX = 0; cropY = 0;
+          go('#/avatar');
+        } catch (e) { toast(t('photoTooBig')); }
+      });
     });
-    inp.click();
   }
 
   async function removeAvatar() {
@@ -834,6 +838,8 @@
           <input id="pfName" class="input" value="${esc(me.name || '')}" placeholder="${t('yourName')}">
           <button class="btn" id="saveName">${t('saveName')}</button>
         </div>
+        <input type="file" id="avaFile" accept="image/*" hidden>
+        <input type="file" id="avaCam" accept="image/*" capture="environment" hidden>
       </div>`;
   }
 
@@ -842,6 +848,7 @@
     if (back) back.addEventListener('click', () => go('#/chats'));
     const av = $('#avaBtn');
     if (av) av.addEventListener('click', avatarSheet);
+    wireAvatarInputs();
     const save = $('#saveName');
     if (save) save.addEventListener('click', async () => {
       const v = ($('#pfName').value || '').trim();
