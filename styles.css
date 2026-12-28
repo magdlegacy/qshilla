@@ -962,3 +962,8 @@ html[data-wall="photo"] .app.chat-open{
   box-shadow:0 0 0 1px rgba(255,255,255,.35) inset,0 0 40px -10px rgba(0,0,0,.9) inset}
 .crop-zoom{width:min(300px,78vw);accent-color:var(--accent)}
 .crop-save{height:36px;padding:0 16px;width:auto;margin:0;font-size:14px;border-radius:12px}
+
+/* camera badge sits inside the avatar, never over the name */
+.ava-btn{overflow:hidden}
+.ava-cam{width:26px;height:26px;bottom:4px;left:auto;right:4px;border-width:2px}
+.ava-cam .icon{width:13px;height:13px}
