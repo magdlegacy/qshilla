@@ -72,6 +72,9 @@
       photoSaved: 'تم حفظ الصورة', photoSaveFailed: 'تعذّر حفظ الصورة', photoRemoved: 'تمت إزالة الصورة', changePhoto: 'تغيير الصورة',
       reply: 'رد', copy: 'نسخ', star: 'تمييز', delMsg: 'حذف الرسالة', copied: 'تم النسخ',
       copyFailed: 'تعذّر النسخ', starred: 'تم تمييز الرسالة',
+      pin: 'تثبيت', unpin: 'إلغاء التثبيت', mute: 'كتم', unmute: 'إلغاء الكتم', markUnread: 'تعليم كغير مقروء',
+      archive: 'أرشفة', pinned: 'تم التثبيت', unpinned: 'أُلغي التثبيت', muted: 'تم الكتم', unmuted: 'أُلغي الكتم',
+      markedUnread: 'عُلّمت كغير مقروءة', archived: 'تمت الأرشفة', showArchived: 'إظهار المؤرشفة', archivedShown: 'أُظهرت المحادثات المؤرشفة',
       themeTitle: 'المظهر', themeSub: 'لون التمييز فقط، والخلفية كما هي',
       themeBody: 'اختر لون التمييز، ثم خلفية المحادثة من الإعدادات. يُحفظ اختيارك على هذا الجهاز.',
       quickPreview: 'معاينة سريعة', useThis: 'استخدام هذا اللون', colorSaved: 'تم حفظ اللون',
@@ -142,6 +145,9 @@
       photoSaved: 'Photo saved', photoSaveFailed: 'The photo could not be saved', photoRemoved: 'Photo removed', changePhoto: 'Change photo',
       reply: 'Reply', copy: 'Copy', star: 'Star', delMsg: 'Delete message', copied: 'Copied',
       copyFailed: 'Could not copy', starred: 'Message starred',
+      pin: 'Pin', unpin: 'Unpin', mute: 'Mute', unmute: 'Unmute', markUnread: 'Mark as unread',
+      archive: 'Archive', pinned: 'Pinned', unpinned: 'Unpinned', muted: 'Muted', unmuted: 'Unmuted',
+      markedUnread: 'Marked as unread', archived: 'Archived', showArchived: 'Show archived chats', archivedShown: 'Archived chats shown again',
       themeTitle: 'Appearance', themeSub: 'Accent colour only, background unchanged',
       themeBody: 'Pick the accent colour, then the chat wallpaper from settings. Your choice is saved on this device.',
       quickPreview: 'Quick preview', useThis: 'Use this colour', colorSaved: 'Colour saved',
@@ -655,6 +661,42 @@
     });
   }
 
+  const I_MUTE = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg>';
+  const flagsKey = () => 'qshilla.chatflags.' + (String((load().me || {}).phone || '').replace(/\s+/g, '') || 'guest');
+  const chatFlags = () => { try { return JSON.parse(localStorage.getItem(flagsKey()) || '{}') || {}; } catch (e) { return {}; } };
+  const flagOf = (id, k) => { const f = chatFlags()[id] || {}; return !!f[k]; };
+  const setFlag = (id, k, v) => {
+    const all = chatFlags();
+    all[id] = all[id] || {};
+    all[id][k] = !!v;
+    try { localStorage.setItem(flagsKey(), JSON.stringify(all)); } catch (e) {}
+    route();
+  };
+  function chatRowSheet(id) {
+    const app = $('#app');
+    const w = document.createElement('div');
+    w.className = 'sheet-wrap';
+    const pin = flagOf(id, 'pin'), mute = flagOf(id, 'mute');
+    w.innerHTML = `<div class="sheet">
+      <div class="grab"></div>
+      <button class="menu-row" data-cf="pin">${I.pin}<span>${pin ? t('unpin') : t('pin')}</span></button>
+      <button class="menu-row" data-cf="mute">${I_MUTE}<span>${mute ? t('unmute') : t('mute')}</span></button>
+      <button class="menu-row" data-cf="unread">${I.chat}<span>${t('markUnread')}</span></button>
+      <button class="menu-row danger" data-cf="archive">${I.file}<span>${t('archive')}</span></button>
+    </div>`;
+    app.appendChild(w);
+    w.addEventListener('click', (e) => {
+      if (e.target === w) { w.remove(); return; }
+      const b = e.target.closest('[data-cf]');
+      if (!b) return;
+      const k = b.dataset.cf;
+      w.remove();
+      if (k === 'pin') { setFlag(id, 'pin', !pin); toast(pin ? t('unpinned') : t('pinned')); }
+      else if (k === 'mute') { setFlag(id, 'mute', !mute); toast(mute ? t('unmuted') : t('muted')); }
+      else if (k === 'unread') { setFlag(id, 'unread', true); toast(t('markedUnread')); }
+      else { setFlag(id, 'archive', true); toast(t('archived')); }
+    });
+  }
   let replyTo = null;
   function paintReply() {
     const bar = $('#replyBar');
@@ -974,6 +1016,7 @@
           <button class="menu-row" id="goDownload">${I.download || I.plus}<span>${t('downloadApp')}</span></button>
           <button class="menu-row" id="goTheme">${I.palette}<span>${t('themeColor')}</span></button>
           <button class="menu-row" id="goWall">${I.img}<span>${t('wallpaper')}</span></button>
+          <button class="menu-row" id="goUnarchive">${I.file}<span>${t('showArchived')}</span></button>
           <button class="menu-row" id="goLang">${I.globe || I.search}<span>${t('language')}</span></button>
         </div>
         <div class="card">
@@ -992,6 +1035,14 @@
     if (th) th.addEventListener('click', () => go('#/theme'));
     const wl = $('#goWall');
     if (wl) wl.addEventListener('click', () => go('#/wall'));
+    const un = $('#goUnarchive');
+    if (un) un.addEventListener('click', () => {
+      const all = chatFlags();
+      Object.keys(all).forEach((k) => { all[k].archive = false; });
+      try { localStorage.setItem(flagsKey(), JSON.stringify(all)); } catch (e) {}
+      toast(t('archivedShown'));
+      go('#/chats');
+    });
     const lg = $('#goLang');
     if (lg) lg.addEventListener('click', () => go('#/language'));
     const lo = $('#doLogout');
@@ -1282,7 +1333,13 @@
 
   function viewChats() {
     const s = load();
-    const chats = s.chats.slice().sort((a, b) => lastOf(b).ts - lastOf(a).ts);
+    const chats = s.chats.slice()
+      .filter((c) => !flagOf(c.id, 'archive'))
+      .sort((a, b) => {
+        const pa = flagOf(a.id, 'pin') ? 1 : 0, pb = flagOf(b.id, 'pin') ? 1 : 0;
+        if (pa !== pb) return pb - pa;
+        return lastOf(b).ts - lastOf(a).ts;
+      });
     return `
     <div class="list-head">
       <div class="row">
@@ -1301,17 +1358,17 @@
         const l = lastOf(c);
         const mine = l && l.from === 'me';
         return `
-        <div class="chat-item ${c.unread ? 'unread' : ''}" data-open="${c.id}">
+        <div class="chat-item ${c.unread || flagOf(c.id, 'unread') ? 'unread' : ''}" data-open="${c.id}" data-cid="${c.id}">
           <div class="avatar ${avatarOf(c)}">${avInner(c)}${c.type === 'dm' && (load().users[c.members[0]] || {}).on ? '<i class="dot"></i>' : ''}</div>
           <div class="body">
-            <div class="top"><span class="nm">${esc(titleOf(c))}</span><span class="tm">${l && l.ts ? shortTime(l.ts) : ''}</span></div>
+            <div class="top"><span class="nm">${esc(titleOf(c))}${flagOf(c.id, 'pin') ? `<span class="cflag">${I.pin}</span>` : ''}</span><span class="tm">${flagOf(c.id, 'mute') ? `<span class="cflag">${I_MUTE}</span>` : ''}${l && l.ts ? shortTime(l.ts) : ''}</span></div>
             <div class="last">
               ${mine && l.ts ? `<span class="tick">${l.status === 'read' ? I.checks : I.check}</span>` : ''}
               ${c.type === 'group' && !mine && l ? `<em>${esc(((load().users[l.from] || {}).name || '').split(' ')[0])}:</em>` : ''}
               <span>${esc(l.ts ? preview(l) : t('sayHi'))}</span>
             </div>
           </div>
-          ${c.unread ? `<span class="badge">${c.unread}</span>` : ''}
+          ${c.unread || flagOf(c.id, 'unread') ? `<span class="badge">${c.unread || 1}</span>` : ''}
         </div>`;
       }).join('')}
     </div>
@@ -1677,6 +1734,12 @@
     if (mb) mb.addEventListener('click', menuSheet);
     $$('[data-nav]').forEach((b) => b.addEventListener('click', () => go(b.dataset.nav)));
     $$('[data-open]').forEach((n) => n.addEventListener('click', () => go('#/chat/' + n.dataset.open)));
+    let lpRow = null;
+    $$('#chats .chat-item').forEach((n) => {
+      n.addEventListener('pointerdown', () => { lpRow = setTimeout(() => { lpRow = null; chatRowSheet(n.dataset.cid); }, 450); });
+      ['pointerup', 'pointercancel', 'pointermove'].forEach((ev) =>
+        n.addEventListener(ev, () => { if (lpRow) { clearTimeout(lpRow); lpRow = null; } }));
+    });
     $$('[data-tab]').forEach((b) => b.addEventListener('click', () => go(b.dataset.tab === 'contacts' ? '#/contacts' : '#/chats')));
     $('#fabNew').addEventListener('click', newChatSheet);
     const q = $('#q');
