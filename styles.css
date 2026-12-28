@@ -930,3 +930,12 @@ html[data-wall="photo"] .app.chat-open{
 .wall-prev .wp-b.out{align-self:flex-end;background:linear-gradient(158deg,rgba(246,220,160,.9),rgba(199,154,70,.8));color:#241A08;border:.5px solid rgba(255,236,190,.4)}
 .wall-file{display:grid;place-items:center;margin-top:14px;height:48px}
 .wall-file input{display:none}
+
+/* ===== composer alignment: one row, even inset, grows to 3+ lines ===== */
+.composer{align-items:flex-end;gap:8px;padding:8px 12px calc(8px + var(--safe-b))}
+.composer .round,.composer .round.ghost{width:38px;height:38px;flex:0 0 38px;border-radius:50%;align-self:flex-end}
+.composer .round .icon{width:21px;height:21px}
+.composer .input{flex:1;min-width:0;min-height:38px;display:flex;align-items:center;padding:0 14px;border-radius:19px;align-self:flex-end}
+.composer textarea{width:100%;background:none;border:0;outline:0;color:#F4F6F5;font-family:inherit;font-size:15.5px;
+  line-height:20px;padding:9px 0;margin:0;max-height:118px;resize:none;overflow-y:auto;display:block}
+.composer textarea::placeholder{color:#8A918E}
