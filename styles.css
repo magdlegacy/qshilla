@@ -2188,3 +2188,62 @@ html[data-appearance="light"] .app.chat-open .proposal-head .nm{color:#2E2110!im
 html[data-appearance="light"] .app.chat-open .proposal-head .st{color:#6B5326!important}
 html[data-appearance="light"] .app.chat-open .proposal-head .ico-btn{color:#6B421C!important}
 html[data-appearance="light"] .app.chat-open .proposal-head .ph-action{background:rgba(255,253,247,.72)!important;color:#8A5A2B!important;border-color:rgba(160,116,32,.8)!important}
+
+/* Header colour degrees sampled exactly from proposal 02 image:
+   printed palette #0A0A0C / #1C1C1E / #D4AF37; pixel samples
+   panel #161618-#171719, gold highlight #FFDC9F,
+   verified #449FFF, online dot #17DA74. */
+.app.chat-open .conv-head.proposal-head{
+  border-color:#D4AF37!important;
+  background:
+    radial-gradient(ellipse 72% 48% at 50% 20%,rgba(255,220,159,.30),rgba(212,175,55,.12) 42%,transparent 70%),
+    radial-gradient(ellipse 125% 72% at 50% 114%,transparent 58%,rgba(212,175,55,.42) 59%,transparent 60.5%),
+    linear-gradient(180deg,#171719 0%,#161618 34%,#0A0A0C 72%,#0A0A0C 100%)!important;
+  box-shadow:0 22px 44px -18px rgba(0,0,0,.82),inset 0 1px 0 rgba(255,220,159,.34),inset 0 -20px 36px -26px rgba(212,175,55,.72)!important;
+  color:#FFFFFF!important;
+}
+.app.chat-open .proposal-head .ico-btn{color:#FFFFFF!important}
+.app.chat-open .proposal-head .ph-avatar{
+  border-color:#D4AF37!important;
+  box-shadow:0 0 0 4px rgba(212,175,55,.18),0 0 30px rgba(255,220,159,.72),0 0 58px rgba(212,175,55,.38),0 14px 30px -12px rgba(0,0,0,.85)!important;
+}
+.app.chat-open .proposal-head .nm{color:#FFFFFF!important}
+.app.chat-open .proposal-head .ph-verified{background:#449FFF!important;color:#FFFFFF!important}
+.app.chat-open .proposal-head .st{color:#E8E4DA!important}
+.app.chat-open .proposal-head .ph-dot{background:#17DA74!important;box-shadow:0 0 10px rgba(23,218,116,.9)!important}
+.app.chat-open .proposal-head .ph-action{
+  background:#1C1C1E!important;border-color:#D4AF37!important;color:#FFDC9F!important;
+  box-shadow:inset 0 1px 0 rgba(255,220,159,.22),0 10px 22px -12px rgba(212,175,55,.75)!important;
+}
+html[data-appearance="light"] .app.chat-open .conv-head.proposal-head{
+  border-color:#D4AF37!important;
+  background:
+    radial-gradient(ellipse 72% 48% at 50% 20%,rgba(255,220,159,.58),rgba(212,175,55,.20) 42%,transparent 70%),
+    radial-gradient(ellipse 125% 72% at 50% 114%,transparent 58%,rgba(212,175,55,.55) 59%,transparent 60.5%),
+    linear-gradient(180deg,#FFFFFF 0%,#FBF3DE 58%,#F1DFB8 100%)!important;
+}
+html[data-appearance="light"] .app.chat-open .proposal-head .ph-action{background:#FFFFFF!important;border-color:#D4AF37!important;color:#8A6A2F!important}
+
+/* Golden line through the middle of the header, exactly as proposal 02:
+   a bright gold arc sweeping behind the avatar and down both sides,
+   with a second fainter arc below it. Clipped inside the header corners. */
+.app.chat-open .conv-head.proposal-head{isolation:isolate}
+.app.chat-open .proposal-head>*{position:relative;z-index:1}
+.app.chat-open .proposal-head::before,
+.app.chat-open .proposal-head::after{
+  content:'';position:absolute;left:50%;transform:translateX(-50%);
+  border-radius:50%;pointer-events:none;z-index:0;
+  border-style:solid;border-color:transparent;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent);
+}
+.app.chat-open .proposal-head::before{
+  width:118%;height:300px;top:84px;border-width:2px;border-top-color:#D4AF37;
+  filter:drop-shadow(0 0 7px rgba(212,175,55,.75)) drop-shadow(0 1px 2px rgba(255,220,159,.55));
+}
+.app.chat-open .proposal-head::after{
+  width:134%;height:344px;top:106px;border-width:1px;border-top-color:rgba(212,175,55,.45);
+  filter:drop-shadow(0 0 5px rgba(212,175,55,.4));
+}
+html[data-appearance="light"] .app.chat-open .proposal-head::before{border-top-color:#B8912F;filter:drop-shadow(0 0 6px rgba(184,145,47,.55))}
+html[data-appearance="light"] .app.chat-open .proposal-head::after{border-top-color:rgba(184,145,47,.5)}
