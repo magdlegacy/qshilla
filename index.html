@@ -29,7 +29,7 @@
 <link rel="icon" type="image/png" sizes="512x512" href="icons/emerald512.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/emerald180.png">
 <meta name="apple-mobile-web-app-title" content="Q Shilla">
-<link rel="stylesheet" href="styles.css?v=115">
+<link rel="stylesheet" href="styles.css?v=116">
 </head>
 <body>
 <div id="app" class="app"><div class="boot" id="boot">
@@ -40,7 +40,7 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="supabase.vendor.js"></script>
 <script src="config.js?v=29"></script>
-<script src="app.js?v=115"></script>
+<script src="app.js?v=116"></script>
 <script>
 (function(){
   function fail(){
@@ -49,9 +49,18 @@
     a.innerHTML='<div class="boot boot-fail">'
       +'<div class="boot-name">تعذّر الاتصال</div>'
       +'<p>تعذّر فتح التطبيق. تحقّق من الاتصال ثم أعد المحاولة.</p>'
-      +'<button type="button" onclick="location.reload()">إعادة المحاولة</button></div>';
+      +'<button type="button" onclick="window.__qHeal&&window.__qHeal()">إعادة المحاولة</button></div>';
   }
-  setTimeout(fail, 15000);
+  setTimeout(fail, 8000);
+  window.__qHeal=function(){
+    var done=function(){ location.reload(); };
+    try{
+      var jobs=[];
+      if('serviceWorker' in navigator) jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}));
+      if(window.caches) jobs.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}));
+      Promise.all(jobs).then(done,done); setTimeout(done,2500);
+    }catch(e){ done(); }
+  };
   window.addEventListener('error', function(e){
     if (e && e.target && (e.target.tagName === 'SCRIPT' || e.target.tagName === 'LINK')) fail();
   }, true);
@@ -65,8 +74,9 @@ if('serviceWorker' in navigator){
   navigator.serviceWorker.addEventListener('controllerchange',function(){
     if(!hadController) return;
     try{
-      if(sessionStorage.getItem('qshilla-sw-reloaded')==="115") return;
-      sessionStorage.setItem('qshilla-sw-reloaded',"115");
+      var last=Number(localStorage.getItem('qshilla-sw-reloaded-at')||0);
+      if(Date.now()-last<30000) return;
+      localStorage.setItem('qshilla-sw-reloaded-at',String(Date.now()));
     }catch(e){}
     location.reload();
   });

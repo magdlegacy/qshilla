@@ -17,6 +17,22 @@
   };
   const LIVE = !!(CFG.url && CFG.key);
   let sb = null;
+  /* Boot must never hang on the network: every startup request gets a
+     hard timeout, and the UI paints from cache first (v116 fix --
+     the app sat on the boot screen forever when a request stalled). */
+  const withTimeout = (promise, ms, fallback) => Promise.race([
+    Promise.resolve(promise).catch(() => fallback),
+    new Promise((r) => setTimeout(() => r(fallback), ms))
+  ]);
+  const fetchT = (url, opts, ms) => {
+    const o = Object.assign({}, opts || {});
+    try {
+      const ctl = new AbortController();
+      o.signal = ctl.signal;
+      setTimeout(() => { try { ctl.abort(); } catch (e) {} }, ms || 4000);
+    } catch (e) {}
+    return fetch(url, o);
+  };
   let draft = { name: '', phone: '', pass: '' };
   /* ---------------- اللغة ---------------- */
   const I18N = {
@@ -946,7 +962,7 @@
     (state.chats || []).forEach((c) => (c.members || []).forEach((id) => { if (id && id !== state.me.id) ids.add(id); }));
     await Promise.all(Array.from(ids).slice(0, 60).map(async (uid) => {
       try {
-        const r = await fetch(CFG.url + '/storage/v1/object/public/media/reads/' + encodeURIComponent(uid) + '.json?t=' + Date.now(), { cache: 'no-store' });
+        const r = await fetchT(CFG.url + '/storage/v1/object/public/media/reads/' + encodeURIComponent(uid) + '.json?t=' + Date.now(), { cache: 'no-store' });
         if (r.ok) { const d = await r.json(); if (d && d.uid === uid) RECEIPTS[uid] = { reads: d.reads || {}, delivered: d.delivered || {} }; }
       } catch (e) {}
     }));
@@ -1107,7 +1123,7 @@
     (state.chats || []).forEach((c) => (c.members || []).forEach((id) => { if (id && id !== uid) ids.add(id); }));
     await Promise.all(Array.from(ids).slice(0, 60).map(async (u) => {
       try {
-        const r = await fetch(CFG.url + '/storage/v1/object/public/media/reactions/' + encodeURIComponent(u) + '.json?t=' + Date.now(), { cache: 'no-store' });
+        const r = await fetchT(CFG.url + '/storage/v1/object/public/media/reactions/' + encodeURIComponent(u) + '.json?t=' + Date.now(), { cache: 'no-store' });
         if (r.ok) { const d = await r.json(); if (d && d.uid === u) Object.keys(d.reactions || {}).forEach((mid) => applyReaction(u, mid, d.reactions[mid])); }
       } catch (e) {}
     }));
@@ -1678,7 +1694,7 @@
           <button class="menu-row set-row" id="goUnarchive"><span class="set-ico tone-grey">${I.archive}</span><span class="set-meta"><b>${t('showArchived')}</b></span><span class="sp-chev">${I.chev}</span></button>
         </div>
         <div class="card set-card"><button class="menu-row set-row danger" id="doLogout"><span class="set-ico tone-red">${I.lock}</span><span class="set-meta"><b>${t('logout')}</b></span></button></div>
-        <p class="hint center">Q Shilla — ${t('version')} 1.2.0</p>
+        <p class="hint center">Q Shilla — ${t('version')} 1.2.1</p>
       </div>${tabbar('settings')}`;
   }
   function viewLists(){const chats=load().chats||[];const un=chats.filter(c=>unreadOf(c)).length;const gr=chats.filter(c=>c.type==='group').length;const ar=chats.filter(c=>flagOf(c.id,'archive')).length;
@@ -1697,7 +1713,7 @@
     ${chats.map(c=>`<label class="menu-row"><input type="checkbox" class="bc-pick" value="${esc(c.id)}"><span>${esc(titleOf(c))}</span></label>`).join('')}
     </div><textarea id="bcText" class="input" rows="3" placeholder="${t('typeMsg')}"></textarea>
     <button class="btn" id="bcSend">${t('send')}</button></div>`+tabbar('settings');}
-  function viewLinked(){return subHead(t('linkedDevices'))+`<div class="pad settings-pad"><div class="card"><h3>${t('thisDevice')}</h3><p class="hint">Q Shilla 1.2.0 · ${esc(navigator.userAgent.includes('QShillaApp')?'Android':'Web')}</p></div></div>`+tabbar('settings');}
+  function viewLinked(){return subHead(t('linkedDevices'))+`<div class="pad settings-pad"><div class="card"><h3>${t('thisDevice')}</h3><p class="hint">Q Shilla 1.2.1 · ${esc(navigator.userAgent.includes('QShillaApp')?'Android':'Web')}</p></div></div>`+tabbar('settings');}
   function viewAccount(){const me=meProfile();
     return subHead(t('account'))+`<div class="pad settings-pad"><div class="card set-card">
     ${setRow('goProfile2',I.user,t('profile'),esc(me.name||''),'tone-blue')}
@@ -1737,7 +1753,7 @@
     <button class="btn" id="savePin">${t('save')}</button>
     ${p.lockHash?`<button class="btn ghost danger-btn" id="removePin" style="margin-top:10px">${t('removePin')}</button>`:''}</div>
     <div class="card set-card"><div class="set-choice"><b>${t('lockAfter')}</b><div class="seg seg-wrap">${times.map(o=>`<button class="${Number(p.lockAfter)===o[0]?'on':''}" data-choice="lockAfter:${o[0]}">${o[1]}</button>`).join('')}</div></div></div></div>`+tabbar('settings');}
-  function viewHelp(){return subHead(t('help'))+`<div class="pad settings-pad"><div class="card"><h3>Q Shilla</h3><p class="hint">${t('helpBody')}</p><p class="hint">${t('version')} 1.2.0</p><button class="btn" id="goInvite2">${t('inviteFriend')}</button></div></div>`+tabbar('settings');}
+  function viewHelp(){return subHead(t('help'))+`<div class="pad settings-pad"><div class="card"><h3>Q Shilla</h3><p class="hint">${t('helpBody')}</p><p class="hint">${t('version')} 1.2.1</p><button class="btn" id="goInvite2">${t('inviteFriend')}</button></div></div>`+tabbar('settings');}
   function viewLock(){return `<div class="lock-screen"><img class="auth-icon" src="icons/emerald512.png" alt=""><h2>${t('appLocked')}</h2><p>${t('enterPin')}</p><input id="unlockPin" class="input pin-input" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN"><button class="btn" id="unlockBtn">${t('unlock')}</button></div>`;}
   function wireSubSettings(){
     $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>go('#/'+b.dataset.tab)));
@@ -2834,7 +2850,7 @@
       const files = (list.data || []).filter((f) => /\.json$/i.test(f.name) && partnerIds.has(f.name.replace(/\.json$/i, '')));
       const docs = await Promise.all(files.map(async (f) => {
         try {
-          const r = await fetch(CFG.url + '/storage/v1/object/public/media/statuses/' + encodeURIComponent(f.name) + '?t=' + Date.now(), { cache: 'no-store' });
+          const r = await fetchT(CFG.url + '/storage/v1/object/public/media/statuses/' + encodeURIComponent(f.name) + '?t=' + Date.now(), { cache: 'no-store' });
           return r.ok ? await r.json() : null;
         } catch (e) { return null; }
       }));
@@ -3282,15 +3298,20 @@
   }
 
   async function refreshState() {
-    const { data: ses } = await sb.auth.getSession();
+    const sesRes = await withTimeout(sb.auth.getSession(), 3000, null);
+    const ses = sesRes && sesRes.data;
     const uid = ses && ses.session ? ses.session.user.id : null;
-    if (!uid) { state = null; return; }
-    const [p, c, m, ms] = await Promise.all([
+    if (!uid) { if (!state) state = null; return false; }
+    const rows = await withTimeout(Promise.all([
       sb.from('profiles').select('id,name,phone,avatar_url'),
       sb.from('chats').select('id,kind,name,created_at'),
       sb.from('chat_members').select('chat_id,user_id'),
       sb.from('messages').select('id,chat_id,sender_id,kind,body,media_path,duration,created_at,reply_text,reply_name').order('created_at', { ascending: false }).limit(400)
-    ]);
+    ]), 8000, null);
+    /* A stalled/failed refresh must never blank a working app:
+       keep the cached state and report failure instead. */
+    if (!rows || rows.some((r) => !r || r.error)) return false;
+    const [p, c, m, ms] = rows;
     const users = {};
     (p.data || []).forEach((u) => { users[u.id] = { id: u.id, name: u.name || t('noName'), phone:u.phone||'', avatar:u.avatar_url||'', g: gOf(u.id), on: false }; });
     const meP = (p.data || []).find((u) => u.id === uid) || { name: '' };
@@ -3317,10 +3338,15 @@
     _prefsCache = null; _flagsCache = null; migrateWaLook(); applyTheme(savedTheme()); applyBubble(savedBubble()); applyWall(savedWall()); applyPrefs();
     ensureCallChannels();
     outbox().filter((item)=>!item.owner||item.owner===uid).forEach((item)=>{const c=state.chats.find((x)=>x.id===item.chatId);if(c&&!c.msgs.some((m)=>m.id===item.qid))c.msgs.push({id:item.qid,from:'me',type:item.msg.type,text:item.msg.text||'',cap:item.msg.cap||'',src:item.msg.dataUrl||'',dur:item.msg.dur||0,ts:item.ts,reply:item.msg.reply||null,status:'pending'})});
-    await Promise.all([loadStatuses(), loadReceipts(), loadReactions()]); saveCache(); paintNet();
+    saveCache(); paintNet();
+    /* Statuses/receipts/reactions are decoration: load them in the
+       background, never block opening the app on them. */
+    Promise.all([loadStatuses(), loadReceipts(), loadReactions()])
+      .then(() => { saveCache(); if (!window.__qRecording) route(); }).catch(() => {});
     /* Seeing incoming messages = delivered; the open chat = read. */
     const _open = (location.hash || '').match(/^#\/chat\/(.+)$/);
     markAllDelivered(_open ? decodeURIComponent(_open[1]) : null);
+    return true;
   }
 
 
@@ -4032,23 +4058,37 @@
     sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true } });
     (async () => {
       paintNet();
-      let data=null; try{ data=await Promise.race([sb.auth.getSession().then(r=>r.data),new Promise(r=>setTimeout(()=>r(null),2500))]); }catch(e){}
-      if ((!data || !data.session) && loadCache()) {
+      /* Paint FIRST from the on-device cache: the app opens instantly
+         and can never sit on the boot screen waiting for the network. */
+      const hadCache = loadCache();
+      if (hadCache) {
         if (!location.hash || location.hash === '#/auth') location.hash = '#/chats';
-        maybeLockOnBoot(); route(); paintNet(); flushOutbox();
-        /* Revalidate + subscribe in background so notifications work
-           even after a slow/failed session check at boot. */
-        refreshState().then(() => { if (state && state.me && state.me.id) { subscribeRealtime(); knownIncoming = incomingIds(); } }).catch(() => {});
-        return;
+        maybeLockOnBoot(); route(); paintNet();
       }
-      if (data && data.session) {
-        await refreshState();
-        flushOutbox(); subscribeRealtime(); knownIncoming = incomingIds();
-        if (!location.hash || location.hash === '#/auth') location.hash = '#/chats';
-      } else if (!location.hash) {
-        location.hash = '#/auth';
+      try {
+        const data = await withTimeout(sb.auth.getSession().then((r) => r.data), 2500, null);
+        if (data && data.session) {
+          const ok = await withTimeout(refreshState(), 9000, false);
+          flushOutbox(); subscribeRealtime(); knownIncoming = incomingIds();
+          if (!location.hash || location.hash === '#/auth') location.hash = '#/chats';
+          if (!hadCache || ok) { maybeLockOnBoot(); if (!window.__qRecording) route(); }
+        } else if (!hadCache) {
+          if (!location.hash) location.hash = '#/auth';
+          maybeLockOnBoot(); route();
+        } else {
+          /* Cached account, session check slow/failed: stay open and
+             revalidate + subscribe in the background. */
+          flushOutbox();
+          refreshState().then(() => { if (state && state.me && state.me.id) { subscribeRealtime(); knownIncoming = incomingIds(); if (!window.__qRecording) route(); } }).catch(() => {});
+        }
+      } catch (e) {
+        if (!hadCache) { if (!location.hash) location.hash = '#/auth'; route(); }
       }
-      maybeLockOnBoot(); route();
+      /* Last resort: if the boot screen is somehow still up, paint. */
+      if (document.querySelector('#app .boot')) {
+        if (!location.hash) location.hash = hadCache ? '#/chats' : '#/auth';
+        try { route(); } catch (e) {}
+      }
     })();
   } else {
     if (!location.hash) location.hash = '#/auth';
