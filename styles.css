@@ -1719,3 +1719,274 @@ html[data-appearance="light"] .bubble.out .play,html[data-appearance="dark"] .bu
 html[data-appearance="light"] .bubble.out .wave i,html[data-appearance="dark"] .bubble.out .wave i{background:rgba(255,255,255,.40)!important}
 html[data-appearance="light"] .bubble.out .wave i.on,html[data-appearance="dark"] .bubble.out .wave i.on{background:#fff!important}
 html[data-appearance="light"] .bubble.out .vdur,html[data-appearance="dark"] .bubble.out .vdur{color:rgba(255,255,255,.82)!important}
+
+/* ---------- Dark repair: brighter night-blue, clear separation ---------- */
+/* Problem: bg/header/incoming/composer were near-identical dark navy and
+   black outgoing bubbles blended into the background (muddy, low contrast). */
+html[data-appearance="dark"][data-wall="wa"] .app.chat-open,
+html[data-appearance="dark"][data-wall="waplain"] .app.chat-open,
+html[data-appearance="dark"][data-wall="waslate"] .app.chat-open,
+html[data-appearance="dark"][data-wall="wanavy"] .app.chat-open,
+html[data-appearance="dark"][data-wall="wagreen"] .app.chat-open{
+  background:
+    radial-gradient(900px 520px at 85% -10%,rgba(96,165,250,.30),transparent 62%),
+    radial-gradient(700px 480px at -10% 110%,rgba(59,130,246,.20),transparent 62%),
+    linear-gradient(180deg,#16325C 0%,#102747 55%,#0B1D38 100%)!important;
+}
+html[data-appearance="dark"] .app.chat-open .conv-head{
+  background:linear-gradient(135deg,#2A5AA8 0%,#1D4486 52%,#14305F 100%)!important;
+  border:1px solid rgba(147,197,253,.45)!important;
+  box-shadow:0 16px 36px -14px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.35)!important;
+}
+html[data-appearance="dark"] .app.chat-open .conv-head .nm{color:#FFFFFF!important}
+html[data-appearance="dark"] .app.chat-open .conv-head .st,
+html[data-appearance="dark"] .app.chat-open .conv-head .st.off{color:#CFE4FF!important}
+html[data-appearance="dark"] .app.chat-open .conv-head .ico-btn{color:#FFFFFF!important}
+html[data-appearance="dark"] .app.chat-open .conv-head .avatar{background:#0B1D38!important;color:#fff!important;border:1px solid rgba(147,197,253,.4)}
+/* Outgoing stays black (Mohamed's choice) but gets a bright blue rim + glow
+   so it clearly separates from the navy background. */
+html[data-appearance="dark"] .bubble.out{
+  background:linear-gradient(155deg,#232326 0%,#050506 55%,#101012 100%)!important;
+  border:1px solid rgba(147,197,253,.65)!important;
+  box-shadow:0 8px 22px -8px rgba(0,0,0,.8),0 0 0 1px rgba(59,130,246,.25),inset 0 1px 0 rgba(255,255,255,.28)!important;
+}
+html[data-appearance="dark"] .bubble.out .meta{color:rgba(255,255,255,.88)!important}
+html[data-appearance="dark"] .bubble.out .tick{color:#7DD3FC!important}
+/* Incoming brighter blue, clearly lighter than background */
+html[data-appearance="dark"] .bubble.in{
+  background:linear-gradient(160deg,#3568B8,#26538F)!important;color:#FFFFFF!important;
+  border:1px solid rgba(191,219,254,.55)!important;
+  box-shadow:0 8px 22px -8px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.30)!important;
+}
+html[data-appearance="dark"] .bubble.in .meta{color:#D6E7FF!important}
+html[data-appearance="dark"] .bubble.in .sender{color:#BFDBFE!important}
+html[data-appearance="dark"] .bubble.in .quote{background:rgba(255,255,255,.16)!important;border-inline-start-color:#93C5FD!important;color:#fff!important}
+html[data-appearance="dark"] .bubble a{color:#93C5FD!important}
+html[data-appearance="dark"] .app.chat-open .day{background:rgba(42,90,168,.92)!important;color:#E3EFFF!important;border:1px solid rgba(147,197,253,.45)!important}
+html[data-appearance="dark"] .app.chat-open .composer{
+  background:rgba(29,68,134,.92)!important;border:1px solid rgba(147,197,253,.45)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 14px 36px rgba(0,0,0,.55)!important;
+}
+html[data-appearance="dark"] .app.chat-open .composer textarea,
+html[data-appearance="dark"] .app.chat-open .composer input{color:#FFFFFF!important}
+html[data-appearance="dark"] .app.chat-open .composer textarea::placeholder,
+html[data-appearance="dark"] .app.chat-open .composer input::placeholder{color:#B9D2F2!important}
+html[data-appearance="dark"] .app.chat-open .composer .round,
+html[data-appearance="dark"] .app.chat-open .composer .round.ghost{color:#D6E7FF!important}
+html[data-appearance="dark"] .app.chat-open .composer .round.send{background:linear-gradient(155deg,#3B82F6,#1D4ED8)!important;color:#fff!important;box-shadow:0 6px 16px -6px rgba(59,130,246,.8)}
+html[data-appearance="dark"] .app.chat-open .reply-bar,
+html[data-appearance="dark"] .app.chat-open .rec-bar{background:rgba(29,68,134,.96)!important;border:1px solid rgba(147,197,253,.4)!important;color:#fff!important}
+html[data-appearance="dark"] .typing{background:#26538F!important;border:1px solid rgba(147,197,253,.45)!important}
+html[data-appearance="dark"] .typing i{background:#D6E7FF!important}
+html[data-appearance="dark"] .theme-prev{background:linear-gradient(180deg,#16325C,#0B1D38)!important}
+
+/* ---------- Dark palette harmonised: night blue + black ----------
+   One family only: near-black navy background, charcoal-navy surfaces,
+   slate-navy incoming, pure-black outgoing, muted steel-blue accents.
+   Separation comes from soft borders/shadows, not bright blue fills. */
+html[data-appearance="dark"][data-wall="wa"] .app.chat-open,
+html[data-appearance="dark"][data-wall="waplain"] .app.chat-open,
+html[data-appearance="dark"][data-wall="waslate"] .app.chat-open,
+html[data-appearance="dark"][data-wall="wanavy"] .app.chat-open,
+html[data-appearance="dark"][data-wall="wagreen"] .app.chat-open{
+  background:
+    radial-gradient(900px 520px at 85% -10%,rgba(71,111,168,.16),transparent 62%),
+    radial-gradient(700px 480px at -10% 110%,rgba(38,64,104,.14),transparent 62%),
+    linear-gradient(180deg,#0A1628 0%,#071120 55%,#050B16 100%)!important;
+}
+html[data-appearance="dark"] .app.chat-open .conv-head{
+  background:linear-gradient(135deg,#16263F 0%,#101E33 52%,#0B1728 100%)!important;
+  border:1px solid rgba(127,176,230,.22)!important;
+  box-shadow:0 16px 36px -16px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.10)!important;
+}
+html[data-appearance="dark"] .app.chat-open .conv-head .nm{color:#EDF3FA!important}
+html[data-appearance="dark"] .app.chat-open .conv-head .st,
+html[data-appearance="dark"] .app.chat-open .conv-head .st.off{color:#9FB3C8!important}
+html[data-appearance="dark"] .app.chat-open .conv-head .ico-btn{color:#D7E4F2!important}
+html[data-appearance="dark"] .app.chat-open .conv-head .avatar{background:#050505!important;color:#EDF3FA!important;border:1px solid rgba(127,176,230,.30)}
+/* Outgoing: pure black, soft slate edge so it reads on navy */
+html[data-appearance="dark"] .bubble.out{
+  background:linear-gradient(155deg,#141416 0%,#050505 55%,#0B0B0C 100%)!important;color:#F5F7FA!important;
+  border:1px solid rgba(159,179,200,.34)!important;
+  box-shadow:0 8px 22px -10px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.12)!important;
+}
+html[data-appearance="dark"] .bubble.out .meta{color:rgba(237,243,250,.72)!important}
+html[data-appearance="dark"] .bubble.out .tick{color:#7FB0E6!important}
+html[data-appearance="dark"] .bubble.out .sender{color:#B9CFE8!important}
+html[data-appearance="dark"] .bubble.out .quote{background:rgba(127,176,230,.14)!important;border-inline-start-color:#7FB0E6!important;color:#EDF3FA!important}
+/* Incoming: slate navy, one step lighter than background */
+html[data-appearance="dark"] .bubble.in{
+  background:linear-gradient(160deg,#223656,#1A2C49)!important;color:#EDF3FA!important;
+  border:1px solid rgba(127,176,230,.26)!important;
+  box-shadow:0 8px 22px -10px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.10)!important;
+}
+html[data-appearance="dark"] .bubble.in .meta{color:#9FB3C8!important}
+html[data-appearance="dark"] .bubble.in .sender{color:#A9C6E8!important}
+html[data-appearance="dark"] .bubble.in .quote{background:rgba(255,255,255,.08)!important;border-inline-start-color:#7FB0E6!important;color:#EDF3FA!important}
+html[data-appearance="dark"] .bubble a{color:#A9C6E8!important}
+html[data-appearance="dark"] .bubble .play{background:rgba(127,176,230,.18)!important;color:#EDF3FA!important}
+html[data-appearance="dark"] .bubble .wave i{background:rgba(237,243,250,.32)!important}
+html[data-appearance="dark"] .bubble .wave i.on{background:#7FB0E6!important}
+html[data-appearance="dark"] .bubble .vdur{color:#9FB3C8!important}
+html[data-appearance="dark"] .app.chat-open .day{background:rgba(16,30,51,.94)!important;color:#9FB3C8!important;border:1px solid rgba(127,176,230,.20)!important}
+html[data-appearance="dark"] .app.chat-open .composer{
+  background:rgba(15,29,49,.94)!important;border:1px solid rgba(127,176,230,.24)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 14px 36px rgba(0,0,0,.6)!important;
+}
+html[data-appearance="dark"] .app.chat-open .composer textarea,
+html[data-appearance="dark"] .app.chat-open .composer input{color:#EDF3FA!important}
+html[data-appearance="dark"] .app.chat-open .composer textarea::placeholder,
+html[data-appearance="dark"] .app.chat-open .composer input::placeholder{color:#7E93AC!important}
+html[data-appearance="dark"] .app.chat-open .composer .round,
+html[data-appearance="dark"] .app.chat-open .composer .round.ghost{color:#B9CFE8!important}
+html[data-appearance="dark"] .app.chat-open .composer .round.send{background:linear-gradient(155deg,#2C4E7E,#1D3A61)!important;color:#EDF3FA!important;border:1px solid rgba(127,176,230,.35);box-shadow:0 6px 16px -8px rgba(0,0,0,.8)}
+html[data-appearance="dark"] .app.chat-open .reply-bar,
+html[data-appearance="dark"] .app.chat-open .rec-bar{background:rgba(15,29,49,.97)!important;border:1px solid rgba(127,176,230,.22)!important;color:#EDF3FA!important}
+html[data-appearance="dark"] .typing{background:#1A2C49!important;border:1px solid rgba(127,176,230,.26)!important}
+html[data-appearance="dark"] .typing i{background:#9FB3C8!important}
+html[data-appearance="dark"] .theme-prev{background:linear-gradient(180deg,#0A1628,#050B16)!important}
+
+/* ---------- Dark palette: brown (Mohamed's choice) ----------
+   One warm family: near-black brown background, cocoa surfaces,
+   lighter brown incoming, pure-black outgoing, amber accents. */
+html[data-appearance="dark"][data-wall="wa"] .app.chat-open,
+html[data-appearance="dark"][data-wall="waplain"] .app.chat-open,
+html[data-appearance="dark"][data-wall="waslate"] .app.chat-open,
+html[data-appearance="dark"][data-wall="wanavy"] .app.chat-open,
+html[data-appearance="dark"][data-wall="wagreen"] .app.chat-open{
+  background:
+    radial-gradient(900px 520px at 85% -10%,rgba(217,164,91,.16),transparent 62%),
+    radial-gradient(700px 480px at -10% 110%,rgba(146,96,48,.14),transparent 62%),
+    linear-gradient(180deg,#1C120B 0%,#120B06 55%,#0B0603 100%)!important;
+}
+html[data-appearance="dark"] .app.chat-open .conv-head{
+  background:linear-gradient(135deg,#2E1F14 0%,#24170E 52%,#180E07 100%)!important;
+  border:1px solid rgba(224,184,120,.24)!important;
+  box-shadow:0 16px 36px -16px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,235,200,.10)!important;
+}
+html[data-appearance="dark"] .app.chat-open .conv-head .nm{color:#F7EFE3!important}
+html[data-appearance="dark"] .app.chat-open .conv-head .st,
+html[data-appearance="dark"] .app.chat-open .conv-head .st.off{color:#C8AE8F!important}
+html[data-appearance="dark"] .app.chat-open .conv-head .ico-btn{color:#EDDCC0!important}
+html[data-appearance="dark"] .app.chat-open .conv-head .avatar{background:#050505!important;color:#F7EFE3!important;border:1px solid rgba(224,184,120,.32)}
+/* Outgoing: pure black, soft warm edge so it reads on brown */
+html[data-appearance="dark"] .bubble.out{
+  background:linear-gradient(155deg,#161311 0%,#050505 55%,#0C0A09 100%)!important;color:#FBF6EC!important;
+  border:1px solid rgba(200,174,143,.36)!important;
+  box-shadow:0 8px 22px -10px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,235,200,.12)!important;
+}
+html[data-appearance="dark"] .bubble.out .meta{color:rgba(247,239,227,.72)!important}
+html[data-appearance="dark"] .bubble.out .tick{color:#E3B76B!important}
+html[data-appearance="dark"] .bubble.out .sender{color:#E8CF9F!important}
+html[data-appearance="dark"] .bubble.out .quote{background:rgba(227,183,107,.14)!important;border-inline-start-color:#E3B76B!important;color:#F7EFE3!important}
+/* Incoming: warm brown, one step lighter than background */
+html[data-appearance="dark"] .bubble.in{
+  background:linear-gradient(160deg,#4A3220,#382416)!important;color:#F7EFE3!important;
+  border:1px solid rgba(224,184,120,.28)!important;
+  box-shadow:0 8px 22px -10px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,235,200,.10)!important;
+}
+html[data-appearance="dark"] .bubble.in .meta{color:#C8AE8F!important}
+html[data-appearance="dark"] .bubble.in .sender{color:#E8CF9F!important}
+html[data-appearance="dark"] .bubble.in .quote{background:rgba(255,235,200,.08)!important;border-inline-start-color:#E3B76B!important;color:#F7EFE3!important}
+html[data-appearance="dark"] .bubble a{color:#E8CF9F!important}
+html[data-appearance="dark"] .bubble .play{background:rgba(227,183,107,.18)!important;color:#F7EFE3!important}
+html[data-appearance="dark"] .bubble .wave i{background:rgba(247,239,227,.32)!important}
+html[data-appearance="dark"] .bubble .wave i.on{background:#E3B76B!important}
+html[data-appearance="dark"] .bubble .vdur{color:#C8AE8F!important}
+html[data-appearance="dark"] .app.chat-open .day{background:rgba(36,23,14,.94)!important;color:#C8AE8F!important;border:1px solid rgba(224,184,120,.22)!important}
+html[data-appearance="dark"] .app.chat-open .composer{
+  background:rgba(36,23,14,.94)!important;border:1px solid rgba(224,184,120,.26)!important;
+  box-shadow:inset 0 1px 0 rgba(255,235,200,.10),0 14px 36px rgba(0,0,0,.6)!important;
+}
+html[data-appearance="dark"] .app.chat-open .composer textarea,
+html[data-appearance="dark"] .app.chat-open .composer input{color:#F7EFE3!important}
+html[data-appearance="dark"] .app.chat-open .composer textarea::placeholder,
+html[data-appearance="dark"] .app.chat-open .composer input::placeholder{color:#A98C68!important}
+html[data-appearance="dark"] .app.chat-open .composer .round,
+html[data-appearance="dark"] .app.chat-open .composer .round.ghost{color:#E8CF9F!important}
+html[data-appearance="dark"] .app.chat-open .composer .round.send{background:linear-gradient(155deg,#8A5A2B,#6B421C)!important;color:#FBF6EC!important;border:1px solid rgba(224,184,120,.38);box-shadow:0 6px 16px -8px rgba(0,0,0,.8)}
+html[data-appearance="dark"] .app.chat-open .reply-bar,
+html[data-appearance="dark"] .app.chat-open .rec-bar{background:rgba(36,23,14,.97)!important;border:1px solid rgba(224,184,120,.24)!important;color:#F7EFE3!important}
+html[data-appearance="dark"] .typing{background:#382416!important;border:1px solid rgba(224,184,120,.28)!important}
+html[data-appearance="dark"] .typing i{background:#C8AE8F!important}
+html[data-appearance="dark"] .theme-prev{background:linear-gradient(180deg,#1C120B,#0B0603)!important}
+
+/* ---------- Dark exactly like proposal 02 (charcoal + gold-brown) ----------
+   Sampled from proposal image: bg #0A0A0C, incoming #1C1C1E,
+   outgoing gold-brown gradient to #D4AF37, uniform rounded bubbles. */
+html[data-appearance="dark"][data-wall="wa"] .app.chat-open,
+html[data-appearance="dark"][data-wall="waplain"] .app.chat-open,
+html[data-appearance="dark"][data-wall="waslate"] .app.chat-open,
+html[data-appearance="dark"][data-wall="wanavy"] .app.chat-open,
+html[data-appearance="dark"][data-wall="wagreen"] .app.chat-open{
+  background:
+    radial-gradient(760px 420px at 50% -8%,rgba(212,175,55,.14),transparent 62%),
+    radial-gradient(620px 420px at -12% 108%,rgba(146,106,42,.10),transparent 62%),
+    linear-gradient(180deg,#0D0C0A 0%,#0A0A0C 55%,#070708 100%)!important;
+}
+html[data-appearance="dark"] .app.chat-open .conv-head{
+  background:linear-gradient(180deg,#171512 0%,#100F0D 100%)!important;
+  border:1px solid rgba(212,175,55,.38)!important;
+  box-shadow:0 16px 36px -16px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,235,190,.12),0 0 24px -8px rgba(212,175,55,.35)!important;
+}
+html[data-appearance="dark"] .app.chat-open .conv-head .nm{color:#FFFFFF!important}
+html[data-appearance="dark"] .app.chat-open .conv-head .st,
+html[data-appearance="dark"] .app.chat-open .conv-head .st.off{color:#D8CDB8!important}
+html[data-appearance="dark"] .app.chat-open .conv-head .ico-btn{color:#E8CF9F!important}
+html[data-appearance="dark"] .app.chat-open .conv-head .avatar{
+  background:#0A0A0C!important;color:#F7EFE3!important;
+  border:2px solid #D4AF37!important;
+  box-shadow:0 0 0 3px rgba(212,175,55,.18),0 0 22px rgba(212,175,55,.45)!important;
+}
+/* Bubble shape exactly as proposal: uniform 18px corners, no tail */
+html[data-appearance="dark"] .bubble,
+html[dir="rtl"][data-appearance="dark"] .bubble.out,
+html[dir="rtl"][data-appearance="dark"] .bubble.in{
+  border-radius:18px!important;
+  padding:12px 16px 10px!important;
+}
+html[data-appearance="dark"] .bubble.img{border-radius:18px!important;padding:6px 6px 9px!important}
+html[data-appearance="dark"] .typing{border-radius:18px!important;background:#1C1C1E!important;border:1px solid rgba(255,255,255,.14)!important}
+html[data-appearance="dark"] .typing i{background:#C8AE8F!important}
+/* Incoming: charcoal #1C1C1E, thin light edge, cream text */
+html[data-appearance="dark"] .bubble.in{
+  background:linear-gradient(180deg,#202023 0%,#1C1C1E 100%)!important;color:#F5F1E8!important;
+  border:1px solid rgba(255,255,255,.16)!important;
+  box-shadow:0 8px 22px -12px rgba(0,0,0,.85),inset 0 1px 0 rgba(255,255,255,.07)!important;
+}
+html[data-appearance="dark"] .bubble.in .meta{color:#A79E8E!important}
+html[data-appearance="dark"] .bubble.in .sender{color:#E8CF9F!important}
+html[data-appearance="dark"] .bubble.in .quote{background:rgba(255,255,255,.07)!important;border-inline-start-color:#D4AF37!important;color:#F5F1E8!important}
+/* Outgoing: brown-gold gradient, dark left to gold right, as proposal */
+html[data-appearance="dark"] .bubble.out{
+  background:linear-gradient(90deg,#2E2110 0%,#54401C 38%,#8A6A2F 72%,#C49A45 100%)!important;color:#FFF8EA!important;
+  border:1px solid rgba(212,175,55,.55)!important;
+  box-shadow:0 10px 24px -12px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,240,200,.28)!important;
+}
+html[data-appearance="dark"] .bubble.out .meta{color:rgba(255,244,214,.82)!important}
+html[data-appearance="dark"] .bubble.out .tick{color:#F0C75E!important}
+html[data-appearance="dark"] .bubble.out .sender{color:#FFE9B8!important}
+html[data-appearance="dark"] .bubble.out .quote{background:rgba(0,0,0,.22)!important;border-inline-start-color:#F0C75E!important;color:#FFF8EA!important}
+html[data-appearance="dark"] .bubble a{color:#F0C75E!important}
+html[data-appearance="dark"] .bubble .play{background:rgba(212,175,55,.22)!important;color:#FFF8EA!important}
+html[data-appearance="dark"] .bubble .wave i{background:rgba(255,244,214,.38)!important}
+html[data-appearance="dark"] .bubble .wave i.on{background:#F0C75E!important}
+html[data-appearance="dark"] .bubble .vdur{color:#E8CF9F!important}
+html[data-appearance="dark"] .app.chat-open .day{background:rgba(28,28,30,.95)!important;color:#C8AE8F!important;border:1px solid rgba(212,175,55,.28)!important}
+html[data-appearance="dark"] .app.chat-open .composer{
+  background:rgba(18,18,20,.96)!important;border:1px solid rgba(255,255,255,.16)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 14px 36px rgba(0,0,0,.65)!important;
+}
+html[data-appearance="dark"] .app.chat-open .composer textarea,
+html[data-appearance="dark"] .app.chat-open .composer input{color:#F5F1E8!important}
+html[data-appearance="dark"] .app.chat-open .composer textarea::placeholder,
+html[data-appearance="dark"] .app.chat-open .composer input::placeholder{color:#9A9282!important}
+html[data-appearance="dark"] .app.chat-open .composer .round,
+html[data-appearance="dark"] .app.chat-open .composer .round.ghost{color:#E8CF9F!important}
+html[data-appearance="dark"] .app.chat-open .composer .round.send{
+  background:linear-gradient(155deg,#E3B76B,#C49A45)!important;color:#1C1408!important;
+  border:1px solid rgba(255,240,200,.55);box-shadow:0 6px 18px -6px rgba(212,175,55,.75)!important;
+}
+html[data-appearance="dark"] .app.chat-open .reply-bar,
+html[data-appearance="dark"] .app.chat-open .rec-bar{background:rgba(24,23,21,.97)!important;border:1px solid rgba(212,175,55,.30)!important;color:#F5F1E8!important}
+html[data-appearance="dark"] .theme-prev{background:linear-gradient(180deg,#0D0C0A,#070708)!important}
