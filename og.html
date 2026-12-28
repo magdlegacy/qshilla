@@ -12,13 +12,13 @@
     display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;
     background:
       radial-gradient(70% 60% at 88% 0%,rgba(76,195,240,.18),transparent 62%),
-      radial-gradient(60% 60% at 0% 100%,rgba(76,195,240,.08),transparent 60%),
       #121316;
     color:#F4F6F5;font-family:'Cairo',system-ui,sans-serif;text-align:right;
   }
   .top{display:flex;align-items:center;gap:32px;flex-direction:row}
-  .tile{width:176px;height:176px;border-radius:42px;display:block;
-    box-shadow:0 26px 60px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.06)}
+  .tilewrap{width:176px;height:176px;border-radius:44px;overflow:hidden;position:relative;
+    box-shadow:0 26px 60px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.07)}
+  .tile{position:absolute;width:132%;height:132%;left:-16%;top:-16%;display:block}
   .names h1{margin:0;font-size:86px;font-weight:800;letter-spacing:-1px;line-height:1;direction:ltr;text-align:right}
   .names p{margin:16px 0 0;font-size:29px;color:#8A918E;font-weight:600}
   .mid{font-size:45px;font-weight:700;line-height:1.55}
@@ -31,7 +31,7 @@
 <body>
   <div class="og">
     <div class="top">
-      <img class="tile" src="icons/icon-512.png" alt="">
+      <div class="tilewrap"><img class="tile" src="icons/icon-512.png" alt=""></div>
       <div class="names">
         <h1>Q Shilla</h1>
         <p>تطبيق المحادثات — نسخة الأندرويد</p>
