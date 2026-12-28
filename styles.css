@@ -1696,3 +1696,15 @@ html[data-appearance="dark"] .bubble.out{border-bottom-right-radius:8px!importan
 html[dir="rtl"][data-appearance="dark"] .bubble.out{border-bottom-right-radius:22px!important;border-bottom-left-radius:8px!important}
 html[data-appearance="dark"] .bubble.in{border-bottom-left-radius:8px!important}
 html[dir="rtl"][data-appearance="dark"] .bubble.in{border-bottom-left-radius:22px!important;border-bottom-right-radius:8px!important}
+
+/* Bubble exactly fits sent text, no extra width; font stays big/clear */
+.bubble{width:fit-content!important;max-width:86%!important;box-sizing:border-box;overflow-wrap:anywhere;word-break:break-word}
+.bubble .meta{display:inline-flex!important;float:inline-end;margin:8px 0 0 10px!important;vertical-align:bottom;white-space:nowrap}
+.bubble.img,.bubble.voice{width:fit-content!important}
+.bubble.img .meta,.bubble.voice .meta{float:none;display:flex!important;margin:6px 0 0!important}
+
+/* Incoming bubble not white: soft emerald light / navy dark */
+html[data-appearance="light"] .bubble.in{background:linear-gradient(160deg,#CFF5E3,#A7E8C8)!important;color:#0B3D2A!important;border:.5px solid rgba(4,120,87,.28)!important;box-shadow:0 6px 18px -8px rgba(4,120,87,.45),inset 0 1px 0 rgba(255,255,255,.55)!important}
+html[data-appearance="light"] .bubble.in .meta{color:#2F6B52!important}
+html[data-appearance="dark"] .bubble.in{background:linear-gradient(160deg,#24497A,#18345C)!important;color:#EAF2FF!important;border:.5px solid rgba(147,197,253,.30)!important;box-shadow:0 6px 18px -8px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.16)!important}
+html[data-appearance="dark"] .bubble.in .meta{color:#A9C3E4!important}
