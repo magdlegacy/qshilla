@@ -374,3 +374,17 @@ a{color:var(--accent);text-decoration:none}
 .contact-row .go{color:#5A625F;display:flex}
 .contact-row .go .icon{width:18px;height:18px}
 .list-head .brand h2{font-size:22px}
+
+/* ---- قائمة الثلاث نقط + الملف الشخصي + الخيارات ---- */
+.menu-row{display:flex;align-items:center;gap:14px;width:100%;background:transparent;border:0;color:#F4F6F5;
+  font-family:inherit;font-size:16px;font-weight:600;padding:14px 6px;text-align:right;border-radius:12px}
+.menu-row .icon{width:21px;height:21px;color:var(--q);stroke-width:2}
+.menu-row + .menu-row{border-top:1px solid rgba(255,255,255,.06)}
+.menu-row.danger,.menu-row.danger .icon{color:#E4576B}
+.profile-top{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 0 22px}
+.avatar.big{width:96px;height:96px;font-size:34px}
+.profile-top .pname{font-size:19px;font-weight:800;margin-top:8px}
+.profile-top .pphone{font-size:13px;color:#8A918E}
+.input{width:100%;background:#121316;border:1px solid rgba(255,255,255,.1);border-radius:14px;color:#F4F6F5;
+  font-family:inherit;font-size:15px;padding:13px 14px;margin:8px 0 14px}
+.hint.center{text-align:center;font-size:12px;color:#5A625F;margin-top:18px}

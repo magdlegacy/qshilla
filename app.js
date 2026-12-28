@@ -353,6 +353,111 @@
     </div>`;
   }
 
+  function menuSheet() {
+    const app = $('#app');
+    const wrap = document.createElement('div');
+    wrap.className = 'sheet-wrap';
+    wrap.innerHTML = `<div class="sheet">
+      <div class="grab"></div>
+      <button class="menu-row" data-menu="profile">${I.user}<span>الملف الشخصي</span></button>
+      <button class="menu-row" data-menu="theme">${I.palette}<span>المظهر</span></button>
+      <button class="menu-row" data-menu="settings">${I.dots}<span>خيارات</span></button>
+    </div>`;
+    app.appendChild(wrap);
+    wrap.addEventListener('click', (e) => {
+      if (e.target === wrap) wrap.remove();
+      const b = e.target.closest('[data-menu]');
+      if (!b) return;
+      wrap.remove();
+      if (b.dataset.menu === 'profile') go('#/profile');
+      else if (b.dataset.menu === 'theme') go('#/theme');
+      else go('#/settings');
+    });
+  }
+
+  function meProfile() {
+    const s = load();
+    return (s.me && s.me.name) ? s.me : { name: '', phone: '' };
+  }
+
+  function viewProfile() {
+    const s = load();
+    const me = meProfile();
+    const name = me.name || 'بدون اسم';
+    return `<div class="list-head"><div class="row">
+        <div class="brand"><button class="ico-btn" id="backChats" aria-label="رجوع">${I.back}</button><h2>الملف الشخصي</h2></div>
+      </div></div>
+      <div class="pad">
+        <div class="profile-top">
+          <div class="avatar big g1"><span>${esc(name.charAt(0))}</span></div>
+          <b class="pname">${esc(name)}</b>
+          <span class="pphone" dir="ltr">${esc(me.phone || '')}</span>
+        </div>
+        <div class="card">
+          <label class="hint" for="pfName">الاسم اللي بيظهر لأصحابك</label>
+          <input id="pfName" class="input" value="${esc(me.name || '')}" placeholder="اسمك">
+          <button class="btn" id="saveName">حفظ الاسم</button>
+        </div>
+      </div>`;
+  }
+
+  function wireProfile() {
+    const back = $('#backChats');
+    if (back) back.addEventListener('click', () => go('#/chats'));
+    const save = $('#saveName');
+    if (save) save.addEventListener('click', async () => {
+      const v = ($('#pfName').value || '').trim();
+      if (!v) return toast('اكتب اسمك');
+      const st = load();
+      st.me.name = v; persist();
+      if (LIVE) {
+        const { data: ses } = await sb.auth.getSession();
+        const uid = ses && ses.session ? ses.session.user.id : null;
+        if (uid) {
+          const r = await sb.from('profiles').update({ name: v }).eq('id', uid);
+          if (r.error) return toast('الاسم متحفظش — جرب تاني');
+        }
+        await refreshState();
+      }
+      toast('الاسم اتغير');
+      go('#/chats');
+    });
+  }
+
+  function viewSettings() {
+    return `<div class="list-head"><div class="row">
+        <div class="brand"><button class="ico-btn" id="backChats" aria-label="رجوع">${I.back}</button><h2>خيارات</h2></div>
+      </div></div>
+      <div class="pad">
+        <div class="card">
+          <button class="menu-row" id="goDownload">${I.download || I.plus}<span>تحميل التطبيق للأندرويد</span></button>
+          <button class="menu-row" id="goTheme">${I.palette}<span>المظهر واللون</span></button>
+        </div>
+        <div class="card">
+          <button class="menu-row danger" id="doLogout">${I.lock}<span>تسجيل الخروج</span></button>
+        </div>
+        <p class="hint center">Q Shilla — الإصدار 1.0.4</p>
+      </div>`;
+  }
+
+  function wireSettings() {
+    const back = $('#backChats');
+    if (back) back.addEventListener('click', () => go('#/chats'));
+    const dl = $('#goDownload');
+    if (dl) dl.addEventListener('click', () => { location.href = 'download.html'; });
+    const th = $('#goTheme');
+    if (th) th.addEventListener('click', () => go('#/theme'));
+    const lo = $('#doLogout');
+    if (lo) lo.addEventListener('click', async () => {
+      try { if (LIVE) await sb.auth.signOut(); } catch (e) {}
+      const st = load();
+      st.auth = false; st.me = { name: '', phone: '' }; persist();
+      state = null;
+      go('#/auth');
+      toast('خرجت من الحساب');
+    });
+  }
+
   function viewChats() {
     const s = load();
     const chats = s.chats.slice().sort((a, b) => lastOf(b).ts - lastOf(a).ts);
@@ -471,6 +576,12 @@
     if (h.startsWith('#/chat/')) {
       app.innerHTML = viewChat(h.slice(7));
       wireChat(h.slice(7));
+    } else if (h.startsWith('#/profile')) {
+      app.innerHTML = viewProfile();
+      wireProfile();
+    } else if (h.startsWith('#/settings')) {
+      app.innerHTML = viewSettings();
+      wireSettings();
     } else if (h.startsWith('#/contacts')) {
       app.innerHTML = viewContacts();
       wireContacts();
@@ -616,7 +727,7 @@
     const tb = $('#btnTheme');
     if (tb) tb.addEventListener('click', () => go('#/theme'));
     const mb = $('#btnMore');
-    if (mb) mb.addEventListener('click', () => { location.href = 'download.html'; });
+    if (mb) mb.addEventListener('click', menuSheet);
     $$('[data-nav]').forEach((b) => b.addEventListener('click', () => go(b.dataset.nav)));
     $$('[data-open]').forEach((n) => n.addEventListener('click', () => go('#/chat/' + n.dataset.open)));
     $$('[data-tab]').forEach((b) => b.addEventListener('click', () => go(b.dataset.tab === 'contacts' ? '#/contacts' : '#/chats')));
