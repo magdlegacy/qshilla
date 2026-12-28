@@ -936,7 +936,7 @@
         <div class="chat-item ${c.unread ? 'unread' : ''}" data-open="${c.id}">
           <div class="avatar ${avatarOf(c)}">${avInner(c)}${c.type === 'dm' && (load().users[c.members[0]] || {}).on ? '<i class="dot"></i>' : ''}</div>
           <div class="body">
-            <div class="top"><span class="nm">${esc(titleOf(c))}</span><span class="tm">${l ? shortTime(l.ts) : ''}</span></div>
+            <div class="top"><span class="nm">${esc(titleOf(c))}</span><span class="tm">${l && l.ts ? shortTime(l.ts) : ''}</span></div>
             <div class="last">
               ${mine && l.ts ? `<span class="tick">${l.status === 'read' ? I.checks : I.check}</span>` : ''}
               ${c.type === 'group' && !mine && l ? `<em>${esc(((load().users[l.from] || {}).name || '').split(' ')[0])}:</em>` : ''}
