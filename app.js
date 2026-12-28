@@ -199,6 +199,160 @@
     </div>`;
   }
 
+  /* ---------------- الأرقام (جهات الاتصال) ---------------- */
+  const CONTACTS = { status: 'idle', raw: [], reg: {}, err: '' };
+  const INVITE_TEXT = 'جرّب Q Shilla — محادثاتنا بقت هنا: https://magdlegacy.github.io/qshilla/';
+
+  const normPhone = (p) => {
+    let d = String(p || '').replace(/[^0-9]/g, '');
+    if (d.startsWith('00')) d = d.slice(2);
+    if (d.startsWith('20') && d.length > 11) d = d.slice(2);
+    while (d.startsWith('0')) d = d.slice(1);
+    return d;
+  };
+  const phoneVariants = (n) => (n ? [n, '0' + n, '+20' + n, '20' + n] : []);
+  const hasBridge = () => !!(window.QContacts && window.QContacts.getContacts);
+
+  function contactsList() {
+    const seen = new Map();
+    (CONTACTS.raw || []).forEach((c) => {
+      const n = normPhone(c.number);
+      if (!n || n.length < 8) return;
+      const name = (c.name || '').trim() || c.number;
+      const prev = seen.get(n);
+      if (!prev || name.length > prev.name.length) seen.set(n, { name, number: c.number, norm: n });
+    });
+    return Array.from(seen.values()).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+  }
+
+  async function matchContacts() {
+    const list = contactsList();
+    const map = {};
+    for (let i = 0; i < list.length; i += 100) {
+      const chunk = list.slice(i, i + 100);
+      const variants = [];
+      chunk.forEach((c) => phoneVariants(c.norm).forEach((v) => variants.push(v)));
+      const { data, error } = await sb.from('profiles').select('id,name,phone').in('phone', variants);
+      if (error) { CONTACTS.err = 'مش عارفين نطابق الأرقام دلوقتي'; continue; }
+      (data || []).forEach((p) => { map[normPhone(p.phone)] = p; });
+    }
+    CONTACTS.reg = map;
+    CONTACTS.status = 'ready';
+  }
+
+  window.QContactsBridge = {
+    onPermission: function (granted) {
+      if (!granted) { CONTACTS.status = 'denied'; route(); return; }
+      CONTACTS.status = 'loading'; route();
+      try { window.QContacts.getContacts(); } catch (e) { CONTACTS.status = 'error'; route(); }
+    },
+    onContacts: async function (json, ok) {
+      if (!ok) { CONTACTS.status = 'error'; route(); return; }
+      try { CONTACTS.raw = JSON.parse(json) || []; } catch (e) { CONTACTS.raw = []; }
+      CONTACTS.status = 'matching'; route();
+      await matchContacts();
+      route();
+    }
+  };
+
+  function viewContacts() {
+    const head = `<div class="list-head"><div class="row">
+        <div class="brand"><h2>الأرقام</h2></div></div></div>`;
+    const tail = tabbar('contacts');
+    if (!hasBridge()) {
+      return head + `<div class="pad"><div class="card">
+        <h3>الأرقام في التطبيق بس</h3>
+        <p class="hint">عشان نجيب أرقام اللي في موبايلك، افتح Q Shilla من التطبيق اللي نزّلته، مش من المتصفح.</p>
+        <a class="btn" href="download.html">تحميل التطبيق</a>
+      </div></div>` + tail;
+    }
+    if (CONTACTS.status === 'idle') {
+      return head + `<div class="pad"><div class="card">
+        <h3>نجيب أرقام موبايلك؟</h3>
+        <p class="hint">هنقرا الأسماء والأرقام من موبايلك عشان نوريك مين من أصحابك عنده Q Shilla. الأرقام بتتبعت للسيرفر للمطابقة بس، ومش بنحفظ دفتر التليفونات عندنا.</p>
+        <button class="btn" id="allowContacts">اسمح بالوصول للأرقام</button>
+      </div></div>` + tail;
+    }
+    if (CONTACTS.status === 'denied') {
+      return head + `<div class="pad"><div class="card">
+        <h3>الوصول للأرقام مقفول</h3>
+        <p class="hint">من غير الإذن مش هنعرف نوريك مين من أصحابك موجود. تقدر تفتح الإعدادات وتسمح بالوصول.</p>
+        <button class="btn" id="openSettings">افتح الإعدادات</button>
+        <button class="btn ghost" id="allowContacts">جرب تاني</button>
+      </div></div>` + tail;
+    }
+    if (CONTACTS.status === 'loading' || CONTACTS.status === 'matching') {
+      return head + `<div class="pad"><div class="card"><p class="hint">بنجهز الأرقام…</p></div></div>` + tail;
+    }
+    if (CONTACTS.status === 'error') {
+      return head + `<div class="pad"><div class="card">
+        <h3>حصلت مشكلة</h3>
+        <p class="hint">مش عارفين نقرا الأرقام من الموبايل.</p>
+        <button class="btn" id="allowContacts">جرب تاني</button>
+      </div></div>` + tail;
+    }
+    const list = contactsList();
+    if (!list.length) {
+      return head + `<div class="pad"><div class="card"><p class="hint">مفيش أرقام على الموبايل.</p></div></div>` + tail;
+    }
+    const rows = list.map((c) => {
+      const p = CONTACTS.reg[c.norm];
+      if (p) {
+        return `<div class="contact-row" data-open-uid="${esc(p.id)}">
+          <div class="avatar sm g1"><span>${esc((p.name || c.name).charAt(0))}</span></div>
+          <div class="cmeta"><b>${esc(p.name || c.name)}</b><span dir="ltr">${esc(c.number)}</span></div>
+          <span class="go">${I.chat}</span></div>`;
+      }
+      return `<div class="contact-row">
+        <div class="avatar sm g2"><span>${esc(c.name.charAt(0))}</span></div>
+        <div class="cmeta"><b>${esc(c.name)}</b><span dir="ltr">${esc(c.number)}</span></div>
+        <button class="mini ghost" data-invite="${esc(c.name)}">دعوة</button></div>`;
+    }).join('');
+    const regCount = list.filter((c) => CONTACTS.reg[c.norm]).length;
+    return head + `<div class="pad"><p class="hint">${list.length} رقم — ${regCount} منهم عندهم Q Shilla</p>
+      <div class="contacts">${rows}</div></div>` + tail;
+  }
+
+  function wireContacts() {
+    $$('[data-tab]').forEach((b) => b.addEventListener('click', () => go(b.dataset.tab === 'contacts' ? '#/contacts' : '#/chats')));
+    const allow = $('#allowContacts');
+    if (allow) allow.addEventListener('click', () => {
+      if (!hasBridge()) return;
+      if (window.QContacts.hasPermission && window.QContacts.hasPermission()) {
+        CONTACTS.status = 'loading'; route();
+        try { window.QContacts.getContacts(); } catch (e) { CONTACTS.status = 'error'; route(); }
+        return;
+      }
+      try { window.QContacts.requestPermission(); } catch (e) { CONTACTS.status = 'error'; route(); }
+    });
+    const os = $('#openSettings');
+    if (os) os.addEventListener('click', () => { try { window.QContacts.openSettings(); } catch (e) {} });
+    $$('[data-open-uid]').forEach((b) => b.addEventListener('click', async () => {
+      const uid = b.dataset.openUid;
+      b.disabled = true;
+      const r = await sb.rpc('dm_with', { p_other: uid });
+      b.disabled = false;
+      if (r.error) return toast('المحادثة متعملتش');
+      await refreshState(); go('#/chat/' + r.data);
+    }));
+    $$('[data-invite]').forEach((b) => b.addEventListener('click', () => {
+      const name = b.dataset.invite || '';
+      const text = (name ? name + '، ' : '') + INVITE_TEXT;
+      try {
+        if (window.QContacts && window.QContacts.share) window.QContacts.share(text);
+        else if (navigator.share) navigator.share({ text });
+        else { navigator.clipboard.writeText(text); toast('اللينك اتنسخ'); }
+      } catch (e) { toast('مش عارفين نشارك'); }
+    }));
+  }
+
+  function tabbar(active) {
+    return `<div class="tabbar">
+      <button class="tab ${active === 'chats' ? 'on' : ''}" data-tab="chats">${I.chat}<span>المحادثات</span></button>
+      <button class="tab ${active === 'contacts' ? 'on' : ''}" data-tab="contacts">${I.users}<span>الأرقام</span></button>
+    </div>`;
+  }
+
   function viewChats() {
     const s = load();
     const chats = s.chats.slice().sort((a, b) => lastOf(b).ts - lastOf(a).ts);
@@ -233,7 +387,8 @@
         </div>`;
       }).join('')}
     </div>
-    <button class="fab" id="fabNew" aria-label="محادثة جديدة">${I.plus}</button>`;
+    <button class="fab" id="fabNew" aria-label="محادثة جديدة">${I.plus}</button>
+    ${tabbar('chats')}`;
   }
 
   function viewChat(id) {
@@ -316,6 +471,9 @@
     if (h.startsWith('#/chat/')) {
       app.innerHTML = viewChat(h.slice(7));
       wireChat(h.slice(7));
+    } else if (h.startsWith('#/contacts')) {
+      app.innerHTML = viewContacts();
+      wireContacts();
     } else if (h.startsWith('#/theme')) {
       app.innerHTML = viewTheme();
       wireTheme();
@@ -461,6 +619,7 @@
     if (mb) mb.addEventListener('click', () => { location.href = 'download.html'; });
     $$('[data-nav]').forEach((b) => b.addEventListener('click', () => go(b.dataset.nav)));
     $$('[data-open]').forEach((n) => n.addEventListener('click', () => go('#/chat/' + n.dataset.open)));
+    $$('[data-tab]').forEach((b) => b.addEventListener('click', () => go(b.dataset.tab === 'contacts' ? '#/contacts' : '#/chats')));
     $('#fabNew').addEventListener('click', newChatSheet);
     const q = $('#q');
     q.addEventListener('input', () => {

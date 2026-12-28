@@ -345,3 +345,32 @@ a{color:var(--accent);text-decoration:none}
 .boot-fail p{color:#8A918E;font-size:15px;line-height:1.8;margin:0;max-width:320px}
 .boot-fail button{background:var(--q);color:#0B1114;border:0;border-radius:14px;padding:13px 30px;
   font-size:16px;font-weight:800;font-family:inherit;margin-top:6px}
+
+/* ---- شاشة الأرقام ---- */
+.pad{padding:16px 14px 90px}
+.card{background:#1A1C1F;border:1px solid rgba(255,255,255,.07);border-radius:18px;padding:18px;margin-bottom:14px}
+.card h3{margin:0 0 8px;font-size:17px;font-weight:800}
+.card .hint{margin:0 0 14px;font-size:14px;line-height:1.8;color:#8A918E}
+.card .btn{width:100%}
+.card .btn + .btn{margin-top:10px}
+.btn.ghost{background:transparent;border:1px solid rgba(255,255,255,.14);color:#F4F6F5}
+.contacts{display:flex;flex-direction:column;gap:8px}
+.contact-row{display:flex;align-items:center;gap:12px;background:#1A1C1F;border:1px solid rgba(255,255,255,.06);
+  border-radius:16px;padding:10px 12px}
+.contact-row .cmeta{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.contact-row .cmeta b{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.contact-row .cmeta span{font-size:12px;color:#8A918E}
+.mini{border:0;border-radius:12px;background:var(--q);color:#0B1114;font-family:inherit;font-weight:800;
+  font-size:13px;padding:9px 16px}
+.mini.ghost{background:transparent;border:1px solid rgba(255,255,255,.16);color:#F4F6F5}
+
+/* ---- شريط التابات ---- */
+.tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;background:#15171A;border-top:1px solid rgba(255,255,255,.07);
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:40}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent;border:0;
+  color:#8A918E;font-family:inherit;font-size:11px;font-weight:700;padding:6px 0;border-radius:12px}
+.tab .icon{width:22px;height:22px;stroke-width:1.9}
+.tab.on{color:var(--q)}
+.contact-row .go{color:#5A625F;display:flex}
+.contact-row .go .icon{width:18px;height:18px}
+.list-head .brand h2{font-size:22px}
