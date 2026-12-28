@@ -200,8 +200,9 @@ a{color:var(--accent);text-decoration:none}
 .conv-head{
   position:relative;z-index:3;display:flex;align-items:center;gap:10px;
   padding:calc(9px + env(safe-area-inset-top,0px)) 12px 9px;
-  background:rgba(21,23,26,.94);backdrop-filter:blur(14px);
-  border-bottom:1px solid var(--line);
+  background:color-mix(in srgb, #0B0C0E 22%, transparent);
+  -webkit-backdrop-filter:blur(22px) saturate(1.25);backdrop-filter:blur(22px) saturate(1.25);
+  border-bottom:.5px solid rgba(255,255,255,.10);
 }
 .conv-head .who{flex:1;min-width:0}
 .conv-head .nm{font-size:15.5px;font-weight:600;margin:0;display:flex;align-items:center;gap:6px}
@@ -495,7 +496,9 @@ html[dir=rtl] .voice-row audio{direction:ltr}
 /* ---------- iOS-style composer, send button, attachment sheet, wallpaper ---------- */
 .composer{
   display:flex;align-items:flex-end;gap:8px;padding:8px 10px calc(8px + var(--safe-b));
-  background:rgba(18,19,22,.92);backdrop-filter:blur(18px);border-top:.5px solid rgba(255,255,255,.08)}
+  background:color-mix(in srgb, #0B0C0E 22%, transparent);
+  -webkit-backdrop-filter:blur(22px) saturate(1.25);backdrop-filter:blur(22px) saturate(1.25);
+  border-top:.5px solid rgba(255,255,255,.10)}
 .composer .round{width:34px;height:34px;border-radius:50%;flex:0 0 34px;display:grid;place-items:center}
 .composer .round .icon{width:21px;height:21px}
 .composer .input{
