@@ -1650,15 +1650,21 @@
     const statusOff = !isSelf && (c.type === 'group' || !peer.on);
     return `
     <div class="conv-bg"></div>
-    <div class="conv-head">
-      <button class="ico-btn back-btn" id="btnBackChat" type="button" data-nav="#/chats" aria-label="${t('back')}">${I.back}</button>
-      <div class="avatar sm ${avatarOf(c)}">${avInner(c)}</div>
-      <div class="who">
-        <p class="nm">${esc(titleOf(c))}</p>
-        <p class="st ${statusOff ? 'off' : ''}">${esc(statusTxt)}</p>
+    <div class="conv-head proposal-head">
+      <div class="ph-top">
+        <button class="ico-btn back-btn" id="btnBackChat" type="button" data-nav="#/chats" aria-label="${t('back')}">${I.back}</button>
+        <span class="ph-top-actions">${isSelf ? '' : `<button class="ico-btn js-call-audio" type="button" aria-label="${t('call')}">${I.phone}</button>`}<button class="ico-btn" id="btnChatSearchTop" type="button" aria-label="${t('search')}">${I.dots}</button></span>
       </div>
-      ${isSelf ? '' : `<button class="ico-btn" id="btnCallAudio" aria-label="${t('call')}">${I.phone}</button>
-      <button class="ico-btn" id="btnCallVideo" aria-label="${t('video')}">${I.video}</button>`}
+      <div class="avatar sm ph-avatar ${avatarOf(c)}">${avInner(c)}</div>
+      <div class="who ph-who">
+        <p class="nm">${esc(titleOf(c))}<span class="ph-verified" aria-hidden="true">✓</span></p>
+        <p class="st ${statusOff ? 'off' : ''}">${esc(statusTxt)}${statusOff ? '' : '<span class="ph-dot"></span>'}</p>
+      </div>
+      <div class="ph-actions">
+        ${isSelf ? '' : `<button class="ico-btn ph-action" id="btnCallAudio" type="button" aria-label="${t('call')}">${I.phone}</button>
+        <button class="ico-btn ph-action" id="btnCallVideo" type="button" aria-label="${t('video')}">${I.video}</button>`}
+        <button class="ico-btn ph-action" id="btnChatSearch" type="button" aria-label="${t('search')}">${I.search}</button>
+      </div>
     </div>
     <div class="msgs" id="msgs">${body}</div>
     <div class="rec-bar" id="recBar" hidden>
@@ -2148,6 +2154,14 @@
     if (ca) ca.addEventListener('click', () => callStart(id, 'audio'));
     const cv = $('#btnCallVideo');
     if (cv) cv.addEventListener('click', () => callStart(id, 'video'));
+    $$('.js-call-audio').forEach((b) => b.addEventListener('click', () => callStart(id, 'audio')));
+    const doChatSearch = () => {
+      const q = prompt(t('search'));
+      if (!q) return;
+      const hit = $$('#msgs .bubble').find((b) => b.textContent.toLowerCase().includes(q.trim().toLowerCase()));
+      if (hit) { hit.scrollIntoView({ behavior: 'smooth', block: 'center' }); hit.classList.add('search-hit'); setTimeout(() => hit.classList.remove('search-hit'), 1800); }
+    };
+    ['btnChatSearch','btnChatSearchTop'].forEach((bid) => { const b = document.getElementById(bid); if (b) b.addEventListener('click', doChatSearch); });
     if (LIVE && chatOf(id) && chatOf(id).type === 'dm' && (!CALL.ch || CALL.chatId !== id)) {
       if (!CALL.role) callChannel(id);
     }
