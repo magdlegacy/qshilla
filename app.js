@@ -93,7 +93,7 @@
       micDenied: 'يرجى السماح باستخدام الميكروفون من إعدادات الهاتف', noMic: 'التسجيل غير متاح هنا', tooBig: 'التسجيل طويل جدًا', selfSub: 'مساحة خاصة بك', oneToOne: 'محادثة فردية', newGroup: 'مجموعة جديدة',
       addFriend: 'إضافة صديق', addFriendHint: 'اكتب رقم صديقك — إن كان لديه حساب فستُفتح محادثة، وإلا فستُرسَل إليه دعوة.',
       numberPlaceholder: 'رقم الهاتف', openOrInvite: 'فتح المحادثة أو إرسال دعوة',
-      notRegistered: 'هذا الرقم بلا حساب — تم تجهيز الدعوة', sayHi: 'ابدأ المحادثة', pickHintGroup: 'اختر أكثر من شخص واكتب اسم المجموعة'
+      notRegistered: 'هذا الرقم بلا حساب — تم تجهيز الدعوة', sayHi: 'ابدأ المحادثة', status:'الحالات', myStatus:'حالتي', addStatus:'إضافة حالة', statusText:'حالة نصية', statusPhoto:'حالة بصورة', statusHint:'اكتب حالتك…', statusPublish:'نشر الحالة', statusSaved:'تم نشر الحالة', statusFailed:'تعذّر نشر الحالة', statusTap:'اضغط للإضافة', offline:'غير متصل', offlineQueued:'ستُرسَل عند عودة الاتصال', queued:'في الانتظار', sendingQueued:'جارٍ إرسال الرسائل المعلّقة…', backOnline:'عاد الاتصال', statusView:'مشاهدة الحالة', pickHintGroup: 'اختر أكثر من شخص واكتب اسم المجموعة'
     },
     en: {
       tagline: 'Chats with your friends. Simple, no ads.',
@@ -168,7 +168,7 @@
       micDenied: 'Allow the microphone from your phone settings', noMic: 'Recording is not available here', tooBig: 'That recording is too long', selfSub: 'Just for you', oneToOne: 'One to one', newGroup: 'New group',
       addFriend: 'Add a friend', addFriendHint: 'Type your friend\'s number — if they have an account their chat opens, otherwise you send them an invite.',
       numberPlaceholder: 'Mobile number', openOrInvite: 'Open or invite',
-      notRegistered: 'That number has no account — an invite is ready', sayHi: 'Say hi', pickHintGroup: 'Pick more than one person and name the group'
+      notRegistered: 'That number has no account — an invite is ready', sayHi: 'Say hi', status:'Status', myStatus:'My status', addStatus:'Add status', statusText:'Text status', statusPhoto:'Photo status', statusHint:'Type your status…', statusPublish:'Post status', statusSaved:'Status posted', statusFailed:'Could not post status', statusTap:'Tap to add', offline:'Offline', offlineQueued:'Will send when you are back online', queued:'Queued', sendingQueued:'Sending queued messages…', backOnline:'Back online', statusView:'View status', pickHintGroup: 'Pick more than one person and name the group'
     }
   };
   let lang = 'en';
@@ -447,7 +447,7 @@
     return `
     <div class="auth">
       <div class="auth-top">
-        <div class="logo">${qMark()}</div>
+        <div class="logo"><img class="auth-icon" src="icons/emerald512.png" alt="Q Shilla"></div>
         <h1>${APP.name}</h1>
         <p class="sub">${t('tagline')}</p>
       </div>
@@ -898,7 +898,7 @@
       img.style.left = ((S() - w) / 2 + cropX) + 'px';
       img.style.top = ((S() - w) / 2 + cropY) + 'px';
     };
-    apply();
+    apply(); requestAnimationFrame(apply); img.addEventListener('load', apply, { once:true });
     if (zoom) zoom.addEventListener('input', () => { cropZoom = parseFloat(zoom.value) || 1; apply(); });
     let drag = null;
     const down = (e) => { drag = { x: e.clientX, y: e.clientY, ox: cropX, oy: cropY }; stage.setPointerCapture(e.pointerId); };
@@ -1345,6 +1345,126 @@
     CALL.startedAt = 0; CALL.pendingOffer = null;
   }
 
+
+  /* ---------------- Status / Stories (24h) ---------------- */
+  let STATUSES = [];
+  const statusSeenKey = () => 'qshilla.statusseen.' + (String((load().me || {}).phone || '').replace(/\s+/g, '') || 'guest');
+  const statusSeen = () => { try { return JSON.parse(localStorage.getItem(statusSeenKey()) || '{}'); } catch (e) { return {}; } };
+  const markStatusSeen = (uid, ts) => { try { const m = statusSeen(); m[uid] = ts; localStorage.setItem(statusSeenKey(), JSON.stringify(m)); } catch (e) {} };
+  async function loadStatuses() {
+    STATUSES = [];
+    if (!LIVE || !state) return;
+    try {
+      const partnerIds = new Set([state.me.id]);
+      state.chats.forEach((c) => (c.members || []).forEach((id) => partnerIds.add(id)));
+      const list = await sb.storage.from('media').list('statuses', { limit: 100, sortBy: { column: 'updated_at', order: 'desc' } });
+      const files = (list.data || []).filter((f) => /\.json$/i.test(f.name) && partnerIds.has(f.name.replace(/\.json$/i, '')));
+      const docs = await Promise.all(files.map(async (f) => {
+        try {
+          const r = await fetch(CFG.url + '/storage/v1/object/public/media/statuses/' + encodeURIComponent(f.name) + '?t=' + Date.now(), { cache: 'no-store' });
+          return r.ok ? await r.json() : null;
+        } catch (e) { return null; }
+      }));
+      const cutoff = Date.now() - DAY;
+      STATUSES = docs.filter(Boolean).map((d) => ({ uid: d.uid, name: d.name || '', items: (d.items || []).filter((i) => i.ts > cutoff).sort((a,b)=>a.ts-b.ts) }))
+        .filter((d) => d.items.length).sort((a,b)=>b.items[b.items.length-1].ts-a.items[a.items.length-1].ts);
+    } catch (e) { STATUSES = []; }
+  }
+  function statusStrip() {
+    const s = load(); const meId = s.me.id || 'me'; const seen = statusSeen();
+    const mine = STATUSES.find((d) => d.uid === meId);
+    const others = STATUSES.filter((d) => d.uid !== meId);
+    const ring = (d, isMe) => {
+      const u = isMe ? s.me : (s.users[d.uid] || { name: d.name });
+      const ava = isMe ? myAva() : avaPublic(u.avatar || '');
+      const last = d.items[d.items.length - 1];
+      const unseen = !isMe && (!seen[d.uid] || seen[d.uid] < last.ts);
+      return `<button class="status-item" data-status="${esc(d.uid)}" aria-label="${t('statusView')} ${esc(u.name || d.name || '')}">
+        <span class="status-ring ${unseen ? 'unseen' : 'seen'}"><span class="avatar ${u.g || 'g1'}">${avaHtml(String(u.name || d.name || '?').charAt(0), ava)}</span></span>
+        <span class="status-name">${esc(isMe ? t('myStatus') : (u.name || d.name || t('noName')))}</span>
+        <span class="status-time">${shortTime(last.ts)}</span></button>`;
+    };
+    return `<div class="status-strip" aria-label="${t('status')}">
+      ${mine ? ring(mine, true) : `<button class="status-item" data-status-add="1" aria-label="${t('addStatus')}">
+        <span class="status-ring none"><span class="avatar g1">${avaHtml(String(s.me.name || '?').charAt(0), myAva())}</span><span class="status-plus">+</span></span>
+        <span class="status-name">${t('myStatus')}</span><span class="status-time">${t('statusTap')}</span></button>`}
+      ${others.map((d) => ring(d, false)).join('')}
+    </div>`;
+  }
+  function statusSheet() {
+    const app = $('#app'); const w = document.createElement('div'); w.className = 'sheet-wrap';
+    w.innerHTML = `<div class="sheet status-sheet"><div class="grab"></div><h3>${t('addStatus')}</h3>
+      <div class="status-compose"><textarea id="statusText" rows="3" maxlength="280" placeholder="${t('statusHint')}"></textarea>
+      <div class="status-colors">${['#008069','#7C4DFF','#C2185B','#1565C0','#EF6C00','#37474F'].map((c,i)=>`<button class="status-color ${i===0?'on':''}" data-bg="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div>
+      <button class="btn" id="statusPostText">${t('statusPublish')}</button>
+      <button class="menu-row" id="statusPhotoBtn">${I.img}<span>${t('statusPhoto')}</span></button>
+      <input type="file" id="statusFile" accept="image/*" hidden></div></div>`;
+    app.appendChild(w);
+    let bg = '#008069';
+    w.addEventListener('click', (e) => { if (e.target === w) w.remove(); });
+    $$('.status-color', w).forEach((b) => b.addEventListener('click', () => { bg = b.dataset.bg; $$('.status-color', w).forEach((x)=>x.classList.toggle('on',x===b)); }));
+    $('#statusPostText', w).addEventListener('click', async () => {
+      const text = $('#statusText', w).value.trim(); if (!text) return;
+      const ok = await publishStatus({ type:'text', text, bg, ts:Date.now() }); if (ok) w.remove();
+    });
+    $('#statusPhotoBtn', w).addEventListener('click', () => $('#statusFile', w).click());
+    $('#statusFile', w).addEventListener('change', async () => {
+      const f = $('#statusFile', w).files[0]; if (!f) return;
+      try { const dataUrl = await shrinkImage(f, 1080, .88); const cap = $('#statusText', w).value.trim();
+        const ok = await publishStatus({ type:'image', text:cap, dataUrl, ts:Date.now() }); if (ok) w.remove();
+      } catch (e) { toast(t('photoTooBig')); }
+    });
+  }
+  async function publishStatus(item) {
+    if (!LIVE) { toast(t('statusSaved')); return true; }
+    try {
+      const { data: ses } = await sb.auth.getSession(); const uid = ses && ses.session ? ses.session.user.id : null;
+      if (!uid) throw new Error('auth');
+      if (item.type === 'image' && item.dataUrl) {
+        const blob = await (await fetch(item.dataUrl)).blob();
+        const path = 'statuses/' + uid + '-' + item.ts + '.jpg';
+        const up = await sb.storage.from('media').upload(path, blob, { contentType:'image/jpeg', upsert:true });
+        if (up.error) throw up.error;
+        item.src = CFG.url + '/storage/v1/object/public/media/' + path; delete item.dataUrl;
+      }
+      const mine = STATUSES.find((d) => d.uid === uid);
+      const items = ((mine && mine.items) || []).concat([item]).filter((i)=>i.ts>Date.now()-DAY);
+      const doc = { uid, name: load().me.name || '', items };
+      const blob = new Blob([JSON.stringify(doc)], { type:'application/json' });
+      const up = await sb.storage.from('media').upload('statuses/' + uid + '.json', blob, { contentType:'application/json', upsert:true, cacheControl:'0' });
+      if (up.error) throw up.error;
+      await loadStatuses(); toast(t('statusSaved')); route(); return true;
+    } catch (e) { toast(t('statusFailed')); return false; }
+  }
+  function statusViewer(uid) {
+    const d = STATUSES.find((x) => x.uid === uid); if (!d) return;
+    const s = load(); const u = uid === s.me.id ? s.me : (s.users[uid] || { name:d.name });
+    let idx = 0, timer = null;
+    const w = document.createElement('div'); w.className = 'status-viewer';
+    const render = () => {
+      const item = d.items[idx]; if (!item) return close();
+      markStatusSeen(uid, item.ts);
+      w.innerHTML = `<div class="status-bars">${d.items.map((_,i)=>`<span class="${i<idx?'done':i===idx?'active':''}"><i></i></span>`).join('')}</div>
+        <div class="status-vhead"><span class="avatar sm ${u.g||'g1'}">${avaHtml(String(u.name||d.name||'?').charAt(0), uid===s.me.id?myAva():avaPublic(u.avatar||''))}</span>
+        <span class="status-vmeta"><b>${esc(uid===s.me.id?t('myStatus'):(u.name||d.name||''))}</b><span>${shortTime(item.ts)} · ${timeOf(item.ts)}</span></span>
+        <button class="ico-btn" id="statusClose" aria-label="${t('close')||'Close'}">${I.x}</button></div>
+        ${item.type==='image' ? `<img class="status-vimg" src="${esc(item.src||'')}" alt="">${item.text?`<p class="status-vcap">${esc(item.text)}</p>`:''}` : `<div class="status-vtext" style="background:${esc(item.bg||'#008069')}"><p>${esc(item.text||'')}</p></div>`}
+        <button class="status-nav prev" id="statusPrev" aria-label="Previous"></button><button class="status-nav next" id="statusNext" aria-label="Next"></button>`;
+      $('#statusClose',w).addEventListener('click',close);
+      $('#statusPrev',w).addEventListener('click',()=>{idx=Math.max(0,idx-1);render();});
+      $('#statusNext',w).addEventListener('click',()=>{idx++;render();});
+      clearTimeout(timer); timer=setTimeout(()=>{idx++;render();},5000);
+    };
+    const close=()=>{clearTimeout(timer);w.remove();route();};
+    $('#app').appendChild(w); render();
+  }
+  function wireStatusStrip() {
+    $$('[data-status-add]').forEach((b)=>b.addEventListener('click',statusSheet));
+    $$('[data-status]').forEach((b)=>b.addEventListener('click',()=>{
+      if (b.dataset.status === (load().me.id||'me')) statusSheet(); else statusViewer(b.dataset.status);
+    }));
+  }
+
   function viewChats() {
     const s = load();
     const chats = s.chats.slice()
@@ -1357,7 +1477,7 @@
     return `
     <div class="list-head">
       <div class="row">
-        <div class="brand"><h2 class="who-name">${t('tabChats')}</h2></div>
+        <div class="brand qchats-brand"><img class="qchats-icon" src="icons/emerald192.png" alt=""><div class="qchats-text"><h2 class="qchats-title" dir="ltr"><span class="qchats-q">Q</span> <span class="qchats-word">Chats</span></h2><p class="qchats-hi"><span class="qchats-hi-word">HI</span> <b>${esc((s.me && s.me.name) || '')}</b></p></div></div>
         <div class="acts">
           <button class="ico-btn glass-btn" id="btnMore" aria-label="${t('menu')}">${I.dots}</button>
           <button class="ico-btn glass-btn compose" id="fabNew" aria-label="${t('newChat')}">${I.plus}</button>
@@ -1367,6 +1487,7 @@
       <div class="filter-chips"><button class="chip on" data-filter="all">${t('filterAll')}</button><button class="chip" data-filter="unread">${t('filterUnread')}</button><button class="chip" data-filter="group">${t('filterGroups')}</button></div>
     </div>
     <div class="chats" id="chats">
+      ${statusStrip()}
       ${chats.length === 0 ? `<div class="empty"><div class="eico">${I.chat}</div><b>${t('noChats')}</b><span>${t('noChatsHint')}</span></div>` : ''}
       ${chats.map((c) => {
         const l = lastOf(c);
@@ -1377,7 +1498,7 @@
           <div class="body">
             <div class="top"><span class="nm">${esc(titleOf(c))}${flagOf(c.id, 'pin') ? `<span class="cflag">${I.pin}</span>` : ''}</span><span class="tm">${flagOf(c.id, 'mute') ? `<span class="cflag">${I_MUTE}</span>` : ''}${l && l.ts ? shortTime(l.ts) : ''}</span></div>
             <div class="last">
-              ${mine && l.ts ? `<span class="tick">${l.status === 'read' ? I.checks : I.check}</span>` : ''}
+              ${mine && l.ts ? `<span class="tick">${l.status==='pending'?'◷':(l.status === 'read' ? I.checks : I.check)}</span>` : ''}
               ${c.type === 'group' && !mine && l ? `<em>${esc(((load().users[l.from] || {}).name || '').split(' ')[0])}:</em>` : ''}
               <span>${esc(l.ts ? preview(l) : t('sayHi'))}</span>
             </div>
@@ -1401,7 +1522,7 @@
       let dayHtml = '';
       if (day !== lastDay) { lastDay = day; dayHtml = `<div class="day">${esc(day)}</div>`; }
       const sender = !out && c.type === 'group' ? `<span class="sender">${esc(s.users[m.from].name.split(' ')[0])}</span>` : '';
-      const meta = `<div class="meta"><span>${timeOf(m.ts)}</span>${out ? `<span class="tick">${m.status === 'read' ? I.checks : I.check}</span>` : ''}</div>`;
+      const meta = `<div class="meta"><span>${timeOf(m.ts)}</span>${out ? `<span class="tick ${m.status==='pending'?'pending':''}">${m.status==='pending'?'◷ '+t('queued'):(m.status === 'read' ? I.checks : I.check)}</span>` : ''}</div>`;
       if (m.type === 'image') {
         return dayHtml + `<div class="bubble ${out ? 'out' : 'in'} img" data-mid="${esc(m.id)}"><img src="${esc(m.src)}" alt="${t('photo')}" loading="lazy" decoding="async">${m.cap ? `<div class="cap">${esc(m.cap)}</div>` : ''}${meta}</div>`;
       }
@@ -1506,7 +1627,7 @@
   }
 
   /* ---------------- render ---------------- */
-  function route() {
+  function route() { paintNet();
     const ap = document.getElementById('app');
     if (ap) ap.classList.toggle('chat-open', (location.hash || '').indexOf('#/chat/') === 0);
     const h = location.hash || '#/auth';
@@ -1609,7 +1730,7 @@
       sb.from('messages').select('id,chat_id,sender_id,kind,body,media_path,duration,created_at,reply_text,reply_name').order('created_at', { ascending: false }).limit(400)
     ]);
     const users = {};
-    (p.data || []).forEach((u) => { users[u.id] = { id: u.id, name: u.name || t('noName'), g: gOf(u.id), on: false }; });
+    (p.data || []).forEach((u) => { users[u.id] = { id: u.id, name: u.name || t('noName'), phone:u.phone||'', avatar:u.avatar_url||'', g: gOf(u.id), on: false }; });
     const meP = (p.data || []).find((u) => u.id === uid) || { name: '' };
     const mine = new Set((m.data || []).filter((r) => r.user_id === uid).map((r) => r.chat_id));
     const byChat = {};
@@ -1631,11 +1752,56 @@
       return { id: ch.id, type: ch.kind, name: ch.name, members: others, g: ch.kind === 'group' ? 'g1' : gOf(others[0]), msgs: byChat[ch.id] || [], unread: 0 };
     });
     state = { me: { id: uid, name: meP.name || '', phone: (meP.phone || ''), avatar: meP.avatar_url || '' }, users, chats, auth: true };
+    outbox().forEach((item)=>{const c=state.chats.find((x)=>x.id===item.chatId);if(c&&!c.msgs.some((m)=>m.id===item.qid))c.msgs.push({id:item.qid,from:'me',type:item.msg.type,text:item.msg.text||'',cap:item.msg.cap||'',src:item.msg.dataUrl||'',dur:item.msg.dur||0,ts:item.ts,reply:item.msg.reply||null,status:'pending'})});
+    await loadStatuses(); saveCache(); paintNet();
   }
 
-  async function liveSend(chatId, msg) {
-    const { data: ses } = await sb.auth.getSession();
-    const uid = ses.session.user.id;
+
+  /* ---------------- Offline cache + outbox ---------------- */
+  const CACHE_KEY='qshilla.cache.v1', OUTBOX_KEY='qshilla.outbox.v1';
+  const readJSON=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'')||d}catch(e){return d}};
+  const writeJSON=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+  const outbox=()=>readJSON(OUTBOX_KEY,[]);
+  const saveOutbox=(q)=>writeJSON(OUTBOX_KEY,q);
+  function saveCache(){ if(state) writeJSON(CACHE_KEY,{state,statuses:STATUSES,savedAt:Date.now()}); }
+  function loadCache(){ const c=readJSON(CACHE_KEY,null); if(c&&c.state){state=c.state;STATUSES=c.statuses||[];return true} return false; }
+  function paintNet(){
+    let el=document.getElementById('netBar');
+    if(!el){el=document.createElement('div');el.id='netBar';document.body.appendChild(el)}
+    const q=outbox().length, off=!navigator.onLine;
+    el.className='net-bar'+(off||q?' on':'')+(off?' off':' sending');
+    el.textContent=off?('● '+t('offline')+(q?' · '+q+' '+t('queued'):'')):(q?('● '+t('sendingQueued')+' '+q):'');
+  }
+  async function queueMessage(chatId,msg){
+    const q=outbox(); const qid='q'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
+    const item={qid,chatId,ts:Date.now(),msg:{type:msg.type,text:msg.text||'',cap:msg.cap||'',dataUrl:msg.dataUrl||'',reply:msg.reply||null,dur:msg.dur||0,mime:msg.mime||''}};
+    if(msg.type==='voice'&&msg.blob){item.msg.dataUrl=await new Promise((res)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>res('');r.readAsDataURL(msg.blob)})}
+    q.push(item);saveOutbox(q);
+    const c=state&&state.chats.find((x)=>x.id===chatId);
+    if(c)c.msgs.push({id:qid,from:'me',type:msg.type,text:msg.text||'',cap:msg.cap||'',src:msg.dataUrl||item.msg.dataUrl||'',dur:msg.dur||0,ts:item.ts,reply:msg.reply||null,status:'pending'});
+    saveCache();paintNet();toast(t('offlineQueued'));route();
+  }
+  let flushing=false;
+  async function flushOutbox(){
+    if(flushing||!navigator.onLine||!LIVE)return; flushing=true;paintNet();
+    try{
+      let q=outbox();
+      while(q.length&&navigator.onLine){
+        const item=q[0]; const ok=await liveSend(item.chatId,Object.assign({},item.msg,{_queued:true}),true);
+        if(!ok)break;
+        q=outbox().filter((x)=>x.qid!==item.qid);saveOutbox(q);paintNet();
+      }
+      if(!outbox().length){try{await refreshState()}catch(e){} route()}
+    }finally{flushing=false;paintNet()}
+  }
+  window.addEventListener('offline',paintNet);
+  window.addEventListener('online',()=>{paintNet();toast(t('backOnline'));flushOutbox()});
+
+  async function liveSend(chatId, msg, fromQueue) {
+    if (!navigator.onLine && !fromQueue) { await queueMessage(chatId,msg); return false; }
+    let uid;
+    try { const { data: ses } = await sb.auth.getSession(); uid = ses.session.user.id; }
+    catch(e){ if(!fromQueue) await queueMessage(chatId,msg); return false; }
     const row = { chat_id: chatId, sender_id: uid, kind: msg.type, body: msg.text || msg.cap || null, duration: msg.dur || null };
     if (msg.reply) { row.reply_text = msg.reply.text || ''; row.reply_name = msg.reply.name || ''; }
     if (msg.type === 'image' && msg.dataUrl) {
@@ -1644,17 +1810,18 @@
       const up = await sb.storage.from('media').upload(path, blob, { contentType: 'image/jpeg' });
       if (!up.error) row.media_path = path;
     }
-    if (msg.type === 'voice' && msg.blob) {
+    if (msg.type === 'voice' && (msg.blob || msg.dataUrl)) { if(!msg.blob) msg.blob=await (await fetch(msg.dataUrl)).blob();
       const ext = (msg.mime || '').indexOf('mp4') > -1 ? 'mp4' : 'webm';
       const path = chatId + '/' + Date.now() + '.' + ext;
       const up = await sb.storage.from('media').upload(path, msg.blob, { contentType: msg.mime || 'audio/webm' });
-      if (up.error) { toast(t('msgFailed')); return; }
+      if (up.error) { if(!fromQueue) await queueMessage(chatId,msg); return false; }
       row.media_path = path;
     }
     const ins = await sb.from('messages').insert(row).select().single();
-    if (ins.error) { toast(t('msgFailed')); return; }
-    await refreshState(); route();
+    if (ins.error) { if(!fromQueue) await queueMessage(chatId,msg); return false; }
+    if(!fromQueue){await refreshState(); route();}
     if (/^(@Q|يا Q|يا كيو)/i.test(msg.text || '')) askAssistant(chatId);
+    return true;
   }
 
   async function askAssistant(chatId) {
@@ -1756,6 +1923,7 @@
     });
     $$('[data-tab]').forEach((b) => b.addEventListener('click', () => go('#/' + b.dataset.tab)));
     $('#fabNew').addEventListener('click', newChatSheet);
+    wireStatusStrip();
     $$('[data-filter]').forEach((b) => b.addEventListener('click', () => {
       $$('[data-filter]').forEach((x) => x.classList.toggle('on', x === b));
       const f = b.dataset.filter;
@@ -2135,10 +2303,15 @@
   if (LIVE) {
     sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true } });
     (async () => {
-      const { data } = await sb.auth.getSession();
+      paintNet();
+      let data=null; try{ data=await Promise.race([sb.auth.getSession().then(r=>r.data),new Promise(r=>setTimeout(()=>r(null),2500))]); }catch(e){}
+      if ((!data || !data.session) && loadCache()) {
+        if (!location.hash || location.hash === '#/auth') location.hash = '#/chats';
+        route(); paintNet(); flushOutbox(); return;
+      }
       if (data && data.session) {
         await refreshState();
-        sb.channel('msgs').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, () => scheduleRefresh()).subscribe();
+        flushOutbox(); sb.channel('msgs').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, () => scheduleRefresh()).subscribe();
         if (!location.hash || location.hash === '#/auth') location.hash = '#/chats';
       } else if (!location.hash) {
         location.hash = '#/auth';
