@@ -1338,7 +1338,7 @@
       if (m.type === 'voice') {
         const dur = '0:' + String(m.dur || 0).padStart(2, '0');
         if (m.src) {
-          return dayHtml + `<div class="bubble ${out ? 'out' : 'in'} voice">
+          return dayHtml + `<div class="bubble ${out ? 'out' : 'in'} voice" data-mid="${esc(m.id)}">
           <div class="vp" data-vp>
             <button class="vp-btn" data-vp-toggle aria-label="${t('playVoice')}">${I.play}</button>
             <div class="vp-mid">
@@ -1350,7 +1350,7 @@
           </div>
           ${meta}</div>`;
         }
-        return dayHtml + `<div class="bubble ${out ? 'out' : 'in'} voice">
+        return dayHtml + `<div class="bubble ${out ? 'out' : 'in'} voice" data-mid="${esc(m.id)}">
           <div class="voice-row"><button class="play">${I.play}</button><div class="wave">${wave(30, (m.dur || 1) / 3)}</div><span class="vdur">${dur}</span></div>
           ${meta}</div>`;
       }
