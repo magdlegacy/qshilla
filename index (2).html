@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<meta name="theme-color" content="#121316">
+<meta name="description" content="تطبيق محادثات بسيط بالعربي">
+<title>Q Shilla — محادثات</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="icons/icon-512.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-180.png">
+<meta name="apple-mobile-web-app-title" content="Q Shilla">
+<link rel="stylesheet" href="styles.css?v=7">
+</head>
+<body>
+<div id="app" class="app"><div class="boot" id="boot">
+  <img class="boot-icon" src="icons/icon-192.png" alt="">
+  <div class="boot-name">Q Shilla</div>
+  <div class="boot-spin" aria-hidden="true"></div>
+</div></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<script src="supabase.vendor.js"></script>
+<script src="config.js?v=7"></script>
+<script src="app.js?v=7"></script>
+<script>
+(function(){
+  function fail(){
+    var a=document.getElementById('app');
+    if(!a || !a.querySelector('.boot')) return;
+    a.innerHTML='<div class="boot boot-fail">'
+      +'<div class="boot-name">مفيش اتصال</div>'
+      +'<p>التطبيق مش عارف يفتح دلوقتي. اتأكد من الإنترنت وجرب تاني.</p>'
+      +'<button type="button" onclick="location.reload()">إعادة المحاولة</button></div>';
+  }
+  setTimeout(fail, 15000);
+  window.addEventListener('error', function(e){
+    if (e && e.target && (e.target.tagName === 'SCRIPT' || e.target.tagName === 'LINK')) fail();
+  }, true);
+})();
+</script>
+</body>
+</html>
