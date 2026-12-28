@@ -25,7 +25,7 @@
       yourName: 'اسمك', mobile: 'رقم الموبايل', login: 'دخول',
       free: 'مجاني بالكامل', noFees: 'بلا رسوم', yourData: 'بياناتك ملكك',
       searchChats: 'ابحث في المحادثات', greet: 'أهلاً',
-      tabChats: 'المحادثات', tabUpdates: 'التحديثات', recentUpdates: 'التحديثات الأخيرة', noStatusYet: 'لا توجد حالات بعد — اضغط «حالتي» لإضافة أول حالة', tabNumbers: 'جهات الاتصال', tabSettings: 'الإعدادات', filterAll: 'الكل', filterUnread: 'غير المقروءة', filterGroups: 'المجموعات',
+      tabChats: 'المحادثات', tabUpdates: 'التحديثات', tabCalls: 'المكالمات', typing: 'يكتب الآن…', lastSeenAt: 'آخر ظهور', forward: 'إعادة توجيه', forwarded: 'تمت إعادة التوجيه', deleteForMe: 'حذف لديّ', deleteForEveryone: 'حذف لدى الجميع', clearChat: 'مسح المحادثة', deleteChat: 'حذف المحادثة', chatCleared: 'تم مسح المحادثة', chatDeleted: 'تم حذف المحادثة', chatInfo: 'معلومات المحادثة', groupInfo: 'معلومات المجموعة', membersList: 'الأعضاء', statusReply: 'الرد على الحالة…', replySent: 'تم إرسال الرد', callsTitle: 'المكالمات', noCalls: 'لا توجد مكالمات بعد', noCallsHint: 'مكالماتك الصوتية والفيديو ستظهر هنا', clearCallHistory: 'مسح سجل المكالمات', callHistoryCleared: 'تم مسح سجل المكالمات', missedCall: 'مكالمة فائتة', incomingCall: 'واردة', outgoingCall: 'صادرة', declinedCall: 'مرفوضة', cancelledCall: 'ملغاة', noAnswerCall: 'لا رد', unreadMsgs: 'رسائل غير مقروءة', savePhoto: 'حفظ', sharePhoto: 'مشاركة', emoji: 'رموز تعبيرية', react: 'تفاعل', recentUpdates: 'التحديثات الأخيرة', noStatusYet: 'لا توجد حالات بعد — اضغط «حالتي» لإضافة أول حالة', tabNumbers: 'جهات الاتصال', tabSettings: 'الإعدادات', filterAll: 'الكل', filterUnread: 'غير المقروءة', filterGroups: 'المجموعات',
       profile: 'الملف الشخصي', appearance: 'المظهر', options: 'الإعدادات',
       profileHint: 'الاسم الذي يظهر لأصدقائك', saveName: 'حفظ الاسم',
       downloadApp: 'تحميل التطبيق للأندرويد', themeColor: 'المظهر واللون', logout: 'تسجيل الخروج',
@@ -108,7 +108,7 @@
       yourName: 'Your name', mobile: 'Mobile number', login: 'Sign in',
       free: 'Completely free', noFees: 'No fees', yourData: 'Your data is yours',
       searchChats: 'Search chats', greet: 'Hi',
-      tabChats: 'Chats', tabUpdates: 'Updates', recentUpdates: 'Recent updates', noStatusYet: 'No status yet — tap My status to add the first one', tabNumbers: 'Contacts', tabSettings: 'Settings', filterAll: 'All', filterUnread: 'Unread', filterGroups: 'Groups',
+      tabChats: 'Chats', tabUpdates: 'Updates', tabCalls: 'Calls', typing: 'typing…', lastSeenAt: 'Last seen', forward: 'Forward', forwarded: 'Forwarded', deleteForMe: 'Delete for me', deleteForEveryone: 'Delete for everyone', clearChat: 'Clear chat', deleteChat: 'Delete chat', chatCleared: 'Chat cleared', chatDeleted: 'Chat deleted', chatInfo: 'Chat info', groupInfo: 'Group info', membersList: 'Members', statusReply: 'Reply to status…', replySent: 'Reply sent', callsTitle: 'Calls', noCalls: 'No calls yet', noCallsHint: 'Your voice and video calls will appear here', clearCallHistory: 'Clear call history', callHistoryCleared: 'Call history cleared', missedCall: 'Missed', incomingCall: 'Incoming', outgoingCall: 'Outgoing', declinedCall: 'Declined', cancelledCall: 'Cancelled', noAnswerCall: 'No answer', unreadMsgs: 'Unread messages', savePhoto: 'Save', sharePhoto: 'Share', emoji: 'Emoji', react: 'React', recentUpdates: 'Recent updates', noStatusYet: 'No status yet — tap My status to add the first one', tabNumbers: 'Contacts', tabSettings: 'Settings', filterAll: 'All', filterUnread: 'Unread', filterGroups: 'Groups',
       profile: 'Profile', appearance: 'Appearance', options: 'Settings',
       profileHint: 'The name your friends see', saveName: 'Save name',
       downloadApp: 'Download the Android app', themeColor: 'Theme & colour', logout: 'Sign out',
@@ -507,7 +507,7 @@
     if (isPhoneName(titleOf(c))) return I.user.replace('class="icon"', 'class="icon grp-ico"');
     return `<span>${esc(initialOf(c))}</span>`;
   };
-  const lastOf = (c) => c.msgs[c.msgs.length - 1] || { ts: 0, type: 'text', text: '' };
+  const lastOf = (c) => { const v = (typeof visibleMsgs === 'function') ? visibleMsgs(c) : (c.msgs || []); return v[v.length - 1] || { ts: 0, type: 'text', text: '' }; };
   const isAr = () => lang === 'ar';
   const arDigits = (v) => (isAr() ? String(v).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]) : String(v));
   const clock = (sec) => {
@@ -776,12 +776,62 @@
   }
 
   function tabbar(active) {
+    const s = load();
+    const unreadTotal = (s.chats || []).filter((c) => !flagOf(c.id, 'archive')).reduce((n, c) => n + unreadOf(c), 0);
+    const seen = statusSeen(); const meId = s.me.id || 'me';
+    const unseenStatus = STATUSES.some((d) => d.uid !== meId && d.items.length && (!seen[d.uid] || seen[d.uid] < d.items[d.items.length - 1].ts));
+    const missed = missedUnseen();
+    const badge = (n) => n ? `<span class="tab-badge">${n > 99 ? '99+' : arDigits(n)}</span>` : '';
     return `<div class="tabbar">
-      <button class="tab ${active === 'chats' ? 'on' : ''}" data-tab="chats">${I.chat}<span>${t('tabChats')}</span></button>
-      <button class="tab ${active === 'updates' ? 'on' : ''}" data-tab="updates">${I.updates}<span>${t('tabUpdates')}</span></button>
-      <button class="tab ${active === 'contacts' ? 'on' : ''}" data-tab="contacts">${I.users}<span>${t('tabNumbers')}</span></button>
-      <button class="tab ${active === 'settings' ? 'on' : ''}" data-tab="settings">${I.gear}<span>${t('tabSettings')}</span></button>
+      <button class="tab ${active === 'chats' ? 'on' : ''}" data-tab="chats"><span class="tab-ic">${I.chat}${badge(unreadTotal)}</span><span>${t('tabChats')}</span></button>
+      <button class="tab ${active === 'updates' ? 'on' : ''}" data-tab="updates"><span class="tab-ic">${I.updates}${unseenStatus ? '<span class="tab-dot"></span>' : ''}</span><span>${t('tabUpdates')}</span></button>
+      <button class="tab ${active === 'calls' ? 'on' : ''}" data-tab="calls"><span class="tab-ic">${I.handset}${badge(missed)}</span><span>${t('tabCalls')}</span></button>
+      <button class="tab ${active === 'contacts' ? 'on' : ''}" data-tab="contacts"><span class="tab-ic">${I.users}</span><span>${t('tabNumbers')}</span></button>
+      <button class="tab ${active === 'settings' ? 'on' : ''}" data-tab="settings"><span class="tab-ic">${I.gear}</span><span>${t('tabSettings')}</span></button>
     </div>`;
+  }
+
+  /* ---------------- Calls tab (WhatsApp iPhone) ---------------- */
+  function viewCalls() {
+    const list = callHistory();
+    const label = (x) => x.result === 'missed' ? t('missedCall')
+      : x.result === 'declined' ? t('declinedCall')
+      : x.result === 'cancelled' ? t('cancelledCall')
+      : x.result === 'noanswer' ? t('noAnswerCall')
+      : (x.dir === 'in' ? t('incomingCall') : t('outgoingCall'));
+    const rows = list.map((x) => {
+      const c = chatOf(x.chatId);
+      const name = c ? titleOf(c) : (x.name || t('noName'));
+      const missed = x.result === 'missed';
+      return `<div class="call-row" data-call-chat="${esc(x.chatId)}">
+        <div class="avatar ${c ? avatarOf(c) : 'g1'}">${c ? avInner(c) : `<span>${esc(String(name).charAt(0))}</span>`}</div>
+        <div class="call-meta">
+          <b class="${missed ? 'missed' : ''}">${esc(name)}</b>
+          <span><i class="call-dir ${missed ? 'missed' : ''}">${x.dir === 'in' ? '↙' : '↗'}</i> ${esc(label(x))}${x.dur ? ' · ' + clock(x.dur) : ''} · ${esc(shortTime(x.ts))} ${esc(timeOf(x.ts))}</span>
+        </div>
+        <button type="button" class="ico-btn call-back" data-call-back="audio" data-chat="${esc(x.chatId)}" aria-label="${t('callAudio')}">${I.handset}</button>
+        <button type="button" class="ico-btn call-back" data-call-back="video" data-chat="${esc(x.chatId)}" aria-label="${t('callVideo')}">${I.video}</button>
+      </div>`;
+    }).join('');
+    return `
+    <div class="list-head"><div class="row"><div class="brand"><h2>${t('callsTitle')}</h2></div>
+      <div class="acts">${list.length ? `<button type="button" class="ico-btn glass-btn" id="btnClearCalls" aria-label="${t('clearCallHistory')}">${I.trash}</button>` : ''}</div></div></div>
+    <div class="calls-body">
+      ${list.length ? rows : `<div class="empty"><div class="eico">${I.handset}</div><b>${t('noCalls')}</b><span>${t('noCallsHint')}</span></div>`}
+    </div>
+    ${tabbar('calls')}`;
+  }
+  function wireCalls() {
+    try { localStorage.setItem(callsSeenKey(), String(Date.now())); } catch (e) {}
+    $$('[data-tab]').forEach((b) => b.addEventListener('click', () => go('#/' + b.dataset.tab)));
+    $$('[data-call-back]').forEach((b) => b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (!chatOf(b.dataset.chat)) return toast(t('chatNotCreated'));
+      callStart(b.dataset.chat, b.dataset.callBack);
+    }));
+    $$('.call-row').forEach((r) => r.addEventListener('click', () => { if (chatOf(r.dataset.callChat)) go('#/chat/' + r.dataset.callChat); }));
+    const cc = $('#btnClearCalls');
+    if (cc) cc.addEventListener('click', () => { try { localStorage.removeItem(callHistKey()); } catch (e) {} toast(t('callHistoryCleared')); route(); });
   }
 
   function menuSheet() {
@@ -819,9 +869,10 @@
     _flagsCache=all; _flagsKey=flagsKey(); try { localStorage.setItem(flagsKey(), JSON.stringify(all)); } catch (e) {}
     route();
   };
+  const setFlagVal = (id, k, v) => { const all = chatFlags(); all[id] = all[id] || {}; all[id][k] = v; _flagsCache = all; _flagsKey = flagsKey(); try { localStorage.setItem(flagsKey(), JSON.stringify(all)); } catch (e) {} };
   const lastReadKey = () => 'qshilla.lastread.' + (String((load().me || {}).phone || '').replace(/\s+/g, '') || 'guest');
   const lastReadMap = () => { try { return JSON.parse(localStorage.getItem(lastReadKey()) || '{}') || {}; } catch (e) { return {}; } };
-  const unreadOf = (c) => { const lr = lastReadMap()[c.id] || 0; const n = (c.msgs || []).filter((m) => m.from !== 'me' && m.ts > lr).length; return n || (flagOf(c.id, 'unread') ? 1 : 0); };
+  const unreadOf = (c) => { const lr = lastReadMap()[c.id] || 0; const n = visibleMsgs(c).filter((m) => m.from !== 'me' && m.ts > lr).length; return n || (flagOf(c.id, 'unread') ? 1 : 0); };
   const markRead = (id) => { const map = lastReadMap(); map[id] = Date.now(); try { localStorage.setItem(lastReadKey(), JSON.stringify(map)); } catch (e) {} const all = chatFlags(); if (all[id] && all[id].unread) { all[id].unread = false; _flagsCache = all; try { localStorage.setItem(flagsKey(), JSON.stringify(all)); } catch (e) {} } };
 
   /* ---------------- Read receipts (الصحين) ----------------
@@ -921,6 +972,181 @@
     if (m) markReceipt(decodeURIComponent(m[1]), true);
   });
 
+
+  /* ---------------- Presence, typing, reactions, call history (v112) ----------------
+     Presence/typing ride a broadcast channel (heartbeat every 20s).
+     "Last seen" is the last heartbeat actually seen on this device --
+     never a fake fixed string. Reactions publish like receipts:
+     reactions/<uid>.json in the media bucket + a live broadcast. */
+  let PRESENCE = {};           // uid -> {at, typingChat, typingAt, showOnline}
+  let presenceChan = null, presenceTimer = null, lastTypingSent = 0, lastTypingChat = '';
+  const lastSeenKey = () => 'qshilla.lastseen.' + (String((load().me || {}).phone || '').replace(/\s+/g, '') || 'guest');
+  const lastSeenMap = () => { try { return JSON.parse(localStorage.getItem(lastSeenKey()) || '{}') || {}; } catch (e) { return {}; } };
+  const isOnline = (uid) => { const p = PRESENCE[uid]; return !!(p && p.showOnline && Date.now() - p.at < 50000); };
+  const typingUidIn = (c) => (c.members || []).find((uid) => { const p = PRESENCE[uid]; return p && p.typingChat === c.id && Date.now() - (p.typingAt || 0) < 7000; }) || '';
+  function lastSeenText(uid) {
+    const ts = lastSeenMap()[uid] || 0;
+    if (!ts) return '';
+    const d = new Date(ts), n = new Date();
+    const day = d.toDateString() === n.toDateString() ? t('today')
+      : (d.toDateString() === new Date(n.getTime() - DAY).toDateString() ? t('yesterday') : dayLabel(ts));
+    return t('lastSeenAt') + ' ' + day + ' ' + timeOf(ts);
+  }
+  function peerStatusText(c) {
+    if (c.type === 'self') return t('selfSub');
+    const tu = typingUidIn(c);
+    if (tu) return c.type === 'group' ? (personName(load().users[tu]).split(' ')[0] + ' ' + t('typing')) : t('typing');
+    if (c.type === 'group') return t('members').replace('{0}', c.members.length + 1);
+    const uid = c.members[0];
+    if (isOnline(uid)) return t('online');
+    const ls = lastSeenText(uid);
+    if (ls) return ls;
+    const u = load().users[uid] || {};
+    return u.phone ? String(u.phone) : '';
+  }
+  function sendPresence(typingChat) {
+    if (!LIVE || !presenceChan || !state || !state.me || !state.me.id) return;
+    try {
+      presenceChan.send({ type: 'broadcast', event: 'pres', payload: {
+        uid: state.me.id, at: Date.now(),
+        typingChat: typingChat || '', typingAt: typingChat ? Date.now() : 0,
+        showOnline: prefs().lastSeen !== 'nobody' && !document.hidden
+      } });
+    } catch (e) {}
+  }
+  function notifyTyping(chatId) {
+    const now = Date.now();
+    if (lastTypingChat === chatId && now - lastTypingSent < 2500) return;
+    lastTypingChat = chatId; lastTypingSent = now;
+    sendPresence(chatId);
+  }
+  function subscribePresence() {
+    if (!LIVE || !sb || presenceChan) return;
+    try {
+      presenceChan = sb.channel('presence-v1', { config: { broadcast: { self: false } } });
+      presenceChan.on('broadcast', { event: 'pres' }, (msg) => {
+        const d = msg.payload || {};
+        if (!d.uid || !state || d.uid === (state.me || {}).id) return;
+        const prev = PRESENCE[d.uid] || {};
+        const wasTyping = prev.typingChat || '';
+        PRESENCE[d.uid] = { at: d.at || Date.now(), typingChat: d.typingChat || '', typingAt: d.typingAt || 0, showOnline: d.showOnline !== false };
+        if (d.showOnline !== false) {
+          try { const m = lastSeenMap(); m[d.uid] = Math.max(m[d.uid] || 0, d.at || Date.now()); localStorage.setItem(lastSeenKey(), JSON.stringify(m)); } catch (e) {}
+        }
+        const h = location.hash || '';
+        const typingChanged = wasTyping !== (d.typingChat || '');
+        if (typingChanged && (h.startsWith('#/chat/') || h.startsWith('#/chats')) && !window.__qRecording) route();
+        else if (h.startsWith('#/chat/')) {
+          const c = chatOf(decodeURIComponent(h.slice(7)));
+          const st = document.querySelector('.conv-head .st');
+          if (c && st) st.textContent = peerStatusText(c);
+        }
+      }).subscribe((status) => { if (status === 'SUBSCRIBED') sendPresence(''); });
+      clearInterval(presenceTimer);
+      presenceTimer = setInterval(() => sendPresence(''), 20000);
+      document.addEventListener('visibilitychange', () => sendPresence(''));
+    } catch (e) { presenceChan = null; }
+  }
+
+  /* Reactions: one emoji per person per message, WhatsApp style. */
+  let REACTIONS = {};          // msgId -> {uid: emoji}
+  let reactionChan = null, reactionTimer = null;
+  const myReactionsKey = () => 'qshilla.myreactions.' + ((state && state.me && state.me.id) || 'guest');
+  const myReactions = () => { try { return JSON.parse(localStorage.getItem(myReactionsKey()) || '{}') || {}; } catch (e) { return {}; } };
+  function applyReaction(uid, msgId, emoji) {
+    if (!msgId || !uid) return;
+    REACTIONS[msgId] = REACTIONS[msgId] || {};
+    if (emoji) REACTIONS[msgId][uid] = emoji; else delete REACTIONS[msgId][uid];
+    if (!Object.keys(REACTIONS[msgId]).length) delete REACTIONS[msgId];
+  }
+  function publishReactions() {
+    if (!LIVE || !sb || !state || !state.me || !state.me.id) return;
+    clearTimeout(reactionTimer);
+    reactionTimer = setTimeout(async () => {
+      const uid = state.me.id, doc = { uid, reactions: myReactions(), at: Date.now() };
+      try { if (reactionChan) reactionChan.send({ type: 'broadcast', event: 'react', payload: doc }); } catch (e) {}
+      try {
+        const blob = new Blob([JSON.stringify(doc)], { type: 'application/json' });
+        await sb.storage.from('media').upload('reactions/' + uid + '.json', blob, { contentType: 'application/json', upsert: true, cacheControl: '0' });
+      } catch (e) {}
+    }, 300);
+  }
+  function setMyReaction(msgId, emoji) {
+    const uid = (state && state.me && state.me.id) || 'me';
+    const mine = myReactions();
+    const next = mine[msgId] === emoji ? '' : emoji;
+    if (next) mine[msgId] = next; else delete mine[msgId];
+    try { localStorage.setItem(myReactionsKey(), JSON.stringify(mine)); } catch (e) {}
+    applyReaction(uid, msgId, next);
+    publishReactions();
+    route();
+  }
+  async function loadReactions() {
+    const uid = state && state.me && state.me.id;
+    if (uid) { const mine = myReactions(); Object.keys(mine).forEach((mid) => applyReaction(uid, mid, mine[mid])); }
+    if (!LIVE || !state) return;
+    const ids = new Set();
+    (state.chats || []).forEach((c) => (c.members || []).forEach((id) => { if (id && id !== uid) ids.add(id); }));
+    await Promise.all(Array.from(ids).slice(0, 60).map(async (u) => {
+      try {
+        const r = await fetch(CFG.url + '/storage/v1/object/public/media/reactions/' + encodeURIComponent(u) + '.json?t=' + Date.now(), { cache: 'no-store' });
+        if (r.ok) { const d = await r.json(); if (d && d.uid === u) Object.keys(d.reactions || {}).forEach((mid) => applyReaction(u, mid, d.reactions[mid])); }
+      } catch (e) {}
+    }));
+  }
+  function subscribeReactions() {
+    if (!LIVE || !sb || reactionChan) return;
+    try {
+      reactionChan = sb.channel('reactions-v1', { config: { broadcast: { self: false } } });
+      reactionChan.on('broadcast', { event: 'react' }, (msg) => {
+        const d = msg.payload || {};
+        if (!d.uid || !state || d.uid === (state.me || {}).id) return;
+        Object.keys(REACTIONS).forEach((mid) => { if (REACTIONS[mid][d.uid] && !(d.reactions || {})[mid]) applyReaction(d.uid, mid, ''); });
+        Object.keys(d.reactions || {}).forEach((mid) => applyReaction(d.uid, mid, d.reactions[mid]));
+        if ((location.hash || '').startsWith('#/chat/') && !window.__qRecording) route();
+      }).subscribe();
+    } catch (e) { reactionChan = null; }
+  }
+  const reactHtml = (m) => {
+    const r = REACTIONS[m.id];
+    if (!r) return '';
+    const emojis = Object.values(r);
+    if (!emojis.length) return '';
+    const uniq = Array.from(new Set(emojis)).slice(0, 3).join('');
+    return `<span class="react-badge">${uniq}${emojis.length > 1 ? '<small>' + arDigits(emojis.length) + '</small>' : ''}</span>`;
+  };
+
+  /* Call history, saved on this device per account (WhatsApp Calls tab). */
+  const callHistKey = () => 'qshilla.callhist.' + (String((load().me || {}).phone || '').replace(/\s+/g, '') || 'guest');
+  const callHistory = () => { try { return JSON.parse(localStorage.getItem(callHistKey()) || '[]') || []; } catch (e) { return []; } };
+  function logCallHistory(entry) {
+    try {
+      const list = callHistory();
+      list.unshift(entry);
+      localStorage.setItem(callHistKey(), JSON.stringify(list.slice(0, 100)));
+    } catch (e) {}
+  }
+  const callsSeenKey = () => 'qshilla.callsseen.' + (String((load().me || {}).phone || '').replace(/\s+/g, '') || 'guest');
+  const missedUnseen = () => {
+    let seen = 0; try { seen = Number(localStorage.getItem(callsSeenKey()) || 0); } catch (e) {}
+    return callHistory().filter((x) => x.result === 'missed' && x.ts > seen).length;
+  };
+
+  /* Delete-for-me + clear chat (local, like WhatsApp). */
+  const deletedKey = () => 'qshilla.deletedforme.' + (String((load().me || {}).phone || '').replace(/\s+/g, '') || 'guest');
+  const deletedSet = () => { try { return new Set(JSON.parse(localStorage.getItem(deletedKey()) || '[]')); } catch (e) { return new Set(); } };
+  function deleteForMe(msgId) {
+    const set = deletedSet(); set.add(msgId);
+    try { localStorage.setItem(deletedKey(), JSON.stringify(Array.from(set).slice(-2000))); } catch (e) {}
+    route();
+  }
+  const clearedAtOf = (id) => { const f = chatFlags()[id] || {}; return Number(f.clearedAt || 0); };
+  const visibleMsgs = (c) => { const del = deletedSet(); const ca = clearedAtOf(c.id); return (c.msgs || []).filter((m) => !del.has(m.id) && (m.ts || 0) > ca); };
+  const linkify = (text) => esc(text).replace(/(https?:\/\/[^\s<]+|www\.[^\s<]+)/g, (u) => {
+    const href = u.startsWith('www.') ? 'https://' + u : u;
+    return `<a class="msg-link" href="${href}" target="_blank" rel="noopener" dir="ltr">${u}</a>`;
+  });
+
   const starredKey = () => 'qshilla.starred.' + (String((load().me || {}).phone || '').replace(/\s+/g, '') || 'guest');
   const starredSet = () => { try { return new Set(JSON.parse(localStorage.getItem(starredKey()) || '[]')); } catch (e) { return new Set(); } };
   function chatRowSheet(id) {
@@ -934,7 +1160,8 @@
       <button class="menu-row" data-cf="pin">${I.pin}<span>${pin ? t('unpin') : t('pin')}</span></button>
       <button class="menu-row" data-cf="mute">${I_MUTE}<span>${mute ? t('unmute') : t('mute')}</span></button>
       <button class="menu-row" data-cf="unread">${I.chat}<span>${t('markUnread')}</span></button>
-      <button class="menu-row danger" data-cf="archive">${I.file}<span>${t('archive')}</span></button>
+      <button class="menu-row" data-cf="archive">${I.archive}<span>${t('archive')}</span></button>
+      <button class="menu-row danger" data-cf="delete">${I.trash}<span>${t('deleteChat')}</span></button>
     </div>`;
     app.appendChild(w);
     w.addEventListener('click', (e) => {
@@ -946,6 +1173,7 @@
       if (k === 'pin') { setFlag(id, 'pin', !pin); toast(pin ? t('unpinned') : t('pinned')); }
       else if (k === 'mute') { setFlag(id, 'mute', !mute); toast(mute ? t('unmuted') : t('muted')); }
       else if (k === 'unread') { setFlag(id, 'unread', true); toast(t('markedUnread')); }
+      else if (k === 'delete') { setFlagVal(id, 'clearedAt', Date.now()); setFlag(id, 'archive', true); toast(t('chatDeleted')); }
       else { setFlag(id, 'archive', true); toast(t('archived')); }
     });
   }
@@ -987,14 +1215,19 @@
     w.className = 'sheet-wrap';
     w.innerHTML = `<div class="sheet">
       <div class="grab"></div>
+      <div class="react-row" aria-label="${t('react')}">${['❤️','👍','😂','😮','😢','🙏'].map((e) => `<button type="button" class="react-btn" data-react="${e}">${e}</button>`).join('')}</div>
       <button class="menu-row" data-ms="reply">${I.back}<span>${t('reply')}</span></button>
+      <button class="menu-row" data-ms="forward">${I.share}<span>${t('forward')}</span></button>
       <button class="menu-row" data-ms="copy">${I.file}<span>${t('copy')}</span></button>
       <button class="menu-row" data-ms="star">${I.star}<span>${t('star')}</span></button>
-      ${m.from === 'me' ? `<button class="menu-row danger" data-ms="del">${I.x}<span>${t('delMsg')}</span></button>` : ''}
+      <button class="menu-row" data-ms="delme">${I.trash}<span>${t('deleteForMe')}</span></button>
+      ${m.from === 'me' ? `<button class="menu-row danger" data-ms="del">${I.x}<span>${t('deleteForEveryone')}</span></button>` : ''}
     </div>`;
     app.appendChild(w);
     w.addEventListener('click', async (e) => {
       if (e.target === w) { w.remove(); return; }
+      const rb = e.target.closest('[data-react]');
+      if (rb) { w.remove(); setMyReaction(m.id, rb.dataset.react); return; }
       const b = e.target.closest('[data-ms]');
       if (!b) return;
       const a = b.dataset.ms;
@@ -1006,18 +1239,97 @@
           text: m.text || (m.type === 'image' ? t('photo') : t('voice')),
           name: m.from === 'me' ? t('you') : (personName((load().users || {})[m.from]) || '')
         };
-        if (replyTo && replyTo.chatId !== id) replyTo = null;
-    paintReply();
-    const eb = document.getElementById('btnEarlier'); if (eb) eb.addEventListener('click', () => { window.__msgLimit = window.__msgLimit || {}; window.__msgLimit[id] = (window.__msgLimit[id] || 120) + 120; route(); });
+        paintReply();
         const tx = $('#txt');
         if (tx) tx.focus();
       } else if (a === 'copy') {
         try { await navigator.clipboard.writeText(m.text || m.cap || m.src || ''); toast(t('copied')); }
         catch (err) { toast(t('copyFailed')); }
       } else if (a === 'star') { const set = starredSet(); set.has(m.id) ? set.delete(m.id) : set.add(m.id); try { localStorage.setItem(starredKey(), JSON.stringify(Array.from(set))); } catch (e) {} toast(t('starred')); route();
+      } else if (a === 'forward') {
+        forwardSheet(m);
+      } else if (a === 'delme') {
+        deleteForMe(m.id);
       } else if (a === 'del') {
         await deleteMsg(hit.chat.id, m.id);
       }
+    });
+  }
+
+
+  function forwardSheet(m) {
+    document.querySelectorAll('.sheet-wrap').forEach((x) => x.remove());
+    const s = load();
+    const chats = (s.chats || []).filter((c) => !flagOf(c.id, 'archive'));
+    const w = document.createElement('div'); w.className = 'sheet-wrap';
+    w.innerHTML = `<div class="sheet"><div class="grab"></div><h3>${t('forward')}</h3>
+      <div class="forward-list">${chats.map((c) => `
+        <button type="button" class="menu-row" data-fwd="${esc(c.id)}">
+          <span class="avatar sm ${avatarOf(c)}">${avInner(c)}</span><span>${esc(titleOf(c))}</span>
+        </button>`).join('') || `<p class="hint">${t('noChats')}</p>`}</div></div>`;
+    document.body.appendChild(w);
+    w.addEventListener('click', async (e) => {
+      if (e.target === w) { w.remove(); return; }
+      const b = e.target.closest('[data-fwd]'); if (!b) return;
+      const target = b.dataset.fwd; w.remove();
+      const msg = { from: 'me', type: m.type, text: m.text || '', cap: m.cap || '', dur: m.dur || 0 };
+      try {
+        if ((m.type === 'image' || m.type === 'file') && m.src) {
+          const blob = await (await fetch(m.src)).blob();
+          msg.dataUrl = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(blob); });
+          msg.mime = blob.type || '';
+        }
+        if (m.type === 'voice' && m.src) { msg.blob = await (await fetch(m.src)).blob(); msg.mime = msg.blob.type || 'audio/webm'; }
+      } catch (err) { return toast(t('msgFailed')); }
+      if (LIVE) { const ok = await liveSend(target, msg); toast(ok ? t('forwarded') : t('msgFailed')); }
+      else { const c = chatOf(target); if (c) { msg.id = 'm' + Date.now(); msg.ts = Date.now(); c.msgs.push(msg); persist(); } toast(t('forwarded')); route(); }
+    });
+  }
+
+  function chatInfoSheet(id) {
+    const c = chatOf(id); if (!c) return;
+    document.querySelectorAll('.sheet-wrap').forEach((x) => x.remove());
+    const s = load();
+    const isGroup = c.type === 'group';
+    const peer = isGroup ? null : (s.users[c.members[0]] || {});
+    const members = isGroup ? (c.members || []).map((uid) => {
+      const u = s.users[uid] || { name: t('noName') };
+      return `<div class="info-member"><span class="avatar sm ${u.g || 'g1'}">${avaHtml(String(personName(u)).charAt(0), avaPublic(u.avatar || ''))}</span>
+        <span class="info-meta"><b>${esc(personName(u))}</b><small dir="ltr">${esc(u.phone || '')}</small></span>
+        ${isOnline(uid) ? `<span class="info-online">${t('online')}</span>` : ''}</div>`;
+    }).join('') : '';
+    const muted = flagOf(id, 'mute');
+    const w = document.createElement('div'); w.className = 'sheet-wrap';
+    w.innerHTML = `<div class="sheet info-sheet"><div class="grab"></div>
+      <div class="info-head">
+        <span class="avatar lg ${avatarOf(c)}">${avInner(c)}</span>
+        <b>${esc(titleOf(c))}</b>
+        <span>${esc(isGroup ? t('members').replace('{0}', c.members.length + 1) : peerStatusText(c))}</span>
+        ${!isGroup && peer.phone ? `<span dir="ltr">${esc(peer.phone)}</span>` : ''}
+      </div>
+      ${c.type !== 'self' ? `<div class="info-actions">
+        <button type="button" data-info="audio">${I.handset}<span>${t('callAudio')}</span></button>
+        <button type="button" data-info="video">${I.video}<span>${t('callVideo')}</span></button>
+        <button type="button" data-info="search">${I.search}<span>${t('search')}</span></button>
+      </div>` : ''}
+      ${isGroup ? `<h3 class="info-title">${t('membersList')}</h3><div class="info-members">${members}</div>` : ''}
+      <button type="button" class="menu-row" data-info="mute">${I_MUTE}<span>${muted ? t('unmute') : t('mute')}</span></button>
+      <button type="button" class="menu-row" data-info="wall">${I.img}<span>${t('wallpaper')}</span></button>
+      <button type="button" class="menu-row" data-info="clear">${I.trash}<span>${t('clearChat')}</span></button>
+      <button type="button" class="menu-row danger" data-info="delete">${I.x}<span>${t('deleteChat')}</span></button>
+    </div>`;
+    document.body.appendChild(w);
+    w.addEventListener('click', (e) => {
+      if (e.target === w) { w.remove(); return; }
+      const b = e.target.closest('[data-info]'); if (!b) return;
+      const a = b.dataset.info; w.remove();
+      if (a === 'audio') callStart(id, 'audio');
+      else if (a === 'video') callStart(id, 'video');
+      else if (a === 'search') { const bs = document.getElementById('btnChatSearch'); if (bs) bs.click(); }
+      else if (a === 'mute') { setFlag(id, 'mute', !muted); toast(muted ? t('unmuted') : t('muted')); }
+      else if (a === 'wall') go('#/wall');
+      else if (a === 'clear') { setFlagVal(id, 'clearedAt', Date.now()); toast(t('chatCleared')); route(); }
+      else if (a === 'delete') { setFlagVal(id, 'clearedAt', Date.now()); setFlag(id, 'archive', true); toast(t('chatDeleted')); go('#/chats'); }
     });
   }
 
@@ -1046,9 +1358,23 @@
     const app = $('#app');
     const w = document.createElement('div');
     w.className = 'photo-view';
-    w.innerHTML = `<img src="${esc(url)}" alt=""><button class="pv-close" aria-label="${t('close')}">${I.x}</button>`;
+    w.innerHTML = `<img src="${esc(url)}" alt="">
+      <div class="pv-bar">
+        <button class="pv-btn" id="pvShare" aria-label="${t('sharePhoto')}">${I.share}<span>${t('sharePhoto')}</span></button>
+        <a class="pv-btn" id="pvSave" href="${esc(url)}" download="qshilla-photo.jpg" target="_blank" rel="noopener" aria-label="${t('savePhoto')}">${I.download}<span>${t('savePhoto')}</span></a>
+        <button class="pv-close" aria-label="${t('close')}">${I.x}</button>
+      </div>`;
     app.appendChild(w);
-    w.addEventListener('click', () => w.remove());
+    w.addEventListener('click', (e) => { if (!e.target.closest('.pv-bar')) w.remove(); });
+    const pvClose = w.querySelector('.pv-close'); if (pvClose) pvClose.addEventListener('click', () => w.remove());
+    const pvShare = w.querySelector('#pvShare');
+    if (pvShare) pvShare.addEventListener('click', async () => {
+      try {
+        if (window.QContacts && window.QContacts.share) window.QContacts.share(url);
+        else if (navigator.share) await navigator.share({ url });
+        else { await navigator.clipboard.writeText(url); toast(t('linkCopied')); }
+      } catch (e) {}
+    });
   }
 
   function avatarSheet() {
@@ -1317,7 +1643,7 @@
           <button class="menu-row set-row" id="goUnarchive"><span class="set-ico tone-grey">${I.archive}</span><span class="set-meta"><b>${t('showArchived')}</b></span><span class="sp-chev">${I.chev}</span></button>
         </div>
         <div class="card set-card"><button class="menu-row set-row danger" id="doLogout"><span class="set-ico tone-red">${I.lock}</span><span class="set-meta"><b>${t('logout')}</b></span></button></div>
-        <p class="hint center">Q Shilla — ${t('version')} 1.1.8</p>
+        <p class="hint center">Q Shilla — ${t('version')} 1.1.9</p>
       </div>${tabbar('settings')}`;
   }
   function viewLists(){const chats=load().chats||[];const un=chats.filter(c=>unreadOf(c)).length;const gr=chats.filter(c=>c.type==='group').length;const ar=chats.filter(c=>flagOf(c.id,'archive')).length;
@@ -1336,7 +1662,7 @@
     ${chats.map(c=>`<label class="menu-row"><input type="checkbox" class="bc-pick" value="${esc(c.id)}"><span>${esc(titleOf(c))}</span></label>`).join('')}
     </div><textarea id="bcText" class="input" rows="3" placeholder="${t('typeMsg')}"></textarea>
     <button class="btn" id="bcSend">${t('send')}</button></div>`+tabbar('settings');}
-  function viewLinked(){return subHead(t('linkedDevices'))+`<div class="pad settings-pad"><div class="card"><h3>${t('thisDevice')}</h3><p class="hint">Q Shilla 1.1.8 · ${esc(navigator.userAgent.includes('QShillaApp')?'Android':'Web')}</p></div></div>`+tabbar('settings');}
+  function viewLinked(){return subHead(t('linkedDevices'))+`<div class="pad settings-pad"><div class="card"><h3>${t('thisDevice')}</h3><p class="hint">Q Shilla 1.1.9 · ${esc(navigator.userAgent.includes('QShillaApp')?'Android':'Web')}</p></div></div>`+tabbar('settings');}
   function viewAccount(){const me=meProfile();
     return subHead(t('account'))+`<div class="pad settings-pad"><div class="card set-card">
     ${setRow('goProfile2',I.user,t('profile'),esc(me.name||''),'tone-blue')}
@@ -1376,7 +1702,7 @@
     <button class="btn" id="savePin">${t('save')}</button>
     ${p.lockHash?`<button class="btn ghost danger-btn" id="removePin" style="margin-top:10px">${t('removePin')}</button>`:''}</div>
     <div class="card set-card"><div class="set-choice"><b>${t('lockAfter')}</b><div class="seg seg-wrap">${times.map(o=>`<button class="${Number(p.lockAfter)===o[0]?'on':''}" data-choice="lockAfter:${o[0]}">${o[1]}</button>`).join('')}</div></div></div></div>`+tabbar('settings');}
-  function viewHelp(){return subHead(t('help'))+`<div class="pad settings-pad"><div class="card"><h3>Q Shilla</h3><p class="hint">${t('helpBody')}</p><p class="hint">${t('version')} 1.1.8</p><button class="btn" id="goInvite2">${t('inviteFriend')}</button></div></div>`+tabbar('settings');}
+  function viewHelp(){return subHead(t('help'))+`<div class="pad settings-pad"><div class="card"><h3>Q Shilla</h3><p class="hint">${t('helpBody')}</p><p class="hint">${t('version')} 1.1.9</p><button class="btn" id="goInvite2">${t('inviteFriend')}</button></div></div>`+tabbar('settings');}
   function viewLock(){return `<div class="lock-screen"><img class="auth-icon" src="icons/emerald512.png" alt=""><h2>${t('appLocked')}</h2><p>${t('enterPin')}</p><input id="unlockPin" class="input pin-input" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN"><button class="btn" id="unlockBtn">${t('unlock')}</button></div>`;}
   function wireSubSettings(){
     $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>go('#/'+b.dataset.tab)));
@@ -1765,6 +2091,7 @@
     CALL.timeout = setTimeout(() => {
       if (seq !== CALL.callSeq || CALL.startedAt || !CALL.role) return;
       const chatId = CALL.chatId;
+      CALL.endReason = CALL.role === 'callee' ? 'missed' : 'noanswer';
       if (chatId) callSend({ t: CALL.role === 'callee' ? 'decline' : 'hangup' }, chatId);
       callRender('ended', { name: CALL.peerName, label: t('callNoAnswer'), video: CALL.kind === 'video' });
       scheduleCallHide(1800);
@@ -1785,6 +2112,7 @@
     if (!c || c.type !== 'dm') return toast(t('callOnlyDm'));
     CALL.chatId = chatId; CALL.ch = callChannel(chatId);
     CALL.role = 'caller'; CALL.kind = kind || 'audio'; CALL.peerName = titleOf(c);
+    CALL.histId = 'h' + Date.now(); CALL.histDir = 'out'; CALL.histTs = Date.now(); CALL.endReason = '';
     CALL.peerAvatar = callPeerAvatar(c);
     CALL.muted = false; CALL.speaker = false; CALL.videoOff = false;
     CALL.startedAt = 0; CALL.pendingIce = [];
@@ -1860,7 +2188,8 @@
         return;
       }
       CALL.chatId = chatId; CALL.ch = callChannel(chatId);
-      CALL.role = 'callee'; CALL.kind = msg.kind || 'audio'; CALL.pendingOffer = msg.sdp; CALL.pendingIce = (CALL.preIce && CALL.preIce[chatId]) || []; if (CALL.preIce) delete CALL.preIce[chatId];
+      CALL.role = 'callee'; CALL.kind = msg.kind || 'audio'; CALL.pendingOffer = msg.sdp;
+      CALL.histId = 'h' + Date.now(); CALL.histDir = 'in'; CALL.histTs = Date.now(); CALL.endReason = ''; CALL.pendingIce = (CALL.preIce && CALL.preIce[chatId]) || []; if (CALL.preIce) delete CALL.preIce[chatId];
       const c = chatOf(chatId);
       CALL.peerName = c ? titleOf(c) : t('call');
       CALL.peerAvatar = callPeerAvatar(c);
@@ -1900,6 +2229,7 @@
       return;
     }
     if (msg.t === 'hangup' || msg.t === 'decline') {
+      if (!CALL.startedAt) CALL.endReason = msg.t === 'decline' ? 'declined' : (CALL.role === 'callee' ? 'missed' : 'cancelled');
       const label = msg.t === 'decline' ? t('callDeclined') : t('callEnded');
       stopRing();
       if (CALL.pc || CALL.role) {
@@ -2002,6 +2332,7 @@
   }
 
   function callHangup(decline) {
+    if (!CALL.startedAt) CALL.endReason = decline ? 'declined' : (CALL.role === 'callee' ? 'missed' : 'cancelled');
     const chatId = CALL.chatId;
     CALL.callSeq += 1;
     if (chatId) callSend({ t: decline ? 'decline' : 'hangup' }, chatId);
@@ -2012,6 +2343,16 @@
   }
 
   function callTeardown() {
+    if (CALL.histId) {
+      const dur = CALL.startedAt ? Math.max(1, Math.round((Date.now() - CALL.startedAt) / 1000)) : 0;
+      logCallHistory({
+        id: CALL.histId, chatId: CALL.chatId, name: CALL.peerName || '',
+        kind: CALL.kind, dir: CALL.histDir || (CALL.role === 'callee' ? 'in' : 'out'),
+        result: CALL.startedAt ? 'answered' : (CALL.endReason || (CALL.role === 'callee' ? 'missed' : 'cancelled')),
+        ts: CALL.histTs || Date.now(), dur
+      });
+      CALL.histId = null; CALL.endReason = '';
+    }
     clearInterval(CALL.timer);
     clearInterval(CALL.offerTimer); CALL.offerTimer = null;
     clearTimeout(CALL.timeout); CALL.timeout = null;
@@ -2139,8 +2480,24 @@
         <span class="status-vmeta"><b>${esc(uid===s.me.id?t('myStatus'):(u.name||d.name||''))}</b><span>${shortTime(item.ts)} · ${timeOf(item.ts)}</span></span>
         <button class="ico-btn" id="statusClose" aria-label="${t('close')||'Close'}">${I.x}</button></div>
         ${item.type==='image' ? `<img class="status-vimg" src="${esc(item.src||'')}" alt="">${item.text?`<p class="status-vcap">${esc(item.text)}</p>`:''}` : `<div class="status-vtext" style="background:${/^#[0-9a-fA-F]{6}$/.test(item.bg||'') ? item.bg : '#008069'}"><p>${esc(item.text||'')}</p></div>`}
-        <button class="status-nav prev" id="statusPrev" aria-label="Previous"></button><button class="status-nav next" id="statusNext" aria-label="Next"></button>`;
+        <button class="status-nav prev" id="statusPrev" aria-label="Previous"></button><button class="status-nav next" id="statusNext" aria-label="Next"></button>
+        ${uid !== s.me.id ? `<div class="status-reply"><input id="statusReplyInput" placeholder="${t('statusReply')}" autocomplete="off"><button type="button" id="statusReplySend" aria-label="${t('send')}">${I.send}</button></div>` : ''}`;
       $('#statusClose',w).addEventListener('click',close);
+      const sri = $('#statusReplyInput', w), srs = $('#statusReplySend', w);
+      if (sri) { sri.addEventListener('focus', () => clearTimeout(timer)); sri.addEventListener('keydown', (e) => { if (e.key === 'Enter' && srs) srs.click(); }); }
+      if (srs) srs.addEventListener('click', async () => {
+        const v = (sri.value || '').trim(); if (!v) return;
+        srs.disabled = true;
+        try {
+          const dm = await sb.rpc('dm_with', { p_other: uid });
+          if (dm.error) throw dm.error;
+          const ok = await liveSend(dm.data, { from: 'me', type: 'text', text: v, reply: { text: item.type === 'image' ? t('photo') : (item.text || ''), name: t('status') } });
+          toast(ok ? t('replySent') : t('msgFailed'));
+          if (ok) close();
+        } catch (err) { toast(t('msgFailed')); srs.disabled = false; }
+      });
+      w.onpointerdown = (e) => { if (!e.target.closest('.status-reply')) clearTimeout(timer); };
+      w.onpointerup = () => { clearTimeout(timer); timer = setTimeout(() => { idx++; render(); }, 5000); };
       $('#statusPrev',w).addEventListener('click',()=>{idx=Math.max(0,idx-1);render();});
       $('#statusNext',w).addEventListener('click',()=>{idx++;render();});
       clearTimeout(timer); timer=setTimeout(()=>{idx++;render();},5000);
@@ -2183,13 +2540,14 @@
         const mine = l && l.from === 'me';
         return `
         <div class="chat-item ${unreadOf(c) ? 'unread' : ''}" data-open="${c.id}" data-cid="${c.id}" data-type="${c.type}" data-unread="${unreadOf(c) ? 1 : 0}">
-          <div class="avatar ${avatarOf(c)}">${avInner(c)}${c.type === 'dm' && (load().users[c.members[0]] || {}).on ? '<i class="dot"></i>' : ''}</div>
+          <div class="avatar ${avatarOf(c)}">${avInner(c)}${c.type === 'dm' && isOnline(c.members[0]) ? '<i class="dot"></i>' : ''}</div>
           <div class="body">
             <div class="top"><span class="nm">${esc(titleOf(c))}${flagOf(c.id, 'pin') ? `<span class="cflag">${I.pin}</span>` : ''}</span><span class="tm">${flagOf(c.id, 'mute') ? `<span class="cflag">${I_MUTE}</span>` : ''}${l && l.ts ? shortTime(l.ts) : ''}</span></div>
             <div class="last">
+              ${typingUidIn(c) ? `<span class="typing-now">${esc(c.type === 'group' ? personName(load().users[typingUidIn(c)]).split(' ')[0] + ' ' + t('typing') : t('typing'))}</span>` : `
               ${mine && l.ts ? tickHtml(c, l, false) : ''}
               ${c.type === 'group' && !mine && l ? `<em>${esc(personName(load().users[l.from]).split(' ')[0])}:</em>` : ''}
-              <span>${esc(l.ts ? preview(l) : t('sayHi'))}</span>
+              <span>${esc(l.ts ? preview(l) : t('sayHi'))}</span>`}
             </div>
           </div>
           ${unreadOf(c) ? `<span class="badge">${unreadOf(c)}</span>` : ''}
@@ -2231,25 +2589,31 @@
     const c = chatOf(id);
     if (!c) return `<div class="pad"><div class="card"><p class="hint">${t('preparingChat')}</p><button class="btn" data-nav="#/chats">${t('back')}</button></div></div>`;
     const s = load();
-    const allMsgs = c.msgs || []; const limit = window.__msgLimit && window.__msgLimit[id] ? window.__msgLimit[id] : 120; const msgs = allMsgs.slice(-limit); const hasEarlier = allMsgs.length > msgs.length;
+    const allMsgs = visibleMsgs(c); const limit = window.__msgLimit && window.__msgLimit[id] ? window.__msgLimit[id] : 120; const msgs = allMsgs.slice(-limit); const hasEarlier = allMsgs.length > msgs.length;
     let lastDay = '';
+    const lrMark = (window.__unreadMark && window.__unreadMark[id]) || lastReadMap()[id] || 0;
+    if (!window.__unreadMark) window.__unreadMark = {};
+    if (!window.__unreadMark[id]) window.__unreadMark[id] = lrMark;
+    let unreadShown = false;
     const body = msgs.map((m, i) => {
       const out = m.from === 'me';
       const day = dayLabel(m.ts);
       let dayHtml = '';
       if (day !== lastDay) { lastDay = day; dayHtml = `<div class="day">${esc(day)}</div>`; }
+      let unreadHtml = '';
+      if (!unreadShown && !out && lrMark && m.ts > lrMark) { unreadShown = true; unreadHtml = `<div class="unread-div"><span>${t('unreadMsgs')}</span></div>`; }
       const sender = !out && c.type === 'group' ? `<span class="sender">${esc(personName((s.users || {})[m.from]).split(' ')[0])}</span>` : ''; const quoteHtml = m.reply ? `<div class="quote"><b>${esc(m.reply.name || '')}</b><span>${esc(m.reply.text || '')}</span></div>` : ''; const starHtml = starredSet().has(m.id) ? '<span class="star-mark">★</span>' : '';
       const meta = `<div class="meta"><span>${timeOf(m.ts)}</span>${out ? tickHtml(c, m, true) : ''}</div>`;
       if (m.type === 'image') {
-        return dayHtml + `<div class="bubble ${out ? 'out' : 'in'} img" data-mid="${esc(m.id)}">${sender}${quoteHtml}<img src="${esc(m.src)}" alt="${t('photo')}" loading="lazy" decoding="async">${m.cap ? `<div class="cap">${esc(m.cap)}</div>` : ''}${starHtml}${meta}</div>`;
+        return dayHtml + unreadHtml + `<div class="bubble ${out ? 'out' : 'in'} img" data-mid="${esc(m.id)}">${sender}${quoteHtml}<img src="${esc(m.src)}" alt="${t('photo')}" loading="lazy" decoding="async">${m.cap ? `<div class="cap">${linkify(m.cap)}</div>` : ''}${starHtml}${reactHtml(m)}${meta}</div>`;
       }
       if (m.type === 'file') {
-        return dayHtml + `<div class="bubble ${out ? 'out' : 'in'} file" data-mid="${esc(m.id)}">${sender}${quoteHtml}<a class="file-link" href="${esc(m.src || '#')}" download="${esc(m.text || t('fileMsg'))}" target="_blank" rel="noopener"><span class="att-ic">${I.file}</span><span>${esc(m.text || t('fileMsg'))}</span><small>${t('downloadFile')}</small></a>${starHtml}${meta}</div>`;
+        return dayHtml + unreadHtml + `<div class="bubble ${out ? 'out' : 'in'} file" data-mid="${esc(m.id)}">${sender}${quoteHtml}<a class="file-link" href="${esc(m.src || '#')}" download="${esc(m.text || t('fileMsg'))}" target="_blank" rel="noopener"><span class="att-ic">${I.file}</span><span>${esc(m.text || t('fileMsg'))}</span><small>${t('downloadFile')}</small></a>${starHtml}${reactHtml(m)}${meta}</div>`;
       }
       if (m.type === 'voice') {
         const dur = clock(m.dur || 0);
         if (m.src) {
-          return dayHtml + `<div class="bubble ${out ? 'out' : 'in'} voice" data-mid="${esc(m.id)}">
+          return dayHtml + unreadHtml + `<div class="bubble ${out ? 'out' : 'in'} voice" data-mid="${esc(m.id)}">
           ${sender}${quoteHtml}<div class="vp" data-vp>
             <button class="vp-btn" data-vp-toggle aria-label="${t('playVoice')}">${I.play}</button>
             <div class="vp-mid">
@@ -2258,20 +2622,20 @@
             </div>
             <span class="vdur" data-vp-time>${dur}</span>
             <audio data-voice preload="metadata" src="${esc(m.src)}"></audio>
+            <button type="button" class="vp-rate" data-vp-rate aria-label="Speed">1×</button>
           </div>
-          ${meta}</div>`;
+          ${reactHtml(m)}${meta}</div>`;
         }
-        return dayHtml + `<div class="bubble ${out ? 'out' : 'in'} voice" data-mid="${esc(m.id)}">
+        return dayHtml + unreadHtml + `<div class="bubble ${out ? 'out' : 'in'} voice" data-mid="${esc(m.id)}">
           ${sender}${quoteHtml}<div class="voice-row"><button class="play">${I.play}</button><div class="wave">${wave(30, (m.dur || 1) / 3)}</div><span class="vdur">${dur}</span></div>
-          ${meta}</div>`;
+          ${reactHtml(m)}${meta}</div>`;
       }
-      return dayHtml + `<div class="bubble ${out ? 'out' : 'in'}" data-mid="${esc(m.id)}">${sender}${quoteHtml}${esc(m.text)}${starHtml}${meta}</div>`;
+      return dayHtml + unreadHtml + `<div class="bubble ${out ? 'out' : 'in'}" data-mid="${esc(m.id)}">${sender}${quoteHtml}<span class="msg-text">${linkify(m.text)}</span>${starHtml}${reactHtml(m)}${meta}</div>`;
     }).join('');
 
     const isSelf = c.type === 'self';
-    const peer = s.users[c.members[0]] || { on: false };
-    const statusTxt = isSelf ? t('selfSub') : (c.type === 'group' ? t('members').replace('{0}', c.members.length + 1) : (peer.on ? t('online') : t('lastSeen')));
-    const statusOff = !isSelf && (c.type === 'group' || !peer.on);
+    const statusTxt = peerStatusText(c);
+    const statusOff = !isSelf && !typingUidIn(c) && !(c.type === 'dm' && isOnline(c.members[0]));
     const unreadOthers = (s.chats || []).reduce((n, x) => n + (x.id === c.id || flagOf(x.id, 'archive') ? 0 : unreadOf(x)), 0);
     return `
     <div class="conv-bg"></div>
@@ -2301,11 +2665,13 @@
     </div>
     <div class="composer" id="composer">
       <button type="button" class="round ghost wa-plus" id="btnImg" aria-label="${t('attach')}">${I.plus}</button>
+      <button type="button" class="round ghost" id="btnEmoji" aria-label="${t('emoji')}">😊</button>
       <div class="input" id="txtWrap"><textarea id="txt" rows="1" placeholder="${t('typeMsg')}" aria-label="${t('typeMsg')}" autocomplete="off" autocapitalize="sentences" enterkeyhint="send"></textarea></div>
       <button type="button" class="round ghost" id="btnCam" aria-label="${t('attCamera')}">${I.camera}</button>
       <button type="button" class="round ghost" id="btnMic" aria-label="${t('recordVoice')}">${I.mic}</button>
       <button type="button" class="round send" id="btnSend" aria-label="${t('send')}" hidden>${I.send}</button>
     </div>
+    <div class="emoji-panel" id="emojiPanel" hidden>${['😀','😂','🥰','😍','😘','😎','🤔','😴','😢','😭','😡','🥳','👍','👎','👏','🙏','💪','🔥','❤️','💔','🎉','🌹','☕','🍕','⚽','🚗','🏠','💰','⏰','✅','❌','⭐','👀','🤝','💯','🙂','😉','😅','🤣','😇','🫡','👌','✌️','🤲','🌙','☀️','🎵','📸'].map((e) => `<button type="button" class="emoji-btn" data-emoji="${e}">${e}</button>`).join('')}</div>
     <input type="file" id="file" accept="image/*" hidden>
     <input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
     <input type="file" id="fileAny" hidden>`;
@@ -2387,6 +2753,8 @@
     } else if (h.startsWith('#/help')) { app.innerHTML=viewHelp(); wireSubSettings();
     } else if (h.startsWith('#/settings')) {
       app.innerHTML = viewSettings(); wireSettings();
+    } else if (h.startsWith('#/calls')) {
+      app.innerHTML = viewCalls(); wireCalls();
     } else if (h.startsWith('#/updates')) {
       app.innerHTML = viewUpdates(); wireUpdates();
     } else if (h.startsWith('#/contacts')) {
@@ -2494,7 +2862,7 @@
     _prefsCache = null; _flagsCache = null; migrateWaLook(); applyTheme(savedTheme()); applyBubble(savedBubble()); applyWall(savedWall()); applyPrefs();
     ensureCallChannels();
     outbox().filter((item)=>!item.owner||item.owner===uid).forEach((item)=>{const c=state.chats.find((x)=>x.id===item.chatId);if(c&&!c.msgs.some((m)=>m.id===item.qid))c.msgs.push({id:item.qid,from:'me',type:item.msg.type,text:item.msg.text||'',cap:item.msg.cap||'',src:item.msg.dataUrl||'',dur:item.msg.dur||0,ts:item.ts,reply:item.msg.reply||null,status:'pending'})});
-    await Promise.all([loadStatuses(), loadReceipts()]); saveCache(); paintNet();
+    await Promise.all([loadStatuses(), loadReceipts(), loadReactions()]); saveCache(); paintNet();
     /* Seeing incoming messages = delivered; the open chat = read. */
     const _open = (location.hash || '').match(/^#\/chat\/(.+)$/);
     markAllDelivered(_open ? decodeURIComponent(_open[1]) : null);
@@ -2687,7 +3055,7 @@
       $$('#chats .chat-item').forEach((n) => {
         const c = chatOf(n.dataset.open);
         const fOk = curFilter === 'all' || (curFilter === 'unread' && n.dataset.unread === '1') || (curFilter === 'group' && n.dataset.type === 'group');
-        const sOk = !v || (c && (normAr(titleOf(c) || '').includes(v) || normAr(preview(lastOf(c)) || '').includes(v)));
+        const sOk = !v || (c && (normAr(titleOf(c) || '').includes(v) || normAr(preview(lastOf(c)) || '').includes(v) || visibleMsgs(c).some((m) => normAr(m.text || m.cap || '').includes(v))));
         n.style.display = fOk && sOk ? '' : 'none';
       });
     };
@@ -2846,7 +3214,9 @@
         <button type="button" class="menu-row" data-cm="search">${I.search}<span>${t('searchInChat')}</span></button>
         <button type="button" class="menu-row" data-cm="mute">${I_MUTE}<span>${muted ? t('unmute') : t('mute')}</span></button>
         <button type="button" class="menu-row" data-cm="wall">${I.img}<span>${t('wallpaper')}</span></button>
-        <button type="button" class="menu-row" data-cm="archive">${I.file}<span>${t('archive')}</span></button></div>`;
+        <button type="button" class="menu-row" data-cm="archive">${I.archive}<span>${t('archive')}</span></button>
+        <button type="button" class="menu-row" data-cm="clear">${I.trash}<span>${t('clearChat')}</span></button>
+        <button type="button" class="menu-row danger" data-cm="delete">${I.x}<span>${t('deleteChat')}</span></button></div>`;
       document.body.appendChild(wrap);
       wrap.addEventListener('click', (e) => {
         if (e.target === wrap) { wrap.remove(); return; }
@@ -2855,12 +3225,14 @@
         if (b.dataset.cm === 'search') doChatSearch();
         else if (b.dataset.cm === 'mute') { setFlag(id, 'mute', !muted); toast(muted ? t('unmuted') : t('muted')); }
         else if (b.dataset.cm === 'wall') go('#/wall');
+        else if (b.dataset.cm === 'clear') { setFlagVal(id, 'clearedAt', Date.now()); toast(t('chatCleared')); route(); }
+        else if (b.dataset.cm === 'delete') { setFlagVal(id, 'clearedAt', Date.now()); setFlag(id, 'archive', true); toast(t('chatDeleted')); go('#/chats'); }
         else { setFlag(id, 'archive', true); toast(t('archived')); go('#/chats'); }
       });
     };
     const bs = document.getElementById('btnChatSearch'); if (bs) bs.addEventListener('click', doChatSearch);
     const bst = document.getElementById('btnChatSearchTop'); if (bst) bst.addEventListener('click', chatMenu);
-    const bci = document.getElementById('btnChatInfo'); if (bci) bci.addEventListener('click', chatMenu);
+    const bci = document.getElementById('btnChatInfo'); if (bci) bci.addEventListener('click', () => chatInfoSheet(id));
     if (LIVE && chatOf(id) && chatOf(id).type === 'dm') callChannel(id);
     const box = $('#msgs');
     if (!box) return;
@@ -2914,9 +3286,10 @@
     txt.addEventListener('focus', () => { setTimeout(() => { const b = $('#msgs'); if (b) b.scrollTop = b.scrollHeight; }, 320); });
     const draftKey = 'qshilla.draft.' + id;
     try { const dv = localStorage.getItem(draftKey); if (dv) txt.value = dv; } catch (e) {}
-    txt.addEventListener('input', () => { syncSend(); growTxt(); try { txt.value ? localStorage.setItem(draftKey, txt.value) : localStorage.removeItem(draftKey); } catch (e) {} });
+    txt.addEventListener('input', () => { syncSend(); growTxt(); if (txt.value) notifyTyping(id); try { txt.value ? localStorage.setItem(draftKey, txt.value) : localStorage.removeItem(draftKey); } catch (e) {} });
     syncSend(); growTxt();
     const doSend = () => {
+      sendPresence(''); lastTypingChat = '';
       const v = txt.value.trim();
       if (!v) return;
       txt.value = ''; try { localStorage.removeItem(draftKey); } catch (e) {}
@@ -2927,6 +3300,14 @@
       if (e.key === 'Enter' && !e.shiftKey && prefs().enterSend) { e.preventDefault(); doSend(); }
     });
     if (btnSend) btnSend.addEventListener('click', doSend);
+    const btnEmoji = $('#btnEmoji'), emojiPanel = $('#emojiPanel');
+    if (btnEmoji && emojiPanel) btnEmoji.addEventListener('click', () => { emojiPanel.hidden = !emojiPanel.hidden; });
+    $$('[data-emoji]').forEach((b) => b.addEventListener('click', () => {
+      const st = txt.selectionStart || txt.value.length;
+      txt.value = txt.value.slice(0, st) + b.dataset.emoji + txt.value.slice(txt.selectionEnd || st);
+      txt.focus(); try { txt.setSelectionRange(st + b.dataset.emoji.length, st + b.dataset.emoji.length); } catch (e) {}
+      txt.dispatchEvent(new Event('input'));
+    }));
 
     const pickImage = (input) => { if (!input) return; input.value = ''; input.click(); };
     const readDataUrl = (f) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
@@ -3061,6 +3442,11 @@
       const btn = vp.querySelector('[data-vp-toggle]');
       const bar = vp.querySelector('[data-vp-bar]');
       const time = vp.querySelector('[data-vp-time]');
+      const rateBtn = vp.querySelector('[data-vp-rate]');
+      let rate = Number(prefs().voiceRate) || 1;
+      const paintRate = () => { audio.playbackRate = rate; if (rateBtn) rateBtn.textContent = arDigits(String(rate).replace('.5', '.٥')) + '×'; };
+      if (rateBtn) rateBtn.addEventListener('click', (e) => { e.stopPropagation(); rate = rate === 1 ? 1.5 : rate === 1.5 ? 2 : 1; setPref('voiceRate', rate); paintRate(); });
+      paintRate();
       const total = () => (isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0);
       const fmt = (sec) => arDigits(Math.floor(sec / 60) + ':' + String(Math.floor(sec % 60)).padStart(2, '0'));
       const paint = () => {
@@ -3128,8 +3514,10 @@
   let realtimeOn = false;
   const subscribeRealtime = () => {
     if (realtimeOn || !sb) return; realtimeOn = true;
-    try { sb.channel('msgs').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, () => scheduleRefresh()).subscribe(); } catch (e) { realtimeOn = false; }
+    try { sb.channel('msgs').on('postgres_changes', { event: '*', schema: 'public', table: 'messages' }, () => scheduleRefresh()).subscribe(); } catch (e) { realtimeOn = false; }
     subscribeReceipts();
+    subscribePresence();
+    subscribeReactions();
   };
 
   /* Delegated backup: the chats-list 3-dots and story buttons must open
