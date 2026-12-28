@@ -1,5 +1,5 @@
-const CACHE='qshilla-v82';
-const SHELL=['./','./index.html','./styles.css?v=81','./app.js?v=69','./config.js?v=29','./supabase.vendor.js','./manifest.webmanifest','./icons/emerald192.png','./icons/emerald512.png'];
+const CACHE='qshilla-v85';
+const SHELL=['./','./index.html','./styles.css?v=85','./app.js?v=69','./config.js?v=29','./supabase.vendor.js','./manifest.webmanifest','./icons/emerald192.png','./icons/emerald512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

@@ -1990,3 +1990,139 @@ html[data-appearance="dark"] .app.chat-open .composer .round.send{
 html[data-appearance="dark"] .app.chat-open .reply-bar,
 html[data-appearance="dark"] .app.chat-open .rec-bar{background:rgba(24,23,21,.97)!important;border:1px solid rgba(212,175,55,.30)!important;color:#F5F1E8!important}
 html[data-appearance="dark"] .theme-prev{background:linear-gradient(180deg,#0D0C0A,#070708)!important}
+
+/* ---------- Light: same brown-gold bubbles as dark proposal ---------- */
+html[data-appearance="light"][data-wall="wa"] .app.chat-open,
+html[data-appearance="light"][data-wall="waplain"] .app.chat-open,
+html[data-appearance="light"][data-wall="waslate"] .app.chat-open,
+html[data-appearance="light"][data-wall="wanavy"] .app.chat-open,
+html[data-appearance="light"][data-wall="wagreen"] .app.chat-open{
+  background:
+    radial-gradient(760px 420px at 50% -8%,rgba(212,175,55,.20),transparent 62%),
+    radial-gradient(620px 420px at -12% 108%,rgba(146,106,42,.14),transparent 62%),
+    linear-gradient(180deg,#FBF6EA 0%,#F6ECD8 55%,#EFE0C4 100%)!important;
+}
+html[data-appearance="light"] .app.chat-open .conv-head{
+  background:linear-gradient(90deg,#2E2110 0%,#54401C 45%,#8A6A2F 100%)!important;
+  border:1px solid rgba(212,175,55,.55)!important;
+  box-shadow:0 16px 36px -16px rgba(84,64,28,.55),inset 0 1px 0 rgba(255,240,200,.35),0 0 24px -10px rgba(212,175,55,.55)!important;
+}
+html[data-appearance="light"] .app.chat-open .conv-head .nm{color:#FFF8EA!important}
+html[data-appearance="light"] .app.chat-open .conv-head .st,
+html[data-appearance="light"] .app.chat-open .conv-head .st.off{color:#E8CF9F!important}
+html[data-appearance="light"] .app.chat-open .conv-head .ico-btn{color:#F0C75E!important}
+html[data-appearance="light"] .app.chat-open .conv-head .avatar{
+  background:#1C1C1E!important;color:#F7EFE3!important;
+  border:2px solid #D4AF37!important;
+  box-shadow:0 0 0 3px rgba(212,175,55,.20),0 0 22px rgba(212,175,55,.45)!important;
+}
+html[data-appearance="light"] .bubble,
+html[dir="rtl"][data-appearance="light"] .bubble.out,
+html[dir="rtl"][data-appearance="light"] .bubble.in{
+  border-radius:18px!important;padding:12px 16px 10px!important;
+}
+html[data-appearance="light"] .bubble.img{border-radius:18px!important;padding:6px 6px 9px!important}
+html[data-appearance="light"] .typing{border-radius:18px!important;background:#FFFDF7!important;border:1px solid rgba(146,106,42,.28)!important}
+html[data-appearance="light"] .typing i{background:#8A6A2F!important}
+html[data-appearance="light"] .bubble.in{
+  background:linear-gradient(180deg,#FFFDF7 0%,#F7EFE0 100%)!important;color:#2E2110!important;
+  border:1px solid rgba(146,106,42,.34)!important;
+  box-shadow:0 8px 22px -12px rgba(84,64,28,.45),inset 0 1px 0 rgba(255,255,255,.9)!important;
+}
+html[data-appearance="light"] .bubble.in .meta{color:#8A7350!important}
+html[data-appearance="light"] .bubble.in .sender{color:#8A6A2F!important}
+html[data-appearance="light"] .bubble.in .quote{background:rgba(212,175,55,.14)!important;border-inline-start-color:#C49A45!important;color:#2E2110!important}
+html[data-appearance="light"] .bubble.out{
+  background:linear-gradient(90deg,#2E2110 0%,#54401C 38%,#8A6A2F 72%,#C49A45 100%)!important;color:#FFF8EA!important;
+  border:1px solid rgba(212,175,55,.65)!important;
+  box-shadow:0 10px 24px -12px rgba(84,64,28,.65),inset 0 1px 0 rgba(255,240,200,.35)!important;
+}
+html[data-appearance="light"] .bubble.out .meta{color:rgba(255,244,214,.88)!important}
+html[data-appearance="light"] .bubble.out .tick{color:#F0C75E!important}
+html[data-appearance="light"] .bubble.out .sender{color:#FFE9B8!important}
+html[data-appearance="light"] .bubble.out .quote{background:rgba(0,0,0,.22)!important;border-inline-start-color:#F0C75E!important;color:#FFF8EA!important}
+html[data-appearance="light"] .bubble a{color:#8A6A2F!important}
+html[data-appearance="light"] .bubble.out a{color:#F0C75E!important}
+html[data-appearance="light"] .bubble .play{background:rgba(212,175,55,.24)!important;color:#54401C!important}
+html[data-appearance="light"] .bubble.out .play{background:rgba(255,240,200,.28)!important;color:#FFF8EA!important}
+html[data-appearance="light"] .bubble .wave i{background:rgba(84,64,28,.30)!important}
+html[data-appearance="light"] .bubble.out .wave i{background:rgba(255,244,214,.42)!important}
+html[data-appearance="light"] .bubble .wave i.on{background:#C49A45!important}
+html[data-appearance="light"] .bubble.out .wave i.on{background:#F0C75E!important}
+html[data-appearance="light"] .bubble .vdur{color:#8A7350!important}
+html[data-appearance="light"] .bubble.out .vdur{color:rgba(255,244,214,.88)!important}
+html[data-appearance="light"] .app.chat-open .day{background:rgba(255,253,247,.95)!important;color:#8A6A2F!important;border:1px solid rgba(196,154,69,.38)!important}
+html[data-appearance="light"] .app.chat-open .composer{
+  background:rgba(255,253,247,.96)!important;border:1px solid rgba(146,106,42,.32)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 14px 36px -14px rgba(84,64,28,.45)!important;
+}
+html[data-appearance="light"] .app.chat-open .composer textarea,
+html[data-appearance="light"] .app.chat-open .composer input{color:#2E2110!important}
+html[data-appearance="light"] .app.chat-open .composer textarea::placeholder,
+html[data-appearance="light"] .app.chat-open .composer input::placeholder{color:#A98C68!important}
+html[data-appearance="light"] .app.chat-open .composer .round,
+html[data-appearance="light"] .app.chat-open .composer .round.ghost{color:#8A6A2F!important}
+html[data-appearance="light"] .app.chat-open .composer .round.send{
+  background:linear-gradient(155deg,#E3B76B,#C49A45)!important;color:#1C1408!important;
+  border:1px solid rgba(255,240,200,.65);box-shadow:0 6px 18px -6px rgba(212,175,55,.8)!important;
+}
+html[data-appearance="light"] .app.chat-open .reply-bar,
+html[data-appearance="light"] .app.chat-open .rec-bar{background:rgba(255,253,247,.97)!important;border:1px solid rgba(196,154,69,.36)!important;color:#2E2110!important}
+html[data-appearance="light"] .theme-prev{background:linear-gradient(180deg,#FBF6EA,#EFE0C4)!important}
+
+/* ---------- WhatsApp-like system font (Mohamed's choice) ----------
+   WhatsApp uses the phone system font, not a decorative webfont:
+   Android = Roboto + Noto Sans Arabic, iPhone = SF Pro / SF Arabic.
+   Keep message text regular weight, like WhatsApp, while preserving
+   Mohamed's larger, clear bubble size. */
+:root{
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans Arabic","Noto Naskh Arabic",Tahoma,sans-serif!important;
+}
+html,body,button,input,textarea,select{
+  font-family:var(--font)!important;
+  letter-spacing:0!important;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+body{font-weight:400!important;line-height:1.45!important}
+.bubble{
+  font-family:var(--font)!important;
+  font-size:17px!important;
+  font-weight:400!important;
+  line-height:1.45!important;
+  letter-spacing:0!important;
+}
+html[data-fontsize="small"] .bubble{font-size:15px!important}
+html[data-fontsize="large"] .bubble{font-size:19px!important;line-height:1.5!important}
+.bubble .sender{font-weight:600!important;letter-spacing:0!important}
+.bubble .meta,.bubble .vdur{font-weight:400!important;letter-spacing:0!important}
+.app.chat-open .conv-head .nm{font-weight:600!important;letter-spacing:0!important}
+.app.chat-open .conv-head .st{font-weight:400!important;letter-spacing:0!important}
+.composer textarea,.composer input{font-family:var(--font)!important;font-weight:400!important;letter-spacing:0!important}
+.chat-item .nm{font-weight:500!important;letter-spacing:0!important}
+.list-head .brand h2,.list-head h2,.qchats-title{font-weight:700!important;letter-spacing:0!important}
+
+/* Bubble text exactly centered (Mohamed's choice), WhatsApp font above. */
+.bubble:not(.voice){
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  text-align:center!important;
+  padding:12px 16px 10px!important;
+}
+.bubble .sender,.bubble .quote,.bubble .cap{
+  align-self:center!important;
+  text-align:center!important;
+}
+.bubble .quote{width:100%!important;box-sizing:border-box!important}
+.bubble .meta{
+  float:none!important;
+  display:inline-flex!important;
+  align-self:center!important;
+  justify-content:center!important;
+  margin:5px 0 0!important;
+  text-align:center!important;
+}
+.bubble.img .meta{margin-top:6px!important}
+
