@@ -388,3 +388,27 @@ a{color:var(--accent);text-decoration:none}
 .input{width:100%;background:#121316;border:1px solid rgba(255,255,255,.1);border-radius:14px;color:#F4F6F5;
   font-family:inherit;font-size:15px;padding:13px 14px;margin:8px 0 14px}
 .hint.center{text-align:center;font-size:12px;color:#5A625F;margin-top:18px}
+
+/* ---- هيدر أكبر شوية ---- */
+.list-head{padding:calc(18px + env(safe-area-inset-top,0px)) 16px 12px}
+.list-head .row{gap:14px;margin-bottom:16px}
+.list-head .mark{width:40px;height:40px;border-radius:13px}
+.list-head .mark .qmark{width:22px;height:22px}
+.list-head .brand h2{font-size:23px;font-weight:800}
+.ico-btn{width:42px;height:42px;border-radius:13px}
+.ico-btn .icon{width:22px;height:22px}
+.search{height:44px}
+
+/* ---- خلفية الصفحة (منع وميض أبيض) ---- */
+html,body{background:#121316;overscroll-behavior:none}
+
+/* ---- اتجاه إنجليزي ---- */
+html[dir=ltr] body{text-align:left}
+html[dir=ltr] .list-head .brand h2{direction:ltr}
+html[dir=ltr] .contact-row .cmeta,html[dir=ltr] .menu-row{text-align:left}
+html[dir=ltr] .search input{text-align:left}
+html[dir=ltr] .auth input{text-align:left}
+html[dir=ltr] .sheet h3,html[dir=ltr] .card h3{text-align:left}
+.lchk{color:var(--q);display:flex}
+.lchk .icon{width:20px;height:20px}
+.menu-row .lname{flex:1;text-align:inherit}

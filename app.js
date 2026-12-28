@@ -18,6 +18,95 @@
   const LIVE = !!(CFG.url && CFG.key);
   let sb = null;
   let draft = { name: '', phone: '', pass: '' };
+  /* ---------------- اللغة ---------------- */
+  const I18N = {
+    ar: {
+      tagline: 'محادثاتك إنت وأصحابك. بسيطة، بالعربي، ومن غير إعلانات.',
+      yourName: 'اسمك', mobile: 'رقم الموبايل', login: 'دخول',
+      free: 'مجاني بالكامل', noFees: 'مفيش رسوم', yourData: 'بياناتك ليك',
+      searchChats: 'ابحث في المحادثات',
+      tabChats: 'المحادثات', tabNumbers: 'الأرقام',
+      profile: 'الملف الشخصي', appearance: 'المظهر', options: 'خيارات',
+      profileHint: 'الاسم اللي بيظهر لأصحابك', saveName: 'حفظ الاسم',
+      downloadApp: 'تحميل التطبيق للأندرويد', themeColor: 'المظهر واللون', logout: 'تسجيل الخروج',
+      language: 'اللغة', arabic: 'العربية', english: 'English', currentLanguage: 'لغة التطبيق',
+      newChat: 'محادثة جديدة', pickHint: 'اختار واحد للكلام الفردي، أو أكتر من واحد لعمل جروب.',
+      groupName: 'اسم الجروب (لو اخترت أكتر من واحد)', startChat: 'ابدأ المحادثة',
+      numbersTitle: 'الأرقام',
+      appOnlyTitle: 'الأرقام في التطبيق بس',
+      appOnlyBody: 'عشان نجيب أرقام اللي في موبايلك، افتح Q Shilla من التطبيق اللي نزّلته، مش من المتصفح.',
+      downloadBtn: 'تحميل التطبيق',
+      askTitle: 'نجيب أرقام موبايلك؟',
+      askBody: 'هنقرا الأسماء والأرقام من موبايلك عشان نوريك مين من أصحابك عنده Q Shilla. الأرقام بتتبعت للسيرفر للمطابقة بس، ومش بنحفظ دفتر التليفونات عندنا.',
+      allowBtn: 'اسمح بالوصول للأرقام',
+      deniedTitle: 'الوصول للأرقام مقفول',
+      deniedBody: 'من غير الإذن مش هنعرف نوريك مين من أصحابك موجود. تقدر تفتح الإعدادات وتسمح بالوصول.',
+      openSettings: 'افتح الإعدادات', tryAgain: 'جرب تاني',
+      preparing: 'بنجهز الأرقام…', problemTitle: 'حصلت مشكلة',
+      problemBody: 'مش عارفين نقرا الأرقام من الموبايل.', noContacts: 'مفيش أرقام على الموبايل.',
+      invite: 'دعوة',
+      countLine: '{0} رقم — {1} منهم عندهم Q Shilla',
+      inviteText: 'جرّب Q Shilla — محادثاتنا بقت هنا: https://magdlegacy.github.io/qshilla/',
+      logoutDone: 'خرجت من الحساب', nameSaved: 'الاسم اتغير',
+      needName: 'اكتب اسمك', needPhone: 'اكتب رقم موبايل صح',
+      rateLimit: 'محاولات كتير — استنى شوية وجرب تاني',
+      genericError: 'مش عارفين نكمل دلوقتي — جرب تاني',
+      signupError: 'مش عارفين نعمل الحساب دلوقتي — جرب تاني',
+      linkCopied: 'اللينك اتنسخ', cantShare: 'مش عارفين نشارك',
+      chatNotCreated: 'المحادثة متعملتش', pickSomeone: 'اختار حد الأول', groupDefault: 'جروب جديد'
+    },
+    en: {
+      tagline: 'Chats with your friends. Simple, no ads.',
+      yourName: 'Your name', mobile: 'Mobile number', login: 'Sign in',
+      free: 'Completely free', noFees: 'No fees', yourData: 'Your data is yours',
+      searchChats: 'Search chats',
+      tabChats: 'Chats', tabNumbers: 'Numbers',
+      profile: 'Profile', appearance: 'Appearance', options: 'Options',
+      profileHint: 'The name your friends see', saveName: 'Save name',
+      downloadApp: 'Download the Android app', themeColor: 'Theme & colour', logout: 'Sign out',
+      language: 'Language', arabic: 'العربية', english: 'English', currentLanguage: 'App language',
+      newChat: 'New chat', pickHint: 'Pick one person for a private chat, or several for a group.',
+      groupName: 'Group name (if you picked more than one)', startChat: 'Start chat',
+      numbersTitle: 'Numbers',
+      appOnlyTitle: 'Numbers work in the app only',
+      appOnlyBody: 'To read the numbers on your phone, open Q Shilla from the app you installed, not from the browser.',
+      downloadBtn: 'Download the app',
+      askTitle: 'Read your contacts?',
+      askBody: 'We read the names and numbers on your phone to show you which friends already have Q Shilla. The numbers are only sent to match; we never store your contact list.',
+      allowBtn: 'Allow access to contacts',
+      deniedTitle: 'Contacts access is off',
+      deniedBody: 'Without permission we cannot show you which friends are here. You can open settings and allow it.',
+      openSettings: 'Open settings', tryAgain: 'Try again',
+      preparing: 'Getting your numbers…', problemTitle: 'Something went wrong',
+      problemBody: 'We could not read the numbers from your phone.', noContacts: 'No numbers on this phone.',
+      invite: 'Invite',
+      countLine: '{0} numbers — {1} of them have Q Shilla',
+      inviteText: 'Try Q Shilla — our chats moved here: https://magdlegacy.github.io/qshilla/',
+      logoutDone: 'Signed out', nameSaved: 'Name updated',
+      needName: 'Write your name', needPhone: 'Write a valid mobile number',
+      rateLimit: 'Too many attempts — wait a bit and try again',
+      genericError: 'Something went wrong — try again',
+      signupError: 'Could not create the account — try again',
+      linkCopied: 'Link copied', cantShare: 'Could not share',
+      chatNotCreated: 'Chat was not created', pickSomeone: 'Pick someone first', groupDefault: 'New group'
+    }
+  };
+  let lang = 'ar';
+  const t = (k) => (I18N[lang] && I18N[lang][k]) || I18N.ar[k] || k;
+  const applyLang = () => {
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  };
+  const loadLang = () => {
+    try { const v = localStorage.getItem('qshilla.lang'); if (v === 'en' || v === 'ar') lang = v; } catch (e) {}
+    applyLang();
+  };
+  const setLang = (v) => {
+    lang = v === 'en' ? 'en' : 'ar';
+    try { localStorage.setItem('qshilla.lang', lang); } catch (e) {}
+    applyLang();
+  };
+
   const KEY = 'shatla.v1';
   // ====== الثيمات: الخلفية ثابتة، لون التمييز بس هو اللي بيتغير ======
   const THEMES = [
@@ -188,14 +277,14 @@
       <div class="auth-top">
         <div class="logo">${qMark()}</div>
         <h1>${APP.name}</h1>
-        <p class="sub">${APP.tagline}</p>
+        <p class="sub">${t('tagline')}</p>
       </div>
       <form id="authForm" autocomplete="on">
-        <div class="field">${I.user}<input name="name" placeholder="اسمك" value="${esc(d.name || s.me.name)}" autocomplete="name"></div>
-        <div class="field">${I.phone}<input name="phone" dir="ltr" style="text-align:right" placeholder="رقم الموبايل" inputmode="tel" value="${esc(d.phone || s.me.phone)}"></div>
-        <button class="btn" type="submit">دخول</button>
+        <div class="field">${I.user}<input name="name" placeholder="${t('yourName')}" value="${esc(d.name || s.me.name)}" autocomplete="name"></div>
+        <div class="field">${I.phone}<input name="phone" dir="ltr" style="text-align:right" placeholder="${t('mobile')}" inputmode="tel" value="${esc(d.phone || s.me.phone)}"></div>
+        <button class="btn" type="submit">${t('login')}</button>
       </form>
-      <div class="auth-foot"><span>مجاني بالكامل</span><i></i><span>مفيش رسوم</span><i></i><span>بياناتك ليك</span></div>
+      <div class="auth-foot"><span>${t('free')}</span><i></i><span>${t('noFees')}</span><i></i><span>${t('yourData')}</span></div>
     </div>`;
   }
 
@@ -257,43 +346,43 @@
 
   function viewContacts() {
     const head = `<div class="list-head"><div class="row">
-        <div class="brand"><h2>الأرقام</h2></div></div></div>`;
+        <div class="brand"><h2>${t('numbersTitle')}</h2></div></div></div>`;
     const tail = tabbar('contacts');
     if (!hasBridge()) {
       return head + `<div class="pad"><div class="card">
-        <h3>الأرقام في التطبيق بس</h3>
-        <p class="hint">عشان نجيب أرقام اللي في موبايلك، افتح Q Shilla من التطبيق اللي نزّلته، مش من المتصفح.</p>
-        <a class="btn" href="download.html">تحميل التطبيق</a>
+        <h3>${t('appOnlyTitle')}</h3>
+        <p class="hint">${t('appOnlyBody')}</p>
+        <a class="btn" href="download.html">${t('downloadBtn')}</a>
       </div></div>` + tail;
     }
     if (CONTACTS.status === 'idle') {
       return head + `<div class="pad"><div class="card">
-        <h3>نجيب أرقام موبايلك؟</h3>
-        <p class="hint">هنقرا الأسماء والأرقام من موبايلك عشان نوريك مين من أصحابك عنده Q Shilla. الأرقام بتتبعت للسيرفر للمطابقة بس، ومش بنحفظ دفتر التليفونات عندنا.</p>
-        <button class="btn" id="allowContacts">اسمح بالوصول للأرقام</button>
+        <h3>${t('askTitle')}</h3>
+        <p class="hint">${t('askBody')}</p>
+        <button class="btn" id="allowContacts">${t('allowBtn')}</button>
       </div></div>` + tail;
     }
     if (CONTACTS.status === 'denied') {
       return head + `<div class="pad"><div class="card">
-        <h3>الوصول للأرقام مقفول</h3>
-        <p class="hint">من غير الإذن مش هنعرف نوريك مين من أصحابك موجود. تقدر تفتح الإعدادات وتسمح بالوصول.</p>
-        <button class="btn" id="openSettings">افتح الإعدادات</button>
-        <button class="btn ghost" id="allowContacts">جرب تاني</button>
+        <h3>${t('deniedTitle')}</h3>
+        <p class="hint">${t('deniedBody')}</p>
+        <button class="btn" id="openSettings">${t('openSettings')}</button>
+        <button class="btn ghost" id="allowContacts">${t('tryAgain')}</button>
       </div></div>` + tail;
     }
     if (CONTACTS.status === 'loading' || CONTACTS.status === 'matching') {
-      return head + `<div class="pad"><div class="card"><p class="hint">بنجهز الأرقام…</p></div></div>` + tail;
+      return head + `<div class="pad"><div class="card"><p class="hint">${t('preparing')}</p></div></div>` + tail;
     }
     if (CONTACTS.status === 'error') {
       return head + `<div class="pad"><div class="card">
-        <h3>حصلت مشكلة</h3>
-        <p class="hint">مش عارفين نقرا الأرقام من الموبايل.</p>
-        <button class="btn" id="allowContacts">جرب تاني</button>
+        <h3>${t('problemTitle')}</h3>
+        <p class="hint">${t('problemBody')}</p>
+        <button class="btn" id="allowContacts">${t('tryAgain')}</button>
       </div></div>` + tail;
     }
     const list = contactsList();
     if (!list.length) {
-      return head + `<div class="pad"><div class="card"><p class="hint">مفيش أرقام على الموبايل.</p></div></div>` + tail;
+      return head + `<div class="pad"><div class="card"><p class="hint">${t('noContacts')}</p></div></div>` + tail;
     }
     const rows = list.map((c) => {
       const p = CONTACTS.reg[c.norm];
@@ -306,10 +395,10 @@
       return `<div class="contact-row">
         <div class="avatar sm g2"><span>${esc(c.name.charAt(0))}</span></div>
         <div class="cmeta"><b>${esc(c.name)}</b><span dir="ltr">${esc(c.number)}</span></div>
-        <button class="mini ghost" data-invite="${esc(c.name)}">دعوة</button></div>`;
+        <button class="mini ghost" data-invite="${esc(c.name)}">${t('invite')}</button></div>`;
     }).join('');
     const regCount = list.filter((c) => CONTACTS.reg[c.norm]).length;
-    return head + `<div class="pad"><p class="hint">${list.length} رقم — ${regCount} منهم عندهم Q Shilla</p>
+    return head + `<div class="pad"><p class="hint">${t('countLine').replace('{0}', list.length).replace('{1}', regCount)}</p>
       <div class="contacts">${rows}</div></div>` + tail;
   }
 
@@ -332,7 +421,7 @@
       b.disabled = true;
       const r = await sb.rpc('dm_with', { p_other: uid });
       b.disabled = false;
-      if (r.error) return toast('المحادثة متعملتش');
+      if (r.error) return toast(t('chatNotCreated'));
       await refreshState(); go('#/chat/' + r.data);
     }));
     $$('[data-invite]').forEach((b) => b.addEventListener('click', () => {
@@ -341,15 +430,15 @@
       try {
         if (window.QContacts && window.QContacts.share) window.QContacts.share(text);
         else if (navigator.share) navigator.share({ text });
-        else { navigator.clipboard.writeText(text); toast('اللينك اتنسخ'); }
-      } catch (e) { toast('مش عارفين نشارك'); }
+        else { navigator.clipboard.writeText(text); toast(t('linkCopied')); }
+      } catch (e) { toast(t('cantShare')); }
     }));
   }
 
   function tabbar(active) {
     return `<div class="tabbar">
-      <button class="tab ${active === 'chats' ? 'on' : ''}" data-tab="chats">${I.chat}<span>المحادثات</span></button>
-      <button class="tab ${active === 'contacts' ? 'on' : ''}" data-tab="contacts">${I.users}<span>الأرقام</span></button>
+      <button class="tab ${active === 'chats' ? 'on' : ''}" data-tab="chats">${I.chat}<span>${t('tabChats')}</span></button>
+      <button class="tab ${active === 'contacts' ? 'on' : ''}" data-tab="contacts">${I.users}<span>${t('tabNumbers')}</span></button>
     </div>`;
   }
 
@@ -359,9 +448,10 @@
     wrap.className = 'sheet-wrap';
     wrap.innerHTML = `<div class="sheet">
       <div class="grab"></div>
-      <button class="menu-row" data-menu="profile">${I.user}<span>الملف الشخصي</span></button>
-      <button class="menu-row" data-menu="theme">${I.palette}<span>المظهر</span></button>
-      <button class="menu-row" data-menu="settings">${I.dots}<span>خيارات</span></button>
+      <button class="menu-row" data-menu="profile">${I.user}<span>${t('profile')}</span></button>
+      <button class="menu-row" data-menu="theme">${I.palette}<span>${t('appearance')}</span></button>
+      <button class="menu-row" data-menu="language">${I.globe || I.search}<span>${t('language')}</span></button>
+      <button class="menu-row" data-menu="settings">${I.dots}<span>${t('options')}</span></button>
     </div>`;
     app.appendChild(wrap);
     wrap.addEventListener('click', (e) => {
@@ -371,6 +461,7 @@
       wrap.remove();
       if (b.dataset.menu === 'profile') go('#/profile');
       else if (b.dataset.menu === 'theme') go('#/theme');
+      else if (b.dataset.menu === 'language') go('#/language');
       else go('#/settings');
     });
   }
@@ -385,7 +476,7 @@
     const me = meProfile();
     const name = me.name || 'بدون اسم';
     return `<div class="list-head"><div class="row">
-        <div class="brand"><button class="ico-btn" id="backChats" aria-label="رجوع">${I.back}</button><h2>الملف الشخصي</h2></div>
+        <div class="brand"><button class="ico-btn" id="backChats" aria-label="رجوع">${I.back}</button><h2>${t('profile')}</h2></div>
       </div></div>
       <div class="pad">
         <div class="profile-top">
@@ -394,9 +485,9 @@
           <span class="pphone" dir="ltr">${esc(me.phone || '')}</span>
         </div>
         <div class="card">
-          <label class="hint" for="pfName">الاسم اللي بيظهر لأصحابك</label>
-          <input id="pfName" class="input" value="${esc(me.name || '')}" placeholder="اسمك">
-          <button class="btn" id="saveName">حفظ الاسم</button>
+          <label class="hint" for="pfName">${t('profileHint')}</label>
+          <input id="pfName" class="input" value="${esc(me.name || '')}" placeholder="${t('yourName')}">
+          <button class="btn" id="saveName">${t('saveName')}</button>
         </div>
       </div>`;
   }
@@ -407,10 +498,11 @@
     const save = $('#saveName');
     if (save) save.addEventListener('click', async () => {
       const v = ($('#pfName').value || '').trim();
-      if (!v) return toast('اكتب اسمك');
+      if (!v) return toast(t('needName'));
       const st = load();
       st.me.name = v; persist();
-      if (LIVE) {
+      loadLang();
+  if (LIVE) {
         const { data: ses } = await sb.auth.getSession();
         const uid = ses && ses.session ? ses.session.user.id : null;
         if (uid) {
@@ -419,22 +511,45 @@
         }
         await refreshState();
       }
-      toast('الاسم اتغير');
+      toast(t('nameSaved'));
       go('#/chats');
     });
   }
 
+  function viewLanguage() {
+    const opt = (code, label) => `<button class="menu-row" data-lang="${code}">
+      <span class="lname">${label}</span>
+      <span class="lchk">${lang === code ? I.check : ''}</span></button>`;
+    return `<div class="list-head"><div class="row">
+        <div class="brand"><button class="ico-btn" id="backChats" aria-label="back">${I.back}</button><h2>${t('language')}</h2></div>
+      </div></div>
+      <div class="pad">
+        <p class="hint">${t('currentLanguage')}: ${lang === 'ar' ? t('arabic') : t('english')}</p>
+        <div class="card">${opt('ar', t('arabic'))}${opt('en', t('english'))}</div>
+      </div>`;
+  }
+
+  function wireLanguage() {
+    const back = $('#backChats');
+    if (back) back.addEventListener('click', () => go('#/chats'));
+    $$('[data-lang]').forEach((b) => b.addEventListener('click', () => {
+      setLang(b.dataset.lang);
+      route();
+    }));
+  }
+
   function viewSettings() {
     return `<div class="list-head"><div class="row">
-        <div class="brand"><button class="ico-btn" id="backChats" aria-label="رجوع">${I.back}</button><h2>خيارات</h2></div>
+        <div class="brand"><button class="ico-btn" id="backChats" aria-label="رجوع">${I.back}</button><h2>${t('options')}</h2></div>
       </div></div>
       <div class="pad">
         <div class="card">
-          <button class="menu-row" id="goDownload">${I.download || I.plus}<span>تحميل التطبيق للأندرويد</span></button>
-          <button class="menu-row" id="goTheme">${I.palette}<span>المظهر واللون</span></button>
+          <button class="menu-row" id="goDownload">${I.download || I.plus}<span>${t('downloadApp')}</span></button>
+          <button class="menu-row" id="goTheme">${I.palette}<span>${t('themeColor')}</span></button>
+          <button class="menu-row" id="goLang">${I.globe || I.search}<span>${t('language')}</span></button>
         </div>
         <div class="card">
-          <button class="menu-row danger" id="doLogout">${I.lock}<span>تسجيل الخروج</span></button>
+          <button class="menu-row danger" id="doLogout">${I.lock}<span>${t('logout')}</span></button>
         </div>
         <p class="hint center">Q Shilla — الإصدار 1.0.4</p>
       </div>`;
@@ -447,6 +562,8 @@
     if (dl) dl.addEventListener('click', () => { location.href = 'download.html'; });
     const th = $('#goTheme');
     if (th) th.addEventListener('click', () => go('#/theme'));
+    const lg = $('#goLang');
+    if (lg) lg.addEventListener('click', () => go('#/language'));
     const lo = $('#doLogout');
     if (lo) lo.addEventListener('click', async () => {
       try { if (LIVE) await sb.auth.signOut(); } catch (e) {}
@@ -454,7 +571,7 @@
       st.auth = false; st.me = { name: '', phone: '' }; persist();
       state = null;
       go('#/auth');
-      toast('خرجت من الحساب');
+      toast(t('logoutDone'));
     });
   }
 
@@ -471,7 +588,7 @@
           <button class="ico-btn" id="btnMore" aria-label="تحميل التطبيق">${I.dots}</button>
         </div>
       </div>
-      <div class="search">${I.search}<input id="q" placeholder="ابحث في المحادثات" aria-label="بحث في المحادثات"></div>
+      <div class="search">${I.search}<input id="q" placeholder="${t('searchChats')}" aria-label="${t('searchChats')}"></div>
     </div>
     <div class="chats" id="chats">
       ${chats.map((c) => {
@@ -579,6 +696,9 @@
     } else if (h.startsWith('#/profile')) {
       app.innerHTML = viewProfile();
       wireProfile();
+    } else if (h.startsWith('#/language')) {
+      app.innerHTML = viewLanguage();
+      wireLanguage();
     } else if (h.startsWith('#/settings')) {
       app.innerHTML = viewSettings();
       wireSettings();
@@ -619,8 +739,8 @@
         st.me.name = name || 'مجد'; st.me.phone = phone; st.auth = true;
         persist(); applyTheme(savedTheme()); go('#/chats'); return;
       }
-      if (!name) return toast('اكتب اسمك');
-      if (phone.length < 9) return toast('اكتب رقم موبايل صح');
+      if (!name) return toast(t('needName'));
+      if (phone.length < 9) return toast(t('needPhone'));
       btn.disabled = true; btn.textContent = 'لحظة…';
       const mail = emailOf(phone);
       const pass = await passFor(phone);
@@ -635,16 +755,16 @@
         if (up.error) {
           done();
           const m = up.error.message || '';
-          if (/rate|limit/i.test(m)) return toast('محاولات كتير — استنى شوية وجرب تاني');
-          return toast('مش عارفين نعمل الحساب دلوقتي — جرب تاني');
+          if (/rate|limit/i.test(m)) return toast(t('rateLimit'));
+          return toast(t('signupError'));
         }
         res = (up.data && up.data.session) ? up : await sb.auth.signInWithPassword({ email: mail, password: pass });
       }
       done();
       if (res.error) {
         const m = res.error.message || '';
-        if (/rate|limit/i.test(m)) return toast('محاولات كتير — استنى شوية وجرب تاني');
-        return toast('مش عارفين نكمل دلوقتي — جرب تاني');
+        if (/rate|limit/i.test(m)) return toast(t('rateLimit'));
+        return toast(t('genericError'));
       }
       draft = { name: '', phone: '' };
       await refreshState(); applyTheme(savedTheme()); go('#/chats');
@@ -750,13 +870,13 @@
     wrap.className = 'sheet-wrap';
     wrap.innerHTML = `<div class="sheet">
       <div class="grab"></div>
-      <h3>محادثة جديدة</h3>
-      <p class="hint">اختار واحد للكلام الفردي، أو أكتر من واحد لعمل جروب.</p>
+      <h3>${t('newChat')}</h3>
+      <p class="hint">${t('pickHint')}</p>
       ${ids.map((id) => `<div class="pick" data-uid="${id}">
         <div class="avatar sm ${s.users[id].g}"><span>${esc(s.users[id].name.charAt(0))}</span></div>
         <span class="nm">${esc(s.users[id].name)}</span><span class="chk">${I.check}</span></div>`).join('')}
-      <input type="text" id="gname" placeholder="اسم الجروب (لو اخترت أكتر من واحد)" hidden>
-      <button class="btn" id="goNew">ابدأ المحادثة</button>
+      <input type="text" id="gname" placeholder="${t('groupName')}" hidden>
+      <button class="btn" id="goNew">${t('startChat')}</button>
     </div>`;
     app.appendChild(wrap);
     const picked = new Set();
@@ -771,15 +891,15 @@
       }
     });
     $('#goNew').addEventListener('click', () => {
-      if (!picked.size) return toast('اختار حد الأول');
+      if (!picked.size) return toast(t('pickSomeone'));
       const arr = Array.from(picked);
       const group = arr.length > 1;
-      const name = group ? ($('#gname').value.trim() || 'جروب جديد') : null;
+      const name = group ? ($('#gname').value.trim() || t('groupDefault')) : null;
       if (LIVE) {
         const p = group ? { p_kind: 'group', p_name: name, p_members: arr } : { p_other: arr[0] };
         sb.rpc(group ? 'create_chat' : 'dm_with', p).then(async (r) => {
           wrap.remove();
-          if (r.error) return toast('المحادثة متعملتش');
+          if (r.error) return toast(t('chatNotCreated'));
           await refreshState(); go('#/chat/' + r.data);
         });
         return;
