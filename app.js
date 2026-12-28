@@ -59,7 +59,7 @@
       searchNumbers: 'ابحث بالاسم أو الرقم', noResults: 'لا توجد نتائج',
       today: 'اليوم', yesterday: 'أمس', noName: 'بلا اسم', members: '{0} أعضاء',
       online: 'متصل الآن', lastSeen: 'آخر ظهور أمس', back: 'رجوع', search: 'بحث', menu: 'القائمة',
-      preparingChat: 'جارٍ تجهيز المحادثة…', photo: 'صورة', voiceNote: 'رسالة صوتية',
+      preparingChat: 'جارٍ تجهيز المحادثة…', photo: 'صورة', voiceNote: 'رسالة صوتية', voice: 'رسالة صوتية', close: 'إغلاق', cancel: 'إلغاء', fileMsg: 'ملف', downloadFile: 'تحميل الملف', notifDenied: 'الإشعارات غير مسموحة — فعّلها من إعدادات الهاتف', notifUnsupported: 'الإشعارات غير متاحة هنا — حدّث التطبيق', notifSent: 'تم إرسال إشعار تجريبي', noSearchResults: 'لا توجد نتائج للبحث', searchInChat: 'ابحث في المحادثة', deleteStatus: 'حذف الحالة', viewMyStatus: 'عرض حالتي', statusDeleted: 'تم حذف الحالة', groupNeedTwo: 'اختر شخصين على الأقل للمجموعة', dmOneOnly: 'المحادثة الفردية لشخص واحد', lists: 'القوائم', broadcast: 'رسائل جماعية', starredMsgs: 'الرسائل المميزة بنجمة', linkedDevices: 'الأجهزة المرتبطة', account: 'الحساب', appLanguage: 'لغة التطبيق', thisDevice: 'هذا الجهاز', noStarred: 'لا توجد رسائل مميزة بعد', broadcastHint: 'اختر المحادثات واكتب رسالة واحدة تصل للجميع', broadcastSent: 'تم إرسال الرسالة الجماعية', archivedChats: 'المحادثات المؤرشفة',
       wallpaper: 'خلفية المحادثة', wallTitle: 'خلفية المحادثة', wallSub: 'اختر خلفية تناسب ذوقك',
       wallBody: 'تُحفظ الخلفية على هذا الجهاز، وتظهر في كل المحادثات.',
       wallSaved: 'تم حفظ الخلفية', wallGlow: 'توهج ذهبي', wallNoir: 'أسود مطفي', wallGrain: 'نسيج داكن',
@@ -142,7 +142,7 @@
       searchNumbers: 'Search by name or number', noResults: 'No results',
       today: 'Today', yesterday: 'Yesterday', noName: 'No name', members: '{0} members',
       online: 'Online', lastSeen: 'Last seen yesterday', back: 'Back', search: 'Search', menu: 'Menu',
-      preparingChat: 'Preparing the chat…', photo: 'Photo', voiceNote: 'Voice message',
+      preparingChat: 'Preparing the chat…', photo: 'Photo', voiceNote: 'Voice message', voice: 'Voice message', close: 'Close', cancel: 'Cancel', fileMsg: 'File', downloadFile: 'Download file', notifDenied: 'Notifications are not allowed — enable them in phone settings', notifUnsupported: 'Notifications are not available here — update the app', notifSent: 'Test notification sent', noSearchResults: 'No search results', searchInChat: 'Search in chat', deleteStatus: 'Delete status', viewMyStatus: 'View my status', statusDeleted: 'Status deleted', groupNeedTwo: 'Pick at least two people for a group', dmOneOnly: 'A one-to-one chat is for one person', lists: 'Lists', broadcast: 'Broadcast messages', starredMsgs: 'Starred messages', linkedDevices: 'Linked devices', account: 'Account', appLanguage: 'App language', thisDevice: 'This device', noStarred: 'No starred messages yet', broadcastHint: 'Pick chats and write one message for everyone', broadcastSent: 'Broadcast sent', archivedChats: 'Archived chats',
       wallpaper: 'Chat wallpaper', wallTitle: 'Chat wallpaper', wallSub: 'Pick a background you like',
       wallBody: 'The wallpaper is saved on this device and used in every chat.',
       wallSaved: 'Wallpaper saved', wallGlow: 'Gold glow', wallNoir: 'Matte black', wallGrain: 'Dark grain',
@@ -285,19 +285,50 @@
     notifications:true, notifPreview:true, notifSound:true, vibration:true, groupNotifications:true,
     enterSend:true, fontSize:'medium', appearance:'dark', darkDefaultApplied:true, autoWifi:true, autoMobile:false, keepArchived:true, lockHash:'', lockAfter:0 };
   const prefsKey = () => 'qshilla.prefs.' + (String((load().me || {}).phone || '').replace(/\s+/g,'') || 'guest');
-  const prefs = () => { try { const parsed=JSON.parse(localStorage.getItem(prefsKey()) || '{}'); const raw=parsed&&typeof parsed==='object'?parsed:{}; const p=Object.assign({}, PREF_DEFAULTS, raw);
+  let _prefsCache=null,_prefsCacheKey=''; const prefs = () => { const _k=prefsKey(); if(_prefsCache&&_prefsCacheKey===_k) return _prefsCache; try { const parsed=JSON.parse(localStorage.getItem(_k) || '{}'); const raw=parsed&&typeof parsed==='object'?parsed:{}; const p=Object.assign({}, PREF_DEFAULTS, raw);
     /* الدارك هو الافتراضي: ترحيل مرة واحدة من الافتراضي القديم، وبعدها اختيار المستخدم يفضل محفوظًا. */
-    if(!raw.darkDefaultApplied){ p.appearance='dark'; p.darkDefaultApplied=true; try{localStorage.setItem(prefsKey(),JSON.stringify(p));}catch(e){} }
-    return p; } catch(e){ return Object.assign({}, PREF_DEFAULTS); } };
-  const setPref = (k,v) => { const p=prefs(); p[k]=v; try{localStorage.setItem(prefsKey(),JSON.stringify(p));}catch(e){} applyPrefs(); return p; };
+    if(!raw.darkDefaultApplied){ p.appearance='dark'; p.darkDefaultApplied=true; try{localStorage.setItem(_k,JSON.stringify(p));}catch(e){} }
+    _prefsCache=p; _prefsCacheKey=_k; return p; } catch(e){ return Object.assign({}, PREF_DEFAULTS); } };
+  const setPref = (k,v) => { const p=Object.assign({},prefs()); p[k]=v; _prefsCache=p; _prefsCacheKey=prefsKey(); try{localStorage.setItem(prefsKey(),JSON.stringify(p));}catch(e){} applyPrefs(); return p; };
   const applyPrefs = () => { const p=prefs(); document.documentElement.dataset.fontsize=p.fontSize; document.documentElement.dataset.receipts=p.readReceipts?'on':'off';
     const pref=['system','light','dark'].includes(p.appearance)?p.appearance:'dark';
     document.documentElement.dataset.appearancePref=pref;
     document.documentElement.dataset.appearance = pref==='system' ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : pref;
     document.documentElement.style.colorScheme=document.documentElement.dataset.appearance; };
+  /* Notifications: native bridge inside the APK (WebView has no web
+     Notification API), service-worker notification in the browser. */
+  const nativeNotify = () => (window.QContacts && window.QContacts.notify) ? window.QContacts : null;
+  const requestNotifPermission = async () => {
+    try {
+      const n = nativeNotify();
+      if (n) { if (n.requestNotifications) n.requestNotifications(); return (n.hasNotifications && n.hasNotifications()) ? 'granted' : 'default'; }
+      if ('Notification' in window) {
+        if (Notification.permission === 'default') return await Notification.requestPermission();
+        return Notification.permission;
+      }
+    } catch (e) {}
+    return 'unsupported';
+  };
+  const notifyUser = async (title, body, chatId) => {
+    const p = prefs();
+    try {
+      const n = nativeNotify();
+      if (n) { n.notify(String(title || 'Q Shilla'), String(body || ''), String(chatId || ''), !!p.notifSound, !!p.vibration); return true; }
+      if ('serviceWorker' in navigator && 'Notification' in window && Notification.permission === 'granted') {
+        const reg = await navigator.serviceWorker.ready;
+        await reg.showNotification(title || 'Q Shilla', { body: body || '', icon: 'icons/emerald192.png', badge: 'icons/emerald192.png', tag: 'qshilla-' + (chatId || 'msg'), renotify: true, silent: !p.notifSound, vibrate: p.vibration ? [120, 60, 120] : undefined, data: { chatId: chatId || '' } });
+        return true;
+      }
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(title || 'Q Shilla', { body: body || '', icon: 'icons/emerald192.png', tag: 'qshilla-' + (chatId || 'msg') });
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  };
   if (window.matchMedia) { const mq=window.matchMedia('(prefers-color-scheme: light)'); const onMq=()=>{ if(prefs().appearance==='system'){ applyPrefs(); } }; if(mq.addEventListener) mq.addEventListener('change',onMq); else if(mq.addListener) mq.addListener(onMq); }
   let appLocked=false, hiddenAt=0;
-  const pinHash = async (pin) => { const str='qshilla-pin-v1:'+String((load().me||{}).phone||'')+':'+pin; const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str)); return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join(''); };
+  const pinHash = async (pin) => { const str='qshilla-pin-v1:'+String((load().me||{}).phone||'')+':'+pin; if(window.crypto&&crypto.subtle){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str)); return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');} let h1=0x811c9dc5,h2=0x01000193; for(let r=0;r<5000;r++){for(let i=0;i<str.length;i++){h1=Math.imul(h1^str.charCodeAt(i),0x01000193);h2=Math.imul(h2+str.charCodeAt(i)+r,0x85ebca6b);}} return 'fb'+(h1>>>0).toString(16)+(h2>>>0).toString(16); };
   const maybeLockOnBoot = () => { const p=prefs(); if(p.lockHash) appLocked=true; };
   document.addEventListener('visibilitychange',()=>{ const p=prefs(); if(!p.lockHash) return; if(document.hidden){hiddenAt=Date.now();} else if(hiddenAt && (Date.now()-hiddenAt) >= (Number(p.lockAfter)||0)*1000){ appLocked=true; route(); } });
   const $ = (s, r = document) => r.querySelector(s);
@@ -368,7 +399,8 @@
   const GCOL = ['g2', 'g3', 'g4', 'g5'];
   const gOf = (id) => GCOL[Math.abs(Array.from(String(id)).reduce((a, c) => a * 31 + c.charCodeAt(0), 7)) % GCOL.length];
   const emailOf = (phone) => String(phone || '').replace(/\D/g, '') + '@qshilla.app';
-  const digits = (phone) => String(phone || '').replace(/\D/g, '');
+  const digits = (phone) => String(phone || '').replace(/[٠-٩]/g,(d)=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g,(d)=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\D/g, '');
+  const canonPhone = (phone) => { let d=digits(phone); if(d.startsWith('00'))d=d.slice(2); if(d.startsWith('20')&&d.length>11)d=d.slice(2); if(d&&!d.startsWith('0'))d='0'+d; return d; };
 
   const MIN = 60000, HOUR = 60 * MIN, DAY = 24 * HOUR;
   function seed() {
@@ -485,14 +517,15 @@
     if (!m) return '';
     if (m.type === 'image') return '📷 ' + t('photo');
     if (m.type === 'voice') return '🎤 ' + t('voiceNote') + ' (' + clock(m.dur || 0) + ')';
-    return m.text;
+    if (m.type === 'file') return '📎 ' + (m.text || t('fileMsg'));
+    return m.text || '';
   };
   const wave = (n, seedv) => Array.from({ length: n }, (_, i) => {
     const v = 8 + Math.round(16 * Math.abs(Math.sin((i + 1) * (seedv || 1.7) * 0.9)));
     return `<i style="height:${v}px"></i>`;
   }).join('');
   function toast(msg) {
-    const t = $('#toast'); t.textContent = msg; t.classList.add('on');
+    const t = $('#toast'); if(!t) return; t.textContent = msg; t.classList.add('on');
     clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('on'), 2200);
   }
 
@@ -552,12 +585,12 @@
       const chunk = list.slice(i, i + 100);
       const variants = [];
       chunk.forEach((c) => phoneVariants(c.norm).forEach((v) => variants.push(v)));
-      const { data, error } = await sb.from('profiles').select('id,name,phone').in('phone', variants);
-      if (error) { CONTACTS.err = t('genericError'); continue; }
+      const { data, error } = await sb.from('profiles').select('id,name,phone,avatar_url').in('phone', variants);
+      if (error) { CONTACTS.err = t('genericError'); toast(t('genericError')); continue; }
       (data || []).forEach((p) => { map[normPhone(p.phone)] = p; });
     }
     CONTACTS.reg = map;
-    CONTACTS.status = 'ready';
+    CONTACTS.status = 'ready'; CONTACTS.at = Date.now();
   }
 
   window.QContactsBridge = {
@@ -614,7 +647,7 @@
     const list = contactsList();
     const searchBox = `<div class="search" style="margin:0 0 10px">${I.search}<input id="qc" placeholder="${t('searchNumbers')}" aria-label="${t('searchNumbers')}"></div>`;
     if (!list.length) {
-      return head + `<div class="pad"><div class="empty"><div class="eico">${I.users}</div><b>${t('noContacts')}</b><span>${t('noContactsHint')}</span></div></div>` + tail;
+      return head + `<div class="pad"><div class="empty"><div class="eico">${I.users}</div><b>${t('noContacts')}</b><span>${t('noContactsHint')}</span><button class="btn" id="allowContacts">${t('tryAgain')}</button></div></div>` + tail;
     }
     const myNorm = normPhone((state && state.me && state.me.phone) || (load().me && load().me.phone) || '');
     const rows = list.map((c) => {
@@ -627,7 +660,7 @@
       }
       if (p) {
         return `<div class="contact-row" data-open-uid="${esc(p.id)}" data-nm="${esc(normAr(p.name || c.name))}" data-nu="${esc(String(c.number).replace(/[^0-9]/g, ''))}">
-          <div class="avatar sm g1"><span>${esc((p.name || c.name).charAt(0))}</span></div>
+          <div class="avatar sm g1">${avaHtml((p.name || c.name).charAt(0), avaPublic(p.avatar_url || ''))}</div>
           <div class="cmeta"><b>${esc(p.name || c.name)}</b><span dir="ltr">${esc(c.number)}</span></div>
           <span class="go">${I.chat}</span></div>`;
       }
@@ -643,6 +676,7 @@
   }
 
   function wireContacts() {
+    if (CONTACTS.status === 'ready' && hasBridge() && Date.now() - (CONTACTS.at || 0) > 60000) { CONTACTS.at = Date.now(); try { window.QContacts.getContacts(); } catch (e) {} }
     $$('[data-tab]').forEach((b) => b.addEventListener('click', () => go('#/' + b.dataset.tab)));
     const allow = $('#allowContacts');
     if (allow) allow.addEventListener('click', () => {
@@ -730,16 +764,23 @@
 
   const I_MUTE = '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M17 9l4 6M21 9l-4 6"/></svg>';
   const flagsKey = () => 'qshilla.chatflags.' + (String((load().me || {}).phone || '').replace(/\s+/g, '') || 'guest');
-  const chatFlags = () => { try { return JSON.parse(localStorage.getItem(flagsKey()) || '{}') || {}; } catch (e) { return {}; } };
+  let _flagsCache=null,_flagsKey=''; const chatFlags = () => { const k=flagsKey(); if(_flagsCache&&_flagsKey===k) return _flagsCache; try { _flagsCache=JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { _flagsCache={}; } _flagsKey=k; return _flagsCache; };
   const flagOf = (id, k) => { const f = chatFlags()[id] || {}; return !!f[k]; };
   const setFlag = (id, k, v) => {
     const all = chatFlags();
     all[id] = all[id] || {};
     all[id][k] = !!v;
-    try { localStorage.setItem(flagsKey(), JSON.stringify(all)); } catch (e) {}
+    _flagsCache=all; _flagsKey=flagsKey(); try { localStorage.setItem(flagsKey(), JSON.stringify(all)); } catch (e) {}
     route();
   };
+  const lastReadKey = () => 'qshilla.lastread.' + (String((load().me || {}).phone || '').replace(/\s+/g, '') || 'guest');
+  const lastReadMap = () => { try { return JSON.parse(localStorage.getItem(lastReadKey()) || '{}') || {}; } catch (e) { return {}; } };
+  const unreadOf = (c) => { const lr = lastReadMap()[c.id] || 0; const n = (c.msgs || []).filter((m) => m.from !== 'me' && m.ts > lr).length; return n || (flagOf(c.id, 'unread') ? 1 : 0); };
+  const markRead = (id) => { const map = lastReadMap(); map[id] = Date.now(); try { localStorage.setItem(lastReadKey(), JSON.stringify(map)); } catch (e) {} const all = chatFlags(); if (all[id] && all[id].unread) { all[id].unread = false; _flagsCache = all; try { localStorage.setItem(flagsKey(), JSON.stringify(all)); } catch (e) {} } };
+  const starredKey = () => 'qshilla.starred.' + (String((load().me || {}).phone || '').replace(/\s+/g, '') || 'guest');
+  const starredSet = () => { try { return new Set(JSON.parse(localStorage.getItem(starredKey()) || '[]')); } catch (e) { return new Set(); } };
   function chatRowSheet(id) {
+    document.querySelectorAll('.sheet-wrap').forEach((x) => x.remove());
     const app = $('#app');
     const w = document.createElement('div');
     w.className = 'sheet-wrap';
@@ -775,8 +816,8 @@
     if (x) x.textContent = replyTo.text || '';
   }
   function findMsg(mid) {
-    if (!state || !state.chats) return null;
-    for (const c of state.chats) {
+    const chats = (state && state.chats) || load().chats || [];
+    for (const c of chats) {
       const m = (c.msgs || []).find((x) => x.id === mid);
       if (m) return { chat: c, msg: m };
     }
@@ -787,13 +828,13 @@
       const r = await sb.from('messages').delete().eq('id', id);
       if (r.error) return toast(t('msgFailed'));
       await refreshState();
-    } else if (state) {
-      const c = state.chats.find((x) => x.id === chatId);
+    } else { const st = load(); const c = (st.chats || []).find((x) => x.id === chatId);
       if (c) { c.msgs = c.msgs.filter((x) => x.id !== id); persist(); }
     }
     route();
   }
   function msgSheet(mid) {
+    document.querySelectorAll('.sheet-wrap').forEach((x) => x.remove());
     const hit = findMsg(mid);
     if (!hit) return;
     const m = hit.msg;
@@ -805,7 +846,7 @@
       <button class="menu-row" data-ms="reply">${I.back}<span>${t('reply')}</span></button>
       <button class="menu-row" data-ms="copy">${I.file}<span>${t('copy')}</span></button>
       <button class="menu-row" data-ms="star">${I.check}<span>${t('star')}</span></button>
-      <button class="menu-row danger" data-ms="del">${I.x}<span>${t('delMsg')}</span></button>
+      ${m.from === 'me' ? `<button class="menu-row danger" data-ms="del">${I.x}<span>${t('delMsg')}</span></button>` : ''}
     </div>`;
     app.appendChild(w);
     w.addEventListener('click', async (e) => {
@@ -816,18 +857,20 @@
       w.remove();
       if (a === 'reply') {
         replyTo = {
+          chatId: hit.chat.id,
           id: m.id,
           text: m.text || (m.type === 'image' ? t('photo') : t('voice')),
-          name: m.from === 'me' ? t('you') : (personName(state.users[m.from]) || '')
+          name: m.from === 'me' ? t('you') : (personName((load().users || {})[m.from]) || '')
         };
-        paintReply();
+        if (replyTo && replyTo.chatId !== id) replyTo = null;
+    paintReply();
+    const eb = document.getElementById('btnEarlier'); if (eb) eb.addEventListener('click', () => { window.__msgLimit = window.__msgLimit || {}; window.__msgLimit[id] = (window.__msgLimit[id] || 120) + 120; route(); });
         const tx = $('#txt');
         if (tx) tx.focus();
       } else if (a === 'copy') {
-        try { await navigator.clipboard.writeText(m.text || ''); toast(t('copied')); }
+        try { await navigator.clipboard.writeText(m.text || m.cap || m.src || ''); toast(t('copied')); }
         catch (err) { toast(t('copyFailed')); }
-      } else if (a === 'star') {
-        toast(t('starred'));
+      } else if (a === 'star') { const set = starredSet(); set.has(m.id) ? set.delete(m.id) : set.add(m.id); try { localStorage.setItem(starredKey(), JSON.stringify(Array.from(set))); } catch (e) {} toast(t('starred')); route();
       } else if (a === 'del') {
         await deleteMsg(hit.chat.id, m.id);
       }
@@ -836,7 +879,7 @@
 
   function meProfile() {
     const s = load();
-    return (s.me && s.me.name) ? s.me : { name: '', phone: '' };
+    return s.me || { name: '', phone: '' };
   }
 
   /* ---------------- صورة الملف الشخصي ---------------- */
@@ -897,7 +940,7 @@
   });
   function pickAvatar(camera) {
     const inp = $(camera ? '#avaCam' : '#avaFile');
-    if (inp) inp.click();
+    if (inp) { inp.value = ''; inp.click(); }
   }
 
   function wireAvatarInputs() {
@@ -1058,21 +1101,21 @@
     wireAvatarInputs();
     const save = $('#saveName');
     if (save) save.addEventListener('click', async () => {
-      const v = ($('#pfName').value || '').trim();
+      const inp = $('#pfName'); const v = ((inp && inp.value) || '').trim();
       if (!v) return toast(t('needName'));
-      const st = load();
-      st.me.name = v; persist();
-      if (LIVE) {
-        const { data: ses } = await sb.auth.getSession();
-        const uid = ses && ses.session ? ses.session.user.id : null;
-        if (uid) {
+      save.disabled = true;
+      try {
+        if (LIVE) {
+          const { data: ses } = await sb.auth.getSession();
+          const uid = ses && ses.session ? ses.session.user.id : null;
+          if (!uid) { save.disabled = false; return toast(t('nameSaveFailed')); }
           const r = await sb.from('profiles').update({ name: v }).eq('id', uid);
-          if (r.error) return toast(t('nameSaveFailed'));
-        }
-        await refreshState();
-      }
+          if (r.error) { save.disabled = false; return toast(t('nameSaveFailed')); }
+          await refreshState();
+        } else { const st = load(); st.me.name = v; persist(); }
+      } catch (e) { save.disabled = false; return toast(t('nameSaveFailed')); }
       toast(t('nameSaved'));
-      go('#/chats');
+      go('#/settings');
     });
   }
 
@@ -1110,26 +1153,69 @@
       <div class="pad">
         <button class="settings-profile" id="goProfile"><span class="avatar g1">${avaHtml((meProfile().name || '?').charAt(0), myAva())}</span><span class="sp-meta"><b>${esc(meProfile().name || t('noName'))}</b><span dir="ltr">${esc(meProfile().phone || '')}</span></span><span class="sp-chev">${I.back}</span></button>
         <div class="card set-card">
-          ${setRow('goPrivacy',I.shield,t('privacy'),t(p.lastSeen==='nobody'?'nobody':p.lastSeen==='contacts'?'myContacts':'everyone'))}
-          ${setRow('goLock',I.lock,t('appLock'),p.lockHash?t('on'):t('off'))}
-          ${setRow('goNotif',I.bell,t('notifications'),p.notifications?t('on'):t('off'))}
-          ${setRow('goChatSet',I.chat,t('chatSettings'),t('wallpaper')+' · '+t('fontSize'))}
-          ${setRow('goTheme',I.palette,t('themeColor'))}
-          ${setRow('goWall',I.img,t('wallpaper'))}
-          ${setRow('goStorage',I.db,t('storageData'))}
-          ${setRow('goLang',I.globe || I.search,t('language'),lang==='ar'?t('arabic'):t('english'))}
+          ${setRow('goLists',I.users,t('lists'))}
+          ${setRow('goBroadcast',I.share,t('broadcast'))}
+          ${setRow('goStarred',I.check,t('starredMsgs'))}
+          ${setRow('goLinked',I.phone,t('linkedDevices'))}
         </div>
         <div class="card set-card">
+          ${setRow('goAccount',I.user,t('account'))}
+          ${setRow('goPrivacy',I.shield,t('privacy'))}
+          ${setRow('goChatSet',I.chat,t('chatSettings'))}
+          ${setRow('goNotif',I.bell,t('notifications'))}
+          ${setRow('goStorage',I.db,t('storageData'))}
+          ${setRow('goLang',I.globe || I.search,t('appLanguage'),lang==='ar'?t('arabic'):t('english'))}
+          ${setRow('goHelp',I.help,t('help'))}
           ${setRow('goInvite',I.share,t('inviteFriend'))}
-          ${setRow('goHelp',I.help,t('help'),t('about'))}
+        </div>
+        <div class="card set-card">
           ${setRow('goDownload',I.download || I.plus,t('downloadApp'))}
           <button class="menu-row" id="goUnarchive">${I.file}<span>${t('showArchived')}</span></button>
         </div>
         <div class="card"><button class="menu-row danger" id="doLogout">${I.lock}<span>${t('logout')}</span></button></div>
-        <p class="hint center">Q Shilla — ${t('version')} 1.0.9</p>
+        <p class="hint center">Q Shilla — ${t('version')} 1.1.4</p>
       </div>${tabbar('settings')}`;
   }
-  function viewPrivacy(){return subHead(t('privacy'))+`<div class="pad"><div class="card set-card">${choiceRow('lastSeen',t('lastSeenPrivacy'))}${choiceRow('photoPrivacy',t('profilePhotoPrivacy'))}${choiceRow('aboutPrivacy',t('aboutPrivacy'))}${choiceRow('statusPrivacy',t('statusPrivacy'))}${toggleRow('readReceipts',t('readReceipts'),t('readReceiptsHint'))}</div><p class="hint">${t('privacyHint')}</p></div>`+tabbar('settings');}
+  function viewLists(){const chats=load().chats||[];const un=chats.filter(c=>unreadOf(c)).length;const gr=chats.filter(c=>c.type==='group').length;const ar=chats.filter(c=>flagOf(c.id,'archive')).length;
+    return subHead(t('lists'))+`<div class="pad"><div class="card set-card">
+    <button class="menu-row" data-nav="#/chats">${I.chat}<span>${t('filterAll')} · ${chats.length}</span></button>
+    <button class="menu-row" data-nav="#/chats">${I.bell}<span>${t('filterUnread')} · ${un}</span></button>
+    <button class="menu-row" data-nav="#/chats">${I.users}<span>${t('filterGroups')} · ${gr}</span></button>
+    <button class="menu-row" id="goUnarchive2">${I.file}<span>${t('archivedChats')} · ${ar}</span></button>
+    </div></div>`+tabbar('settings');}
+  function viewStarred(){const set=starredSet();const rows=[];
+    (load().chats||[]).forEach(c=>(c.msgs||[]).forEach(m=>{if(set.has(m.id))rows.push({c,m});}));
+    rows.sort((a,b)=>b.m.ts-a.m.ts);
+    return subHead(t('starredMsgs'))+`<div class="pad">${rows.length?rows.map(({c,m})=>`<button class="menu-row" data-open-star="${esc(c.id)}"><span class="set-meta"><b>${esc(titleOf(c))}</b><small>${esc(preview(m))}</small></span><span class="star-mark">★</span></button>`).join(''):`<div class="empty"><b>${t('noStarred')}</b></div>`}</div>`+tabbar('settings');}
+  function viewBroadcast(){const chats=(load().chats||[]).filter(c=>c.type==='dm');
+    return subHead(t('broadcast'))+`<div class="pad"><p class="hint">${t('broadcastHint')}</p><div class="card set-card">
+    ${chats.map(c=>`<label class="menu-row"><input type="checkbox" class="bc-pick" value="${esc(c.id)}"><span>${esc(titleOf(c))}</span></label>`).join('')}
+    </div><textarea id="bcText" class="input" rows="3" placeholder="${t('typeMsg')}"></textarea>
+    <button class="btn" id="bcSend">${t('send')}</button></div>`+tabbar('settings');}
+  function viewLinked(){return subHead(t('linkedDevices'))+`<div class="pad"><div class="card"><h3>${t('thisDevice')}</h3><p class="hint">Q Shilla 1.1.4 · ${esc(navigator.userAgent.includes('QShillaApp')?'Android':'Web')}</p></div></div>`+tabbar('settings');}
+  function viewAccount(){const me=meProfile();
+    return subHead(t('account'))+`<div class="pad"><div class="card set-card">
+    ${setRow('goProfile2',I.user,t('profile'),esc(me.name||''))}
+    <div class="menu-row"><span class="set-meta"><b>${t('mobile')}</b><small dir="ltr">${esc(me.phone||'')}</small></span></div>
+    ${setRow('goPrivacy2',I.shield,t('privacy'))}
+    ${setRow('goLock3',I.lock,t('appLock'),prefs().lockHash?t('on'):t('off'))}
+    </div></div>`+tabbar('settings');}
+  function wireWaSettings(){
+    $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>go('#/'+b.dataset.tab)));
+    $$('[data-nav]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.nav)));
+    $$('[data-open-star]').forEach(b=>b.addEventListener('click',()=>go('#/chat/'+b.dataset.openStar)));
+    const nav=(id,h)=>{const el=$(id);if(el)el.addEventListener('click',()=>go(h));};
+    nav('#goProfile2','#/profile');nav('#goPrivacy2','#/privacy');nav('#goLock3','#/applock');
+    const un=$('#goUnarchive2');if(un)un.addEventListener('click',()=>{const all=chatFlags();Object.keys(all).forEach(k=>{if(all[k])all[k].archive=false;});_flagsCache=all;try{localStorage.setItem(flagsKey(),JSON.stringify(all));}catch(e){}toast(t('archivedShown'));go('#/chats');});
+    const bs=$('#bcSend');if(bs)bs.addEventListener('click',async()=>{
+      const text=($('#bcText')||{}).value.trim();const ids=$$('.bc-pick').filter(x=>x.checked).map(x=>x.value);
+      if(!text||!ids.length)return toast(t('pickSomeone'));
+      bs.disabled=true;
+      for(const id of ids){ if(LIVE) await liveSend(id,{from:'me',type:'text',text}); }
+      bs.disabled=false;toast(t('broadcastSent'));go('#/chats');
+    });
+  }
+  function viewPrivacy(){return subHead(t('privacy'))+`<div class="pad"><div class="card set-card">${choiceRow('lastSeen',t('lastSeenPrivacy'))}${choiceRow('photoPrivacy',t('profilePhotoPrivacy'))}${choiceRow('aboutPrivacy',t('aboutPrivacy'))}${choiceRow('statusPrivacy',t('statusPrivacy'))}${toggleRow('readReceipts',t('readReceipts'),t('readReceiptsHint'))}${setRow('goLock2',I.lock,t('appLock'),prefs().lockHash?t('on'):t('off'))}</div><p class="hint">${t('privacyHint')}</p></div>`+tabbar('settings');}
   function viewNotif(){return subHead(t('notifications'))+`<div class="pad"><div class="card set-card">${toggleRow('notifications',t('msgNotifications'))}${toggleRow('notifPreview',t('showPreview'))}${toggleRow('notifSound',t('notifSound'))}${toggleRow('vibration',t('vibration'))}${toggleRow('groupNotifications',t('groupNotifications'))}</div><button class="btn" id="testNotif">${t('testNotification')}</button><p class="hint" style="margin-top:12px">${t('notifHint')}</p></div>`+tabbar('settings');}
   function viewChatSet(){const p=prefs();const fonts=[['small',t('fontSmall')],['medium',t('fontMedium')],['large',t('fontLarge')]];
     return subHead(t('chatSettings'))+`<div class="pad"><div class="card set-card">${setRow('goWall2',I.img,t('wallpaper'))}${setRow('goTheme2',I.palette,t('themeColor'))}${toggleRow('enterSend',t('enterSend'))}<div class="set-choice"><b>${t('fontSize')}</b><div class="seg">${fonts.map(o=>`<button class="${p.fontSize===o[0]?'on':''}" data-choice="fontSize:${o[0]}">${o[1]}</button>`).join('')}</div></div>${toggleRow('keepArchived',t('keepArchived'))}</div>
@@ -1146,18 +1232,18 @@
     <button class="btn" id="savePin">${t('save')}</button>
     ${p.lockHash?`<button class="btn ghost danger-btn" id="removePin" style="margin-top:10px">${t('removePin')}</button>`:''}</div>
     <div class="card set-card"><div class="set-choice"><b>${t('lockAfter')}</b><div class="seg seg-wrap">${times.map(o=>`<button class="${Number(p.lockAfter)===o[0]?'on':''}" data-choice="lockAfter:${o[0]}">${o[1]}</button>`).join('')}</div></div></div></div>`+tabbar('settings');}
-  function viewHelp(){return subHead(t('help'))+`<div class="pad"><div class="card"><h3>Q Shilla</h3><p class="hint">${t('helpBody')}</p><p class="hint">${t('version')} 1.0.9</p><button class="btn" id="goInvite2">${t('inviteFriend')}</button></div></div>`+tabbar('settings');}
+  function viewHelp(){return subHead(t('help'))+`<div class="pad"><div class="card"><h3>Q Shilla</h3><p class="hint">${t('helpBody')}</p><p class="hint">${t('version')} 1.1.4</p><button class="btn" id="goInvite2">${t('inviteFriend')}</button></div></div>`+tabbar('settings');}
   function viewLock(){return `<div class="lock-screen"><img class="auth-icon" src="icons/emerald512.png" alt=""><h2>${t('appLocked')}</h2><p>${t('enterPin')}</p><input id="unlockPin" class="input pin-input" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN"><button class="btn" id="unlockBtn">${t('unlock')}</button></div>`;}
   function wireSubSettings(){
     $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>go('#/'+b.dataset.tab)));
     $$('[data-nav]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.nav)));
-    $$('[data-toggle]').forEach(b=>b.addEventListener('click',async()=>{const k=b.dataset.toggle;const v=!prefs()[k];setPref(k,v);if(k==='notifications'&&v&&'Notification' in window&&Notification.permission==='default'){try{await Notification.requestPermission();}catch(e){}}route();toast(t('saved'));}));
-    $$('[data-choice]').forEach(b=>b.addEventListener('click',()=>{const [k,v]=b.dataset.choice.split(':');setPref(k,k==='lockAfter'?Number(v):v);route();toast(t('saved'));}));
+    $$('[data-toggle]').forEach(b=>b.addEventListener('click',async()=>{const k=b.dataset.toggle;const v=!prefs()[k];setPref(k,v);route();if(k==='notifications'&&v){const r=await requestNotifPermission();toast(r==='granted'?t('saved'):r==='denied'?t('notifDenied'):r==='unsupported'?t('notifUnsupported'):t('saved'));}else toast(t('saved'));}));
+    $$('[data-choice]').forEach(b=>b.addEventListener('click',()=>{const [k,v]=b.dataset.choice.split(':');const keep={};['curPin','newPin','confPin'].forEach(id=>{const el=document.getElementById(id);if(el)keep[id]=el.value;});setPref(k,k==='lockAfter'?Number(v):v);route();Object.keys(keep).forEach(id=>{const el=document.getElementById(id);if(el)el.value=keep[id];});toast(t('saved'));}));
     const nav=(id,h)=>{const el=$(id);if(el)el.addEventListener('click',()=>go(h));};
-    nav('#goWall2','#/wall');nav('#goTheme2','#/theme');
-    const tn=$('#testNotif');if(tn)tn.addEventListener('click',async()=>{const p=prefs();if(p.vibration&&navigator.vibrate)navigator.vibrate(120);if('Notification' in window){if(Notification.permission==='default'){try{await Notification.requestPermission();}catch(e){}}if(Notification.permission==='granted'){new Notification('Q Shilla',{body:p.notifPreview?(lang==='ar'?'هذه تجربة إشعار':'This is a test notification'):'Q Shilla',icon:'icons/emerald192.png'});return;}}toast('Q Shilla');});
-    const ex=$('#exportChats');if(ex)ex.addEventListener('click',()=>{const data={app:'Q Shilla',exportedAt:new Date().toISOString(),me:{name:(load().me||{}).name||'',phone:(load().me||{}).phone||''},chats:(load().chats||[]).map(c=>({id:c.id,type:c.type,name:titleOf(c),messages:(c.msgs||[]).map(m=>({from:m.from,type:m.type,text:m.text||m.cap||'',ts:m.ts}))}))};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='qshilla-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast(t('backupDone'));});
-    const cc=$('#clearCache');if(cc)cc.addEventListener('click',async()=>{try{if('caches' in window){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)));}}catch(e){}toast(t('cacheCleared'));route();});
+    nav('#goWall2','#/wall');nav('#goTheme2','#/theme');nav('#goLock2','#/applock');
+    const tn=$('#testNotif');if(tn)tn.addEventListener('click',async()=>{const p=prefs();if(p.vibration&&navigator.vibrate&&!nativeNotify()){try{navigator.vibrate(120);}catch(e){}}const r=await requestNotifPermission();const ok=await notifyUser('Q Shilla',p.notifPreview?(lang==='ar'?'هذه تجربة إشعار':'This is a test notification'):'Q Shilla','');toast(ok?t('notifSent'):r==='denied'?t('notifDenied'):t('notifUnsupported'));});
+    const ex=$('#exportChats');if(ex)ex.addEventListener('click',()=>{const data={app:'Q Shilla',exportedAt:new Date().toISOString(),me:{name:(load().me||{}).name||'',phone:(load().me||{}).phone||''},chats:(load().chats||[]).map(c=>({id:c.id,type:c.type,name:titleOf(c),members:c.members||[],messages:(c.msgs||[]).map(m=>({from:m.from,type:m.type,text:m.text||m.cap||'',src:(m.src&&m.src.startsWith('http'))?m.src:'',ts:m.ts}))}))};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='qshilla-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast(t('backupDone'));});
+    const cc=$('#clearCache');if(cc)cc.addEventListener('click',async()=>{try{if('caches' in window){const ks=await caches.keys();await Promise.all(ks.filter(k=>k.indexOf('qshilla-')===0).map(k=>caches.delete(k)));}localStorage.removeItem('qshilla.cache.v1');}catch(e){}toast(t('cacheCleared'));route();});
     const inv=$('#goInvite2');if(inv)inv.addEventListener('click',shareInvite);
     const sp=$('#savePin');if(sp)sp.addEventListener('click',async()=>{const p=prefs();const cur=($('#curPin')||{}).value||'';const np=($('#newPin')||{}).value||'';const cf=($('#confPin')||{}).value||'';
       if(p.lockHash && await pinHash(cur)!==p.lockHash)return toast(t('pinWrong'));
@@ -1166,9 +1252,8 @@
       setPref('lockHash',await pinHash(np));toast(t('pinSaved'));route();});
     const rp=$('#removePin');if(rp)rp.addEventListener('click',async()=>{const cur=($('#curPin')||{}).value||'';if(await pinHash(cur)!==prefs().lockHash)return toast(t('pinWrong'));setPref('lockHash','');appLocked=false;toast(t('pinRemoved'));route();});
   }
-  function shareInvite(){const text=t('inviteText');try{if(window.QContacts&&window.QContacts.share)window.QContacts.share(text);else if(navigator.share)navigator.share({text});else{navigator.clipboard.writeText(text);toast(t('linkCopied'));}}catch(e){toast(t('cantShare'));}}
-  function wireLock(){const btn=$('#unlockBtn'),inp=$('#unlockPin');const goUnlock=async()=>{if(await pinHash((inp||{}).value||'')===prefs().lockHash){appLocked=false;route();}else{toast(t('pinWrong'));if(inp){inp.value='';inp.focus();}}};if(btn)btn.addEventListener('click',goUnlock);if(inp){inp.focus();inp.addEventListener('keydown',e=>{if(e.key==='Enter')goUnlock();});}}
-
+  function shareInvite(){const text=t('inviteText');try{if(window.QContacts&&window.QContacts.share)window.QContacts.share(text);else if(navigator.share)navigator.share({text}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>toast(t('linkCopied'))).catch(()=>toast(t('cantShare')));else toast(t('cantShare'));}catch(e){toast(t('cantShare'));}}
+  function wireLock(){const btn=$('#unlockBtn'),inp=$('#unlockPin');let tries=0,until=0;const goUnlock=async()=>{if(Date.now()<until)return toast(t('rateLimit'));if(await pinHash((inp||{}).value||'')===prefs().lockHash){appLocked=false;tries=0;route();}else{tries++;if(tries>=5){until=Date.now()+30000;tries=0;toast(t('rateLimit'));}else toast(t('pinWrong'));if(inp){inp.value='';inp.focus();}}};if(btn)btn.addEventListener('click',goUnlock);if(inp){inp.focus();inp.addEventListener('keydown',e=>{if(e.key==='Enter')goUnlock();});}}
   function wireSettings() {
     $$('[data-tab]').forEach((b) => b.addEventListener('click', () => go('#/' + b.dataset.tab)));
     const gp = $('#goProfile'); if (gp) gp.addEventListener('click', () => go('#/profile'));
@@ -1189,19 +1274,27 @@
       go('#/chats');
     });
     const navS=(id,h)=>{const el=$(id);if(el)el.addEventListener('click',()=>go(h));};
-    navS('#goPrivacy','#/privacy');navS('#goLock','#/applock');navS('#goNotif','#/notifications');navS('#goChatSet','#/chatsettings');navS('#goStorage','#/storage');navS('#goHelp','#/help');
+    navS('#goLists','#/lists');navS('#goBroadcast','#/broadcast');navS('#goStarred','#/starred');navS('#goLinked','#/linked');navS('#goAccount','#/account');navS('#goPrivacy','#/privacy');navS('#goLock','#/applock');navS('#goNotif','#/notifications');navS('#goChatSet','#/chatsettings');navS('#goStorage','#/storage');navS('#goHelp','#/help');
     const inv=$('#goInvite');if(inv)inv.addEventListener('click',shareInvite);
     const lg = $('#goLang');
     if (lg) lg.addEventListener('click', () => go('#/language'));
     const lo = $('#doLogout');
     if (lo) lo.addEventListener('click', async () => {
-      try { callTeardown(); Object.values(CALL.channels).forEach((ch) => sb.removeChannel(ch)); CALL.channels = {}; CALL.channelReady = {}; } catch (e) {}
-      try { if (LIVE) await sb.auth.signOut(); } catch (e) {}
+      try { callTeardown(); callHide(); Object.values(CALL.channels).forEach((ch) => sb.removeChannel(ch)); CALL.channels = {}; CALL.channelReady = {}; } catch (e) {}
+      let signOutFailed = false;
+      try { if (LIVE) { const r = await sb.auth.signOut(); if (r && r.error) signOutFailed = true; } } catch (e) { signOutFailed = true; }
+      try {
+        localStorage.removeItem('qshilla.cache.v1');
+        localStorage.removeItem('qshilla.outbox.v1');
+        localStorage.removeItem('qshilla.statusSeen');
+      } catch (e) {}
+      CONTACTS.status = 'idle'; CONTACTS.raw = []; CONTACTS.reg = {};
+      STATUSES = []; knownIncoming = null; replyTo = null; draft = { name: '', phone: '' };
       const st = load();
       st.auth = false; st.me = { name: '', phone: '' }; persist();
       state = null;
       go('#/auth');
-      toast(t('logoutDone'));
+      toast(signOutFailed ? t('genericError') : t('logoutDone'));
     });
   }
 
@@ -1233,6 +1326,7 @@
   }
 
   function callRender(state, extra) {
+    clearTimeout(callHideTimer);
     const el = callLayer();
     const s = extra || {};
     CALL.state = state;
@@ -1280,7 +1374,7 @@
           <b>${esc(s.name || CALL.peerName || '')}</b>
           <span class="call-kind">${esc(kindLabel)}</span>
           <span class="call-state">${esc(s.label || '')}</span>
-          ${state === 'active' ? `<span class="call-timer" id="callTimer">00:00</span>` : ''}
+          ${state === 'active' ? `<span class="call-timer" id="callTimer">${CALL.startedAt ? clock(Math.floor((Date.now() - CALL.startedAt) / 1000)) : '00:00'}</span>` : ''}
         </div>
         <audio id="callRemoteAudio" autoplay></audio>
         <div class="call-actions">${actions}</div>
@@ -1289,7 +1383,7 @@
     if (au && CALL.remote) { au.srcObject = CALL.remote; au.volume = CALL.speaker ? 1 : 0.9; au.play && au.play().catch(() => {}); }
     if (video) {
       const rv = el.querySelector('#callRemoteVideo');
-      if (rv && CALL.remote) { rv.srcObject = CALL.remote; rv.play && rv.play().catch(() => {}); }
+      if (rv && CALL.remote) { rv.muted = true; rv.srcObject = CALL.remote; rv.play && rv.play().catch(() => {}); }
       const lv = el.querySelector('#callLocalVideo');
       if (lv && CALL.local) { lv.srcObject = CALL.local; lv.play && lv.play().catch(() => {}); }
     }
@@ -1303,6 +1397,8 @@
     bind('callVideoToggle', () => callToggleVideo());
   }
 
+  let callHideTimer = null;
+  function scheduleCallHide(ms) { const seq = CALL.callSeq; clearTimeout(callHideTimer); callHideTimer = setTimeout(() => { if (seq === CALL.callSeq && !CALL.role) callHide(); }, ms); }
   function callHide() {
     const el = callEl();
     if (el) el.remove();
@@ -1326,7 +1422,7 @@
     } catch (e) { return null; }
   }
   ['pointerdown', 'touchstart', 'keydown', 'click'].forEach((ev) =>
-    document.addEventListener(ev, () => { if (ringCtx) ensureRingCtx(); }, { passive: true }));
+    document.addEventListener(ev, () => { ensureRingCtx(); }, { passive: true }));
 
   function stopRing() {
     if (CALL.ringing) { try { CALL.ringing.stop(); } catch (e) {} CALL.ringing = null; }
@@ -1406,7 +1502,7 @@
       try {
         ch.subscribe((status) => {
           if (status === 'SUBSCRIBED') finish(true);
-          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') finish(false);
+          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') { finish(false); if (CALL.channels[chatId] === ch) { delete CALL.channels[chatId]; delete CALL.channelReady[chatId]; } }
         });
       } catch (e) { finish(false); }
       setTimeout(() => finish(false), 6000);
@@ -1428,8 +1524,8 @@
     if (!targetChatId) return false;
     const ch = callChannel(targetChatId);
     if (!ch) return false;
-    const ready = await CALL.channelReady[targetChatId];
-    if (!ready) return false;
+    let ready = await CALL.channelReady[targetChatId];
+    if (!ready) { const ch2 = callChannel(targetChatId); if (!ch2) return false; ready = await CALL.channelReady[targetChatId]; if (!ready) return false; }
     const payload = Object.assign({
       from: (state && state.me && state.me.id) || 'me',
       fromPhone: (state && state.me && state.me.phone) || '',
@@ -1458,6 +1554,8 @@
       stream = await navigator.mediaDevices.getUserMedia({ audio, video: false });
     }
     CALL.local = stream;
+    stream.getAudioTracks().forEach((t) => { t.enabled = !CALL.muted; });
+    stream.getVideoTracks().forEach((t) => { t.enabled = !CALL.videoOff; });
     return stream;
   }
 
@@ -1469,14 +1567,14 @@
       if ((!e.streams || !e.streams[0]) && e.track && !CALL.remote.getTracks().includes(e.track)) CALL.remote.addTrack(e.track);
       const layer = callEl(); if (layer && e.track && e.track.kind === 'video') layer.classList.add('has-remote');
       const rv = document.getElementById('callRemoteVideo');
-      if (rv) { rv.srcObject = CALL.remote; rv.play && rv.play().catch(() => {}); }
+      if (rv) { rv.muted = true; rv.srcObject = CALL.remote; rv.play && rv.play().catch(() => {}); }
       const au = document.getElementById('callRemoteAudio');
       if (au) { au.srcObject = CALL.remote; au.volume = CALL.speaker ? 1 : 0.85; au.play && au.play().catch(() => {}); }
     };
     pc.onconnectionstatechange = () => {
       if (pc.connectionState === 'connected') callConnected();
       if (pc.connectionState === 'failed') {
-        if (CALL.role) { stopRing(); callRender('ended', { name: CALL.peerName, label: t('callEnded'), video: CALL.kind === 'video' }); setTimeout(callHide, 1800); }
+        if (CALL.role) { stopRing(); callRender('ended', { name: CALL.peerName, label: t('callEnded'), video: CALL.kind === 'video' }); scheduleCallHide(1800); }
         callTeardown();
       }
     };
@@ -1488,6 +1586,7 @@
   }
 
   function callConnected() {
+    if (!CALL.role) return;
     if (!CALL.startedAt) CALL.startedAt = Date.now();
     clearTimeout(CALL.timeout); CALL.timeout = null;
     stopRing();
@@ -1497,7 +1596,7 @@
       const t = document.getElementById('callTimer');
       if (!t) return;
       const s = Math.floor((Date.now() - CALL.startedAt) / 1000);
-      t.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+      t.textContent = clock(s);
     }, 1000);
   }
 
@@ -1524,7 +1623,7 @@
       const chatId = CALL.chatId;
       if (chatId) callSend({ t: CALL.role === 'callee' ? 'decline' : 'hangup' }, chatId);
       callRender('ended', { name: CALL.peerName, label: t('callNoAnswer'), video: CALL.kind === 'video' });
-      setTimeout(callHide, 1800);
+      scheduleCallHide(1800);
       callTeardown();
     }, 45000);
   }
@@ -1537,6 +1636,7 @@
       if (!callEl()) callTeardown();
       else return;
     }
+    if (!LIVE) return toast(t('callOnlyApp'));
     const c = chatOf(chatId);
     if (!c || c.type !== 'dm') return toast(t('callOnlyDm'));
     CALL.chatId = chatId; CALL.ch = callChannel(chatId);
@@ -1553,7 +1653,7 @@
     try {
       if (!LIVE || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error('media-unavailable');
       const stream = await callMedia(CALL.kind);
-      if (seq !== CALL.callSeq || CALL.role !== 'caller') return;
+      if (seq !== CALL.callSeq || CALL.role !== 'caller') { stream.getTracks().forEach((t) => t.stop()); return; }
       callRender('outgoing', { name: CALL.peerName, label: t('callConnecting'), video: CALL.kind === 'video', muted: CALL.muted, speaker: CALL.speaker });
       const pc = callPeer();
       stream.getTracks().forEach((track) => pc.addTrack(track, stream));
@@ -1573,14 +1673,14 @@
       let repeats = 0;
       CALL.offerTimer = setInterval(() => {
         repeats += 1;
-        if (repeats > 15 || CALL.startedAt || CALL.role !== 'caller') { clearInterval(CALL.offerTimer); CALL.offerTimer = null; return; }
+        if (repeats > 22 || CALL.startedAt || CALL.role !== 'caller') { clearInterval(CALL.offerTimer); CALL.offerTimer = null; return; }
         sendOffer();
       }, 2000);
     } catch (e) {
       if (seq !== CALL.callSeq) return;
       stopRing();
       callRender('ended', { name: CALL.peerName, label: t('callNoMic'), video: CALL.kind === 'video' });
-      setTimeout(callHide, 2200);
+      scheduleCallHide(2200);
       callTeardown();
     }
   }
@@ -1601,16 +1701,22 @@
       } catch (e) {}
       return;
     }
+    if (msg.t === 'ice' && msg.c && chatId !== CALL.chatId) {
+      CALL.preIce = CALL.preIce || {}; (CALL.preIce[chatId] = CALL.preIce[chatId] || []).push(msg.c); return;
+    }
     if (msg.t === 'offer') {
       if (CALL.role) {
-        /* Repeated offer while ringing: confirm ringing again. */
         if (CALL.role === 'callee' && chatId === CALL.chatId && !CALL.startedAt) {
           callSend({ t: 'ringing', kind: CALL.kind }, chatId);
+        } else if (CALL.role === 'callee' && chatId === CALL.chatId && CALL.pc && CALL.pc.localDescription) {
+          callSend({ t: 'answer', sdp: CALL.pc.localDescription, kind: CALL.kind }, chatId);
+        } else if (chatId !== CALL.chatId) {
+          callSend({ t: 'decline' }, chatId);
         }
         return;
       }
       CALL.chatId = chatId; CALL.ch = callChannel(chatId);
-      CALL.role = 'callee'; CALL.kind = msg.kind || 'audio'; CALL.pendingOffer = msg.sdp; CALL.pendingIce = [];
+      CALL.role = 'callee'; CALL.kind = msg.kind || 'audio'; CALL.pendingOffer = msg.sdp; CALL.pendingIce = (CALL.preIce && CALL.preIce[chatId]) || []; if (CALL.preIce) delete CALL.preIce[chatId];
       const c = chatOf(chatId);
       CALL.peerName = c ? titleOf(c) : t('call');
       CALL.peerAvatar = callPeerAvatar(c);
@@ -1633,10 +1739,12 @@
       clearTimeout(CALL.timeout); CALL.timeout = null;
       stopRing();
       if (msg.kind) CALL.kind = msg.kind;
-      if (!CALL.pc.remoteDescription || CALL.pc.signalingState === 'have-local-offer') {
-        await CALL.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
-        await flushPendingIce();
-      }
+      try {
+        if (!CALL.pc.remoteDescription || CALL.pc.signalingState === 'have-local-offer') {
+          await CALL.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+          await flushPendingIce();
+        }
+      } catch (e) { callRender('ended', { name: CALL.peerName, label: t('callEnded'), video: CALL.kind === 'video' }); scheduleCallHide(1800); callTeardown(); }
       return;
     }
     if (msg.t === 'ice' && msg.c) {
@@ -1652,19 +1760,21 @@
       stopRing();
       if (CALL.pc || CALL.role) {
         callRender('ended', { name: CALL.peerName, label, video: CALL.kind === 'video' });
-        setTimeout(callHide, 1600);
+        scheduleCallHide(1600);
       }
       callTeardown();
     }
   }
 
   async function callAccept() {
+    const seq = CALL.callSeq;
     ensureRingCtx();
     stopRing();
     clearTimeout(CALL.timeout); CALL.timeout = null;
     callRender('outgoing', { name: CALL.peerName, label: t('callConnecting'), video: CALL.kind === 'video' });
     try {
       const stream = await callMedia(CALL.kind);
+      if (seq !== CALL.callSeq || CALL.role !== 'callee') { stream.getTracks().forEach((t) => t.stop()); return; }
       callRender('outgoing', { name: CALL.peerName, label: t('callConnecting'), video: CALL.kind === 'video', muted: CALL.muted, speaker: CALL.speaker });
       const pc = callPeer();
       stream.getTracks().forEach((t) => pc.addTrack(t, stream));
@@ -1672,11 +1782,11 @@
       await flushPendingIce();
       const answer = await pc.createAnswer();
       await pc.setLocalDescription(answer);
-      const sent = await callSend({ t: 'answer', sdp: pc.localDescription }, CALL.chatId);
+      const sent = await callSend({ t: 'answer', sdp: pc.localDescription, kind: CALL.kind }, CALL.chatId);
       if (!sent) throw new Error('signaling-unavailable');
     } catch (e) {
       callRender('ended', { name: CALL.peerName, label: t('callNoMic'), video: CALL.kind === 'video' });
-      setTimeout(callHide, 2000);
+      scheduleCallHide(2000);
       callTeardown();
     }
   }
@@ -1702,10 +1812,12 @@
       return;
     }
     /* Upgrade an audio call to video, like WhatsApp. */
+    const seq = CALL.callSeq;
     try {
       const vs = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
       const track = vs.getVideoTracks()[0];
       if (!track) return;
+      if (seq !== CALL.callSeq || !CALL.role) { track.stop(); return; }
       if (!CALL.local) CALL.local = new MediaStream();
       CALL.local.addTrack(track);
       CALL.kind = 'video'; CALL.videoOff = false;
@@ -1721,7 +1833,8 @@
 
   async function callFlipCamera() {
     if (!CALL.pc || CALL.kind !== 'video') return;
-    const cur = CALL.local.getVideoTracks()[0];
+    const cur = CALL.local && CALL.local.getVideoTracks()[0];
+    if (!cur) return;
     const next = cur && cur.getSettings().facingMode === 'environment' ? 'user' : 'environment';
     try {
       const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: next }, audio: false });
@@ -1730,6 +1843,7 @@
       if (sender) await sender.replaceTrack(track);
       cur.stop();
       CALL.local.removeTrack(cur);
+      track.enabled = !CALL.videoOff;
       CALL.local.addTrack(track);
       const lv = document.getElementById('callLocalVideo');
       if (lv) lv.srcObject = CALL.local;
@@ -1749,7 +1863,7 @@
     if (chatId) callSend({ t: decline ? 'decline' : 'hangup' }, chatId);
     stopRing();
     callRender('ended', { name: CALL.peerName, label: decline ? t('callDeclined') : t('callEnded'), video: CALL.kind === 'video' });
-    setTimeout(callHide, 1200);
+    scheduleCallHide(1200);
     callTeardown();
   }
 
@@ -1770,10 +1884,12 @@
   let STATUSES = [];
   const statusSeenKey = () => 'qshilla.statusseen.' + (String((load().me || {}).phone || '').replace(/\s+/g, '') || 'guest');
   const statusSeen = () => { try { return JSON.parse(localStorage.getItem(statusSeenKey()) || '{}'); } catch (e) { return {}; } };
-  const markStatusSeen = (uid, ts) => { try { const m = statusSeen(); m[uid] = ts; localStorage.setItem(statusSeenKey(), JSON.stringify(m)); } catch (e) {} };
-  async function loadStatuses() {
-    STATUSES = [];
-    if (!LIVE || !state) return;
+  const markStatusSeen = (uid, ts) => { try { const m = statusSeen(); m[uid] = Math.max(m[uid] || 0, ts); localStorage.setItem(statusSeenKey(), JSON.stringify(m)); } catch (e) {} };
+  let statusesAt = 0;
+  async function loadStatuses(force) {
+    if (!LIVE || !state) { STATUSES = []; return; }
+    if (!force && Date.now() - statusesAt < 60000 && STATUSES.length) return;
+    statusesAt = Date.now();
     try {
       const partnerIds = new Set([state.me.id]);
       state.chats.forEach((c) => (c.members || []).forEach((id) => partnerIds.add(id)));
@@ -1788,7 +1904,7 @@
       const cutoff = Date.now() - DAY;
       STATUSES = docs.filter(Boolean).map((d) => ({ uid: d.uid, name: d.name || '', items: (d.items || []).filter((i) => i.ts > cutoff).sort((a,b)=>a.ts-b.ts) }))
         .filter((d) => d.items.length).sort((a,b)=>b.items[b.items.length-1].ts-a.items[a.items.length-1].ts);
-    } catch (e) { STATUSES = []; }
+    } catch (e) { /* keep previous statuses on transient failure */ }
   }
   function statusStrip() {
     const s = load(); const meId = s.me.id || 'me'; const seen = statusSeen();
@@ -1818,6 +1934,7 @@
       <div class="status-compose"><textarea id="statusText" rows="3" maxlength="280" placeholder="${t('statusHint')}"></textarea>
       <div class="status-colors">${['#008069','#7C4DFF','#C2185B','#1565C0','#EF6C00','#37474F'].map((c,i)=>`<button class="status-color ${i===0?'on':''}" data-bg="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div>
       <button class="btn" id="statusPostText">${t('statusPublish')}</button>
+      ${STATUSES.some((d) => d.uid === (load().me.id || 'me')) ? `<button class="menu-row" id="statusViewMine">${I.user}<span>${t('viewMyStatus')}</span></button><button class="menu-row danger" id="statusDeleteMine">${I.x}<span>${t('deleteStatus')}</span></button>` : ''}
       <button class="menu-row" id="statusPhotoBtn">${I.img}<span>${t('statusPhoto')}</span></button>
       <input type="file" id="statusFile" accept="image/*" hidden></div></div>`;
     document.body.appendChild(w);
@@ -1825,10 +1942,17 @@
     w.addEventListener('click', (e) => { if (e.target === w) w.remove(); });
     $$('.status-color', w).forEach((b) => b.addEventListener('click', () => { bg = b.dataset.bg; $$('.status-color', w).forEach((x)=>x.classList.toggle('on',x===b)); }));
     $('#statusPostText', w).addEventListener('click', async () => {
-      const text = $('#statusText', w).value.trim(); if (!text) return;
-      const ok = await publishStatus({ type:'text', text, bg, ts:Date.now() }); if (ok) w.remove();
+      const text = $('#statusText', w).value.trim(); if (!text) return toast(t('statusHint')); const btn = $('#statusPostText', w); btn.disabled = true;
+      const ok = await publishStatus({ type:'text', text, bg, ts:Date.now() }); btn.disabled = false; if (ok) w.remove();
     });
-    $('#statusPhotoBtn', w).addEventListener('click', () => $('#statusFile', w).click());
+    $('#statusPhotoBtn', w).addEventListener('click', () => { const fi = $('#statusFile', w); fi.value = ''; fi.click(); });
+    const vm = $('#statusViewMine', w); if (vm) vm.addEventListener('click', () => { w.remove(); statusViewer(load().me.id || 'me'); });
+    const dm = $('#statusDeleteMine', w); if (dm) dm.addEventListener('click', async () => {
+      try { const { data: ses } = await sb.auth.getSession(); const uid = ses && ses.session ? ses.session.user.id : null;
+        if (uid) await sb.storage.from('media').remove(['statuses/' + uid + '.json']);
+        STATUSES = STATUSES.filter((d) => d.uid !== uid); w.remove(); toast(t('statusDeleted')); route();
+      } catch (e) { toast(t('statusFailed')); }
+    });
     $('#statusFile', w).addEventListener('change', async () => {
       const f = $('#statusFile', w).files[0]; if (!f) return;
       try { const dataUrl = await shrinkImage(f, 1080, .88); const cap = $('#statusText', w).value.trim();
@@ -1854,10 +1978,11 @@
       const blob = new Blob([JSON.stringify(doc)], { type:'application/json' });
       const up = await sb.storage.from('media').upload('statuses/' + uid + '.json', blob, { contentType:'application/json', upsert:true, cacheControl:'0' });
       if (up.error) throw up.error;
-      await loadStatuses(); toast(t('statusSaved')); route(); return true;
+      await loadStatuses(true); toast(t('statusSaved')); route(); return true;
     } catch (e) { toast(t('statusFailed')); return false; }
   }
   function statusViewer(uid) {
+    document.querySelectorAll('.status-viewer').forEach((x) => x.remove());
     const d = STATUSES.find((x) => x.uid === uid); if (!d) return;
     const s = load(); const u = uid === s.me.id ? s.me : (s.users[uid] || { name:d.name });
     let idx = 0, timer = null;
@@ -1869,7 +1994,7 @@
         <div class="status-vhead"><span class="avatar sm ${u.g||'g1'}">${avaHtml(String(u.name||d.name||'?').charAt(0), uid===s.me.id?myAva():avaPublic(u.avatar||''))}</span>
         <span class="status-vmeta"><b>${esc(uid===s.me.id?t('myStatus'):(u.name||d.name||''))}</b><span>${shortTime(item.ts)} · ${timeOf(item.ts)}</span></span>
         <button class="ico-btn" id="statusClose" aria-label="${t('close')||'Close'}">${I.x}</button></div>
-        ${item.type==='image' ? `<img class="status-vimg" src="${esc(item.src||'')}" alt="">${item.text?`<p class="status-vcap">${esc(item.text)}</p>`:''}` : `<div class="status-vtext" style="background:${esc(item.bg||'#008069')}"><p>${esc(item.text||'')}</p></div>`}
+        ${item.type==='image' ? `<img class="status-vimg" src="${esc(item.src||'')}" alt="">${item.text?`<p class="status-vcap">${esc(item.text)}</p>`:''}` : `<div class="status-vtext" style="background:${/^#[0-9a-fA-F]{6}$/.test(item.bg||'') ? item.bg : '#008069'}"><p>${esc(item.text||'')}</p></div>`}
         <button class="status-nav prev" id="statusPrev" aria-label="Previous"></button><button class="status-nav next" id="statusNext" aria-label="Next"></button>`;
       $('#statusClose',w).addEventListener('click',close);
       $('#statusPrev',w).addEventListener('click',()=>{idx=Math.max(0,idx-1);render();});
@@ -1913,7 +2038,7 @@
         const l = lastOf(c);
         const mine = l && l.from === 'me';
         return `
-        <div class="chat-item ${c.unread || flagOf(c.id, 'unread') ? 'unread' : ''}" data-open="${c.id}" data-cid="${c.id}" data-type="${c.type}" data-unread="${c.unread || flagOf(c.id, 'unread') ? 1 : 0}">
+        <div class="chat-item ${unreadOf(c) ? 'unread' : ''}" data-open="${c.id}" data-cid="${c.id}" data-type="${c.type}" data-unread="${unreadOf(c) ? 1 : 0}">
           <div class="avatar ${avatarOf(c)}">${avInner(c)}${c.type === 'dm' && (load().users[c.members[0]] || {}).on ? '<i class="dot"></i>' : ''}</div>
           <div class="body">
             <div class="top"><span class="nm">${esc(titleOf(c))}${flagOf(c.id, 'pin') ? `<span class="cflag">${I.pin}</span>` : ''}</span><span class="tm">${flagOf(c.id, 'mute') ? `<span class="cflag">${I_MUTE}</span>` : ''}${l && l.ts ? shortTime(l.ts) : ''}</span></div>
@@ -1923,7 +2048,7 @@
               <span>${esc(l.ts ? preview(l) : t('sayHi'))}</span>
             </div>
           </div>
-          ${c.unread || flagOf(c.id, 'unread') ? `<span class="badge">${c.unread || 1}</span>` : ''}
+          ${unreadOf(c) ? `<span class="badge">${unreadOf(c)}</span>` : ''}
         </div>`;
       }).join('')}
     </div>
@@ -1960,25 +2085,28 @@
 
   function viewChat(id) {
     const c = chatOf(id);
-    if (!c) return `<div class="pad"><div class="card"><p class="hint">${t('preparingChat')}</p></div></div>`;
+    if (!c) return `<div class="pad"><div class="card"><p class="hint">${t('preparingChat')}</p><button class="btn" data-nav="#/chats">${t('back')}</button></div></div>`;
     const s = load();
-    const msgs = c.msgs;
+    const allMsgs = c.msgs || []; const limit = window.__msgLimit && window.__msgLimit[id] ? window.__msgLimit[id] : 120; const msgs = allMsgs.slice(-limit); const hasEarlier = allMsgs.length > msgs.length;
     let lastDay = '';
     const body = msgs.map((m, i) => {
       const out = m.from === 'me';
       const day = dayLabel(m.ts);
       let dayHtml = '';
       if (day !== lastDay) { lastDay = day; dayHtml = `<div class="day">${esc(day)}</div>`; }
-      const sender = !out && c.type === 'group' ? `<span class="sender">${esc(s.users[m.from].name.split(' ')[0])}</span>` : '';
+      const sender = !out && c.type === 'group' ? `<span class="sender">${esc((((s.users || {})[m.from] || {}).name || t('noName')).split(' ')[0])}</span>` : ''; const quoteHtml = m.reply ? `<div class="quote"><b>${esc(m.reply.name || '')}</b><span>${esc(m.reply.text || '')}</span></div>` : ''; const starHtml = starredSet().has(m.id) ? '<span class="star-mark">★</span>' : '';
       const meta = `<div class="meta"><span>${timeOf(m.ts)}</span>${out ? `<span class="tick ${m.status==='pending'?'pending':''}">${m.status==='pending'?'◷ '+t('queued'):(m.status === 'read' ? I.checks : I.check)}</span>` : ''}</div>`;
       if (m.type === 'image') {
-        return dayHtml + `<div class="bubble ${out ? 'out' : 'in'} img" data-mid="${esc(m.id)}"><img src="${esc(m.src)}" alt="${t('photo')}" loading="lazy" decoding="async">${m.cap ? `<div class="cap">${esc(m.cap)}</div>` : ''}${meta}</div>`;
+        return dayHtml + `<div class="bubble ${out ? 'out' : 'in'} img" data-mid="${esc(m.id)}">${sender}${quoteHtml}<img src="${esc(m.src)}" alt="${t('photo')}" loading="lazy" decoding="async">${m.cap ? `<div class="cap">${esc(m.cap)}</div>` : ''}${starHtml}${meta}</div>`;
+      }
+      if (m.type === 'file') {
+        return dayHtml + `<div class="bubble ${out ? 'out' : 'in'} file" data-mid="${esc(m.id)}">${sender}${quoteHtml}<a class="file-link" href="${esc(m.src || '#')}" download="${esc(m.text || t('fileMsg'))}" target="_blank" rel="noopener"><span class="att-ic">${I.file}</span><span>${esc(m.text || t('fileMsg'))}</span><small>${t('downloadFile')}</small></a>${starHtml}${meta}</div>`;
       }
       if (m.type === 'voice') {
-        const dur = '0:' + String(m.dur || 0).padStart(2, '0');
+        const dur = clock(m.dur || 0);
         if (m.src) {
           return dayHtml + `<div class="bubble ${out ? 'out' : 'in'} voice" data-mid="${esc(m.id)}">
-          <div class="vp" data-vp>
+          ${sender}${quoteHtml}<div class="vp" data-vp>
             <button class="vp-btn" data-vp-toggle aria-label="${t('playVoice')}">${I.play}</button>
             <div class="vp-mid">
               <div class="vp-wave">${wave(34, (m.dur || 2) / 3)}</div>
@@ -1990,11 +2118,10 @@
           ${meta}</div>`;
         }
         return dayHtml + `<div class="bubble ${out ? 'out' : 'in'} voice" data-mid="${esc(m.id)}">
-          <div class="voice-row"><button class="play">${I.play}</button><div class="wave">${wave(30, (m.dur || 1) / 3)}</div><span class="vdur">${dur}</span></div>
+          ${sender}${quoteHtml}<div class="voice-row"><button class="play">${I.play}</button><div class="wave">${wave(30, (m.dur || 1) / 3)}</div><span class="vdur">${dur}</span></div>
           ${meta}</div>`;
       }
-      const quote = m.reply ? `<div class="quote"><b>${esc(m.reply.name || '')}</b><span>${esc(m.reply.text || '')}</span></div>` : '';
-      return dayHtml + `<div class="bubble ${out ? 'out' : 'in'}" data-mid="${esc(m.id)}">${sender}${quote}${esc(m.text)}${meta}</div>`;
+      return dayHtml + `<div class="bubble ${out ? 'out' : 'in'}" data-mid="${esc(m.id)}">${sender}${quoteHtml}${esc(m.text)}${starHtml}${meta}</div>`;
     }).join('');
 
     const isSelf = c.type === 'self';
@@ -2006,7 +2133,7 @@
     <div class="conv-head proposal-head">
       <div class="ph-top">
         <button class="ico-btn back-btn" id="btnBackChat" type="button" data-nav="#/chats" aria-label="${t('back')}">${I.back}</button>
-        <span class="ph-top-actions">${isSelf ? '' : `<button class="ico-btn js-call-video" type="button" aria-label="${t('callVideo')}" title="${t('callVideo')}">${I.video}</button><button class="ico-btn js-call-audio" type="button" aria-label="${t('callAudio')}" title="${t('callAudio')}">${I.handset}</button>`}<button class="ico-btn wa-dots-btn" id="btnChatSearchTop" type="button" aria-label="${t('search')}">${I.waDots}</button></span>
+        <span class="ph-top-actions">${isSelf || c.type !== 'dm' ? '' : `<button class="ico-btn js-call-video" type="button" aria-label="${t('callVideo')}" title="${t('callVideo')}">${I.video}</button><button class="ico-btn js-call-audio" type="button" aria-label="${t('callAudio')}" title="${t('callAudio')}">${I.handset}</button>`}<button class="ico-btn wa-dots-btn" id="btnChatSearchTop" type="button" aria-label="${t('search')}">${I.waDots}</button></span>
       </div>
       <div class="avatar sm ph-avatar ${avatarOf(c)}">${avInner(c)}</div>
       <div class="who ph-who">
@@ -2014,12 +2141,12 @@
         <p class="st ${statusOff ? 'off' : ''}">${esc(statusTxt)}${statusOff ? '' : '<span class="ph-dot"></span>'}</p>
       </div>
       <div class="ph-actions">
-        ${isSelf ? '' : `<button class="ico-btn ph-action" id="btnCallAudio" type="button" aria-label="${t('callAudio')}">${I.handset}<span>${t('callAudio')}</span></button>
+        ${isSelf || c.type !== 'dm' ? '' : `<button class="ico-btn ph-action" id="btnCallAudio" type="button" aria-label="${t('callAudio')}">${I.handset}<span>${t('callAudio')}</span></button>
         <button class="ico-btn ph-action ph-video" id="btnCallVideo" type="button" aria-label="${t('callVideo')}">${I.video}<span>${t('callVideo')}</span></button>`}
         <button class="ico-btn ph-action" id="btnChatSearch" type="button" aria-label="${t('search')}">${I.search}<span>${t('search')}</span></button>
       </div>
     </div>
-    <div class="msgs" id="msgs">${body}</div>
+    <div class="msgs" id="msgs">${hasEarlier ? `<button type="button" class="btn ghost earlier-btn" id="btnEarlier">${t('search') === 'بحث' ? 'الرسائل الأقدم' : 'Earlier messages'}</button>` : ''}${body}</div>
     <div class="rec-bar" id="recBar" hidden>
       <button class="round ghost" id="recCancel" aria-label="${t('cancelRec')}">${I.x}</button>
       <span class="rdot"></span><span class="rclock">0:00</span>
@@ -2083,21 +2210,28 @@
 
   /* ---------------- render ---------------- */
   function route() { paintNet();
+    document.querySelectorAll('.sheet-wrap,.status-viewer,.photo-view').forEach((x) => x.remove());
     const ap = document.getElementById('app');
     if (ap) ap.classList.toggle('chat-open', (location.hash || '').indexOf('#/chat/') === 0);
-    const h = location.hash || '#/auth';
+    let h = location.hash || '#/auth';
     const app = $('#app');
     applyPrefs();
-    if (appLocked && prefs().lockHash && !h.startsWith('#/auth')) { app.innerHTML=viewLock(); wireLock(); return; }
+    const authed = !LIVE || !!(state && state.me && state.me.id) || !!(loadCachePeek());
+    if (appLocked && prefs().lockHash) { try { callHide(); } catch (e) {} app.innerHTML=viewLock(); wireLock(); return; }
+    if (LIVE && !authed && !h.startsWith('#/auth')) h = '#/auth';
     if (h.startsWith('#/chat/')) {
-      app.innerHTML = viewChat(h.slice(7));
-      wireChat(h.slice(7));
+      const cid = decodeURIComponent(h.slice(7));
+      app.innerHTML = viewChat(cid);
+      wireChat(cid);
     } else if (h.startsWith('#/profile')) {
-      app.innerHTML = viewProfile();
-      wireProfile();
+      app.innerHTML = viewProfile(); wireProfile();
     } else if (h.startsWith('#/language')) {
-      app.innerHTML = viewLanguage();
-      wireLanguage();
+      app.innerHTML = viewLanguage(); wireLanguage();
+    } else if (h.startsWith('#/lists')) { app.innerHTML=viewLists(); wireWaSettings();
+    } else if (h.startsWith('#/broadcast')) { app.innerHTML=viewBroadcast(); wireWaSettings();
+    } else if (h.startsWith('#/starred')) { app.innerHTML=viewStarred(); wireWaSettings();
+    } else if (h.startsWith('#/linked')) { app.innerHTML=viewLinked(); wireWaSettings();
+    } else if (h.startsWith('#/account')) { app.innerHTML=viewAccount(); wireWaSettings();
     } else if (h.startsWith('#/privacy')) { app.innerHTML=viewPrivacy(); wireSubSettings();
     } else if (h.startsWith('#/notifications')) { app.innerHTML=viewNotif(); wireSubSettings();
     } else if (h.startsWith('#/chatsettings')) { app.innerHTML=viewChatSet(); wireSubSettings();
@@ -2105,29 +2239,23 @@
     } else if (h.startsWith('#/applock')) { app.innerHTML=viewAppLock(); wireSubSettings();
     } else if (h.startsWith('#/help')) { app.innerHTML=viewHelp(); wireSubSettings();
     } else if (h.startsWith('#/settings')) {
-      app.innerHTML = viewSettings();
-      wireSettings();
+      app.innerHTML = viewSettings(); wireSettings();
     } else if (h.startsWith('#/updates')) {
-      app.innerHTML = viewUpdates();
-      wireUpdates();
+      app.innerHTML = viewUpdates(); wireUpdates();
     } else if (h.startsWith('#/contacts')) {
-      app.innerHTML = viewContacts();
-      wireContacts();
+      app.innerHTML = viewContacts(); wireContacts();
     } else if (h.startsWith('#/theme')) {
-      app.innerHTML = viewTheme();
-      wireTheme();
+      app.innerHTML = viewTheme(); wireTheme();
     } else if (h.startsWith('#/avatar')) {
-      app.innerHTML = viewCrop();
-      wireCrop();
+      app.innerHTML = viewCrop(); wireCrop();
     } else if (h.startsWith('#/wall')) {
-      app.innerHTML = viewWall();
-      wireWall();
+      app.innerHTML = viewWall(); wireWall();
     } else if (h.startsWith('#/chats')) {
-      app.innerHTML = viewChats();
-      wireChats();
+      app.innerHTML = viewChats(); wireChats();
+    } else if (h.startsWith('#/auth')) {
+      app.innerHTML = viewAuth(); wireAuth();
     } else {
-      app.innerHTML = viewAuth();
-      wireAuth();
+      location.hash = authed ? '#/chats' : '#/auth';
     }
   }
   const go = (h) => { location.hash = h; };
@@ -2156,32 +2284,30 @@
       if (!name) return toast(t('needName'));
       if (phone.length < 9) return toast(t('needPhone'));
       btn.disabled = true; btn.textContent = t('sending');
-      const mail = emailOf(phone);
-      const pass = await passFor(phone);
       const done = () => { btn.disabled = false; btn.textContent = t('login'); };
-      let res = await sb.auth.signInWithPassword({ email: mail, password: pass });
-      if (res.error && /invalid/i.test(res.error.message || '')) {
-        const up = await sb.auth.signUp({ email: mail, password: pass, options: { data: { name, phone } } });
-        if (up.error && /already|registered|exists/i.test(up.error.message || '')) {
-          done();
-          return toast(t('phoneTaken'));
+      let res = null;
+      try {
+        const canon = canonPhone(phone);
+        const variants = Array.from(new Set([phone, canon, canon.replace(/^0/, ''), '20' + canon.replace(/^0/, '')]));
+        for (const v of variants) {
+          res = await sb.auth.signInWithPassword({ email: emailOf(v), password: await passFor(v) });
+          if (!res.error) break;
+          if (!/invalid/i.test(res.error.message || '')) break;
         }
-        if (up.error) {
-          done();
-          const m = up.error.message || '';
-          if (/rate|limit/i.test(m)) return toast(t('rateLimit'));
-          return toast(t('signupError'));
+        if (res && res.error && /invalid/i.test(res.error.message || '')) {
+          const up = await sb.auth.signUp({ email: emailOf(canon), password: await passFor(canon), options: { data: { name, phone: canon } } });
+          if (up.error && /already|registered|exists/i.test(up.error.message || '')) { done(); return toast(t('phoneTaken')); }
+          if (up.error) { done(); const m = up.error.message || ''; return toast(/rate|limit/i.test(m) ? t('rateLimit') : t('signupError')); }
+          res = (up.data && up.data.session) ? up : await sb.auth.signInWithPassword({ email: emailOf(canon), password: await passFor(canon) });
         }
-        res = (up.data && up.data.session) ? up : await sb.auth.signInWithPassword({ email: mail, password: pass });
-      }
+      } catch (e) { done(); return toast(t('genericError')); }
       done();
-      if (res.error) {
-        const m = res.error.message || '';
-        if (/rate|limit/i.test(m)) return toast(t('rateLimit'));
-        return toast(t('genericError'));
+      if (!res || res.error || !(res.data && res.data.session)) {
+        const m = (res && res.error && res.error.message) || '';
+        return toast(/rate|limit/i.test(m) ? t('rateLimit') : t('genericError'));
       }
       draft = { name: '', phone: '' };
-      await refreshState(); applyTheme(savedTheme()); go('#/chats');
+      await refreshState(); subscribeRealtime(); knownIncoming = incomingIds(); applyTheme(savedTheme()); applyBubble(savedBubble()); applyWall(savedWall()); if (prefs().notifications) requestNotifPermission(); go('#/chats');
     });
   }
 
@@ -2218,8 +2344,9 @@
       return { id: ch.id, type: ch.kind, name: ch.name, members: others, g: ch.kind === 'group' ? 'g1' : gOf(others[0]), msgs: byChat[ch.id] || [], unread: 0 };
     });
     state = { me: { id: uid, name: meP.name || '', phone: (meP.phone || ''), avatar: meP.avatar_url || '' }, users, chats, auth: true };
+    _prefsCache = null; _flagsCache = null; applyTheme(savedTheme()); applyBubble(savedBubble()); applyWall(savedWall()); applyPrefs();
     ensureCallChannels();
-    outbox().forEach((item)=>{const c=state.chats.find((x)=>x.id===item.chatId);if(c&&!c.msgs.some((m)=>m.id===item.qid))c.msgs.push({id:item.qid,from:'me',type:item.msg.type,text:item.msg.text||'',cap:item.msg.cap||'',src:item.msg.dataUrl||'',dur:item.msg.dur||0,ts:item.ts,reply:item.msg.reply||null,status:'pending'})});
+    outbox().filter((item)=>!item.owner||item.owner===uid).forEach((item)=>{const c=state.chats.find((x)=>x.id===item.chatId);if(c&&!c.msgs.some((m)=>m.id===item.qid))c.msgs.push({id:item.qid,from:'me',type:item.msg.type,text:item.msg.text||'',cap:item.msg.cap||'',src:item.msg.dataUrl||'',dur:item.msg.dur||0,ts:item.ts,reply:item.msg.reply||null,status:'pending'})});
     await loadStatuses(); saveCache(); paintNet();
   }
 
@@ -2230,7 +2357,8 @@
   const writeJSON=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
   const outbox=()=>readJSON(OUTBOX_KEY,[]);
   const saveOutbox=(q)=>writeJSON(OUTBOX_KEY,q);
-  function saveCache(){ if(state) writeJSON(CACHE_KEY,{state,statuses:STATUSES,savedAt:Date.now()}); }
+  function saveCache(){ if(!state) return; try{ const slim=JSON.parse(JSON.stringify(state,(k,v)=>k==='src'&&typeof v==='string'&&v.startsWith('data:')&&v.length>200000?'':v)); writeJSON(CACHE_KEY,{state:slim,statuses:STATUSES,savedAt:Date.now()}); }catch(e){} }
+  const loadCachePeek=()=>{try{const c=readJSON(CACHE_KEY,null);return !!(c&&c.state&&c.state.me&&c.state.me.id);}catch(e){return false}};
   function loadCache(){ const c=readJSON(CACHE_KEY,null); if(c&&c.state){state=c.state;STATUSES=c.statuses||[];return true} return false; }
   function paintNet(){
     let el=document.getElementById('netBar');
@@ -2241,7 +2369,7 @@
   }
   async function queueMessage(chatId,msg){
     const q=outbox(); const qid='q'+Date.now()+'-'+Math.random().toString(36).slice(2,8);
-    const item={qid,chatId,ts:Date.now(),msg:{type:msg.type,text:msg.text||'',cap:msg.cap||'',dataUrl:msg.dataUrl||'',reply:msg.reply||null,dur:msg.dur||0,mime:msg.mime||''}};
+    const item={qid,chatId,ts:Date.now(),owner:(state&&state.me&&state.me.id)||'',msg:{type:msg.type,text:msg.text||'',cap:msg.cap||'',dataUrl:msg.dataUrl||'',reply:msg.reply||null,dur:msg.dur||0,mime:msg.mime||''}};
     if(msg.type==='voice'&&msg.blob){item.msg.dataUrl=await new Promise((res)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=()=>res('');r.readAsDataURL(msg.blob)})}
     q.push(item);saveOutbox(q);
     const c=state&&state.chats.find((x)=>x.id===chatId);
@@ -2252,7 +2380,7 @@
   async function flushOutbox(){
     if(flushing||!navigator.onLine||!LIVE)return; flushing=true;paintNet();
     try{
-      let q=outbox();
+      let q=outbox().filter((item)=>!item.owner||(state&&state.me&&item.owner===state.me.id));
       while(q.length&&navigator.onLine){
         const item=q[0]; const ok=await liveSend(item.chatId,Object.assign({},item.msg,{_queued:true}),true);
         if(!ok)break;
@@ -2271,11 +2399,15 @@
     catch(e){ if(!fromQueue) await queueMessage(chatId,msg); return false; }
     const row = { chat_id: chatId, sender_id: uid, kind: msg.type, body: msg.text || msg.cap || null, duration: msg.dur || null };
     if (msg.reply) { row.reply_text = msg.reply.text || ''; row.reply_name = msg.reply.name || ''; }
-    if (msg.type === 'image' && msg.dataUrl) {
-      const blob = await (await fetch(msg.dataUrl)).blob();
-      const path = chatId + '/' + Date.now() + '.jpg';
-      const up = await sb.storage.from('media').upload(path, blob, { contentType: 'image/jpeg' });
-      if (!up.error) row.media_path = path;
+    if ((msg.type === 'image' || msg.type === 'file') && msg.dataUrl) {
+      try {
+        const blob = await (await fetch(msg.dataUrl)).blob();
+        const ext = msg.type === 'image' ? 'jpg' : ((msg.text || '').split('.').pop() || 'bin').replace(/[^a-zA-Z0-9]/g, '').slice(0, 8) || 'bin';
+        const path = chatId + '/' + Date.now() + '.' + ext;
+        const up = await sb.storage.from('media').upload(path, blob, { contentType: msg.type === 'image' ? 'image/jpeg' : (msg.mime || 'application/octet-stream') });
+        if (up.error) throw up.error;
+        row.media_path = path;
+      } catch (e) { if (!fromQueue) await queueMessage(chatId, msg); return false; }
     }
     if (msg.type === 'voice' && (msg.blob || msg.dataUrl)) { if(!msg.blob) msg.blob=await (await fetch(msg.dataUrl)).blob();
       const ext = (msg.mime || '').indexOf('mp4') > -1 ? 'mp4' : 'webm';
@@ -2387,35 +2519,39 @@
     if (mb) mb.addEventListener('click', menuSheet);
     $$('[data-nav]').forEach((b) => b.addEventListener('click', () => go(b.dataset.nav)));
     $$('[data-open]').forEach((n) => n.addEventListener('click', () => go('#/chat/' + n.dataset.open)));
-    let lpRow = null;
+    let lpRow = null, lpX = 0, lpY = 0;
     $$('#chats .chat-item').forEach((n) => {
-      n.addEventListener('pointerdown', () => { lpRow = setTimeout(() => { lpRow = null; chatRowSheet(n.dataset.cid); }, 450); });
-      ['pointerup', 'pointercancel', 'pointermove'].forEach((ev) =>
+      n.addEventListener('pointerdown', (e) => { lpX = e.clientX; lpY = e.clientY; lpRow = setTimeout(() => { lpRow = null; chatRowSheet(n.dataset.cid); }, 450); });
+      n.addEventListener('pointermove', (e) => { if (lpRow && Math.hypot(e.clientX - lpX, e.clientY - lpY) > 10) { clearTimeout(lpRow); lpRow = null; } });
+      ['pointerup', 'pointercancel'].forEach((ev) =>
         n.addEventListener(ev, () => { if (lpRow) { clearTimeout(lpRow); lpRow = null; } }));
+      n.addEventListener('contextmenu', (e) => e.preventDefault());
     });
     $$('[data-tab]').forEach((b) => b.addEventListener('click', () => go('#/' + b.dataset.tab)));
-    $('#fabNew').addEventListener('click', newChatSheet);
+    const fab = $('#fabNew'); if (fab) fab.addEventListener('click', newChatSheet);
     wireStatusStrip();
-    $$('[data-filter]').forEach((b) => b.addEventListener('click', () => {
-      $$('[data-filter]').forEach((x) => x.classList.toggle('on', x === b));
-      const f = b.dataset.filter;
-      $$('#chats .chat-item').forEach((n) => {
-        n.style.display = f === 'all' || (f === 'unread' && n.dataset.unread === '1') || (f === 'group' && n.dataset.type === 'group') ? '' : 'none';
-      });
-    }));
+    let curFilter = 'all';
     const q = $('#q');
-    q.addEventListener('input', () => {
-      const v = q.value.trim();
+    const applyList = () => {
+      const v = normAr(q ? q.value : '');
       $$('#chats .chat-item').forEach((n) => {
         const c = chatOf(n.dataset.open);
-        n.style.display = !v || titleOf(c).includes(v) || preview(lastOf(c)).includes(v) ? '' : 'none';
+        const fOk = curFilter === 'all' || (curFilter === 'unread' && n.dataset.unread === '1') || (curFilter === 'group' && n.dataset.type === 'group');
+        const sOk = !v || (c && (normAr(titleOf(c) || '').includes(v) || normAr(preview(lastOf(c)) || '').includes(v)));
+        n.style.display = fOk && sOk ? '' : 'none';
       });
-    });
+    };
+    $$('[data-filter]').forEach((b) => b.addEventListener('click', () => {
+      $$('[data-filter]').forEach((x) => x.classList.toggle('on', x === b));
+      curFilter = b.dataset.filter; applyList();
+    }));
+    if (q) q.addEventListener('input', applyList);
   }
 
   function newChatSheet() {
     const s = load();
-    const ids = Object.keys(s.users).filter((id) => id !== 'q');
+    const ids = Object.keys(s.users || {}).filter((id) => id !== 'q' && id !== (s.me && s.me.id));
+    document.querySelectorAll('.sheet-wrap').forEach((x) => x.remove());
     const app = $('#app');
     const wrap = document.createElement('div');
     wrap.className = 'sheet-wrap';
@@ -2446,25 +2582,29 @@
     const setMode = (m) => {
       mode = m;
       $$('.mode', wrap).forEach((b) => b.classList.toggle('on', b.dataset.mode === m));
-      $('#pickList').hidden = m === 'add';
-      $('#addBox').hidden = m !== 'add';
-      $('#gname').hidden = m !== 'group' || picked.size < 2;
-      $('#goNew').hidden = m === 'add';
-      $('#sheetHint').textContent = m === 'group' ? t('pickHintGroup') : (m === 'add' ? t('addFriendHint') : t('pickHint'));
+      $('#pickList', wrap).hidden = m === 'add';
+      $('#addBox', wrap).hidden = m !== 'add';
+      $('#gname', wrap).hidden = m !== 'group' || picked.size < 2;
+      $('#goNew', wrap).hidden = m === 'add';
+      $('#sheetHint', wrap).textContent = m === 'group' ? t('pickHintGroup') : (m === 'add' ? t('addFriendHint') : t('pickHint'));
     };
     $$('.mode', wrap).forEach((b) => b.addEventListener('click', () => setMode(b.dataset.mode)));
-    const addGo = $('#addGo');
+    const addGo = $('#addGo', wrap);
     if (addGo) addGo.addEventListener('click', async () => {
-      const num = digits($('#addNum').value);
+      const num = digits($('#addNum', wrap).value);
       if (num.length < 9) return toast(t('needPhone'));
+      if (!LIVE || !sb) return toast(t('genericError'));
+      if (canonPhone(num) === canonPhone((load().me || {}).phone || '')) return toast(t('you'));
+      addGo.disabled = true;
       const vars = phoneVariants(normPhone(num));
       const r = await sb.from('profiles').select('id,name,phone').in('phone', vars);
+      addGo.disabled = false;
       if (r.error) return toast(t('genericError'));
-      const hit = (r.data || [])[0];
+      const hit = (r.data || []).find((x) => x.id !== (state && state.me && state.me.id));
       if (hit) {
         const dm = await sb.rpc('dm_with', { p_other: hit.id });
-        wrap.remove();
         if (dm.error) return toast(t('chatNotCreated'));
+        wrap.remove();
         await refreshState(); go('#/chat/' + dm.data);
         return;
       }
@@ -2479,21 +2619,27 @@
       const p = e.target.closest('.pick');
       if (p) {
         const id = p.dataset.uid;
-        picked.has(id) ? picked.delete(id) : picked.add(id);
-        p.classList.toggle('on');
-        $('#gname').hidden = picked.size < 2;
+        if (picked.has(id)) { picked.delete(id); p.classList.remove('on'); }
+        else {
+          if (mode === 'dm' && picked.size >= 1) { picked.clear(); $$('.pick.on', wrap).forEach((x) => x.classList.remove('on')); }
+          picked.add(id); p.classList.add('on');
+        }
+        $('#gname', wrap).hidden = mode !== 'group' || picked.size < 2;
       }
     });
-    $('#goNew').addEventListener('click', () => {
+    $('#goNew', wrap).addEventListener('click', () => {
       if (!picked.size) return toast(t('pickSomeone'));
+      if (mode === 'group' && picked.size < 2) return toast(t('groupNeedTwo'));
       const arr = Array.from(picked);
-      const group = mode === 'group' || arr.length > 1;
-      const name = group ? ($('#gname').value.trim() || t('groupDefault')) : null;
+      const group = mode === 'group';
+      const name = group ? ($('#gname', wrap).value.trim() || t('groupDefault')) : null;
+      const goBtn = $('#goNew', wrap); goBtn.disabled = true;
       if (LIVE) {
         const p = group ? { p_kind: 'group', p_name: name, p_members: arr } : { p_other: arr[0] };
         sb.rpc(group ? 'create_chat' : 'dm_with', p).then(async (r) => {
-          wrap.remove();
+          goBtn.disabled = false;
           if (r.error) return toast(t('chatNotCreated'));
+          wrap.remove();
           await refreshState(); go('#/chat/' + r.data);
         });
         return;
@@ -2514,12 +2660,56 @@
     $$('.js-call-audio').forEach((b) => b.addEventListener('click', () => callStart(id, 'audio')));
     $$('.js-call-video').forEach((b) => b.addEventListener('click', () => callStart(id, 'video')));
     const doChatSearch = () => {
-      const q = prompt(t('search'));
-      if (!q) return;
-      const hit = $$('#msgs .bubble').find((b) => b.textContent.toLowerCase().includes(q.trim().toLowerCase()));
-      if (hit) { hit.scrollIntoView({ behavior: 'smooth', block: 'center' }); hit.classList.add('search-hit'); setTimeout(() => hit.classList.remove('search-hit'), 1800); }
+      document.querySelectorAll('.sheet-wrap').forEach((x) => x.remove());
+      const wrap = document.createElement('div'); wrap.className = 'sheet-wrap';
+      wrap.innerHTML = `<div class="sheet"><div class="grab"></div><h3>${t('searchInChat')}</h3>
+        <div class="search"><input id="chatSearchInput" placeholder="${t('searchInChat')}"></div>
+        <p class="hint" id="chatSearchCount"></p>
+        <button type="button" class="btn" id="chatSearchNext">${t('search')}</button></div>`;
+      document.body.appendChild(wrap);
+      let hits = [], idx = -1;
+      const input = wrap.querySelector('#chatSearchInput');
+      const count = wrap.querySelector('#chatSearchCount');
+      const run = () => {
+        const q = normAr(input.value);
+        hits = q ? $$('#msgs .bubble').filter((b) => normAr(b.textContent).includes(q)) : [];
+        idx = hits.length ? 0 : -1;
+        count.textContent = hits.length ? (idx + 1) + ' / ' + hits.length : (q ? t('noSearchResults') : '');
+        if (hits.length) { hits[0].scrollIntoView({ behavior: 'smooth', block: 'center' }); hits[0].classList.add('search-hit'); setTimeout(() => hits[0].classList.remove('search-hit'), 1800); }
+      };
+      input.addEventListener('input', run);
+      wrap.querySelector('#chatSearchNext').addEventListener('click', () => {
+        if (!hits.length) return run();
+        idx = (idx + 1) % hits.length;
+        count.textContent = (idx + 1) + ' / ' + hits.length;
+        hits[idx].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        hits[idx].classList.add('search-hit'); setTimeout(() => hits[idx].classList.remove('search-hit'), 1800);
+      });
+      wrap.addEventListener('click', (e) => { if (e.target === wrap) wrap.remove(); });
+      setTimeout(() => input.focus(), 50);
     };
-    ['btnChatSearch','btnChatSearchTop'].forEach((bid) => { const b = document.getElementById(bid); if (b) b.addEventListener('click', doChatSearch); });
+    const chatMenu = () => {
+      document.querySelectorAll('.sheet-wrap').forEach((x) => x.remove());
+      const wrap = document.createElement('div'); wrap.className = 'sheet-wrap';
+      const muted = flagOf(id, 'mute');
+      wrap.innerHTML = `<div class="sheet"><div class="grab"></div>
+        <button type="button" class="menu-row" data-cm="search">${I.search}<span>${t('searchInChat')}</span></button>
+        <button type="button" class="menu-row" data-cm="mute">${I_MUTE}<span>${muted ? t('unmute') : t('mute')}</span></button>
+        <button type="button" class="menu-row" data-cm="wall">${I.img}<span>${t('wallpaper')}</span></button>
+        <button type="button" class="menu-row" data-cm="archive">${I.file}<span>${t('archive')}</span></button></div>`;
+      document.body.appendChild(wrap);
+      wrap.addEventListener('click', (e) => {
+        if (e.target === wrap) { wrap.remove(); return; }
+        const b = e.target.closest('[data-cm]'); if (!b) return;
+        wrap.remove();
+        if (b.dataset.cm === 'search') doChatSearch();
+        else if (b.dataset.cm === 'mute') { setFlag(id, 'mute', !muted); toast(muted ? t('unmuted') : t('muted')); }
+        else if (b.dataset.cm === 'wall') go('#/wall');
+        else { setFlag(id, 'archive', true); toast(t('archived')); go('#/chats'); }
+      });
+    };
+    const bs = document.getElementById('btnChatSearch'); if (bs) bs.addEventListener('click', doChatSearch);
+    const bst = document.getElementById('btnChatSearchTop'); if (bst) bst.addEventListener('click', chatMenu);
     if (LIVE && chatOf(id) && chatOf(id).type === 'dm') callChannel(id);
     const box = $('#msgs');
     if (!box) return;
@@ -2530,14 +2720,17 @@
     });
     const rbX = $('#rbX');
     if (rbX) rbX.addEventListener('click', () => { replyTo = null; paintReply(); });
-    let lpTimer = null;
+    let lpTimer = null, lpX = 0, lpY = 0;
     box.addEventListener('pointerdown', (e) => {
       const b = e.target.closest('[data-mid]');
       if (!b) return;
+      lpX = e.clientX; lpY = e.clientY;
       lpTimer = setTimeout(() => { lpTimer = null; msgSheet(b.dataset.mid); }, 450);
     });
-    ['pointerup', 'pointercancel', 'pointermove', 'scroll'].forEach((ev) =>
+    box.addEventListener('pointermove', (e) => { if (lpTimer && Math.hypot(e.clientX - lpX, e.clientY - lpY) > 10) { clearTimeout(lpTimer); lpTimer = null; } });
+    ['pointerup', 'pointercancel', 'scroll'].forEach((ev) =>
       box.addEventListener(ev, () => { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } }));
+    box.addEventListener('contextmenu', (e) => { if (e.target.closest('[data-mid]')) e.preventDefault(); });
     box.scrollTop = box.scrollHeight;
     const headEl = $('.conv-head');
     const syncHead = () => { if (headEl) headEl.classList.toggle('scrolled', box.scrollTop > 4); };
@@ -2545,10 +2738,10 @@
     syncHead();
     const s = load();
     const c = chatOf(id);
-    c.unread = 0; persist();
+    if (c) { c.unread = 0; markRead(id); } persist();
 
     const send = (msg) => {
-      if (replyTo) { msg.reply = { text: replyTo.text, name: replyTo.name }; replyTo = null; paintReply(); }
+      if (replyTo && replyTo.chatId === id) { msg.reply = { text: replyTo.text, name: replyTo.name }; replyTo = null; paintReply(); }
       if (LIVE) { liveSend(id, msg); return; }
       msg.id = 'm' + Date.now(); msg.ts = Date.now();
       if (msg.from === 'me') msg.status = 'delivered';
@@ -2563,12 +2756,14 @@
       if (btnSend) btnSend.hidden = !has;
       if (btnMic) btnMic.hidden = has;
     };
-    txt.addEventListener('input', () => { syncSend(); growTxt(); });
+    const draftKey = 'qshilla.draft.' + id;
+    try { const dv = localStorage.getItem(draftKey); if (dv) txt.value = dv; } catch (e) {}
+    txt.addEventListener('input', () => { syncSend(); growTxt(); try { txt.value ? localStorage.setItem(draftKey, txt.value) : localStorage.removeItem(draftKey); } catch (e) {} });
     syncSend(); growTxt();
     const doSend = () => {
       const v = txt.value.trim();
       if (!v) return;
-      txt.value = '';
+      txt.value = ''; try { localStorage.removeItem(draftKey); } catch (e) {}
       syncSend();
       send({ from: 'me', type: 'text', text: v });
     };
@@ -2577,20 +2772,26 @@
     });
     if (btnSend) btnSend.addEventListener('click', doSend);
 
-    const pickImage = (input) => {
-      input.value = '';
-      input.click();
-    };
-    const wireFile = (input, cap) => input.addEventListener('change', (e) => {
+    const pickImage = (input) => { if (!input) return; input.value = ''; input.click(); };
+    const readDataUrl = (f) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+    const wireFile = (input) => { if (!input) return; input.addEventListener('change', async (e) => {
       const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = () => send({ from: 'me', type: 'image', src: r.result, dataUrl: r.result, cap: cap || '' });
-      r.readAsDataURL(f);
-    });
+      if (f.size > 12 * 1024 * 1024) return toast(t('tooBig'));
+      try { const dataUrl = await shrinkImage(f, 1280, 0.82); send({ from: 'me', type: 'image', src: dataUrl, dataUrl, cap: '' }); }
+      catch (err) { toast(t('msgFailed')); }
+    }); };
     wireFile($('#file'));
     wireFile($('#fileCam'));
+    const fileAny = $('#fileAny');
+    if (fileAny) fileAny.addEventListener('change', async (e) => {
+      const f = e.target.files[0]; if (!f) return;
+      if (f.size > 12 * 1024 * 1024) return toast(t('tooBig'));
+      try { const dataUrl = await readDataUrl(f); send({ from: 'me', type: 'file', text: f.name, src: dataUrl, dataUrl, mime: f.type || 'application/octet-stream' }); }
+      catch (err) { toast(t('msgFailed')); }
+    });
 
     const attachSheet = () => {
+      document.querySelectorAll('.sheet-wrap').forEach((x) => x.remove());
       const wrap = document.createElement('div');
       wrap.className = 'sheet-wrap';
       wrap.innerHTML = `<div class="sheet attach-sheet">
@@ -2619,9 +2820,9 @@
         }
       }));
     };
-    $('#btnImg').addEventListener('click', attachSheet);
+    const bi = $('#btnImg'); if (bi) bi.addEventListener('click', attachSheet);
     const bc=$('#btnCam'); if(bc) bc.addEventListener('click',()=>pickImage($('#fileCam')));
-    let rec = null, recTimer = null, recStart = 0, chunks = [], recStream = null, recCancelled = false;
+    let rec = null, recTimer = null, recStart = 0, chunks = [], recStream = null, recCancelled = false, recMimeType = '', micHeld = false;
     const recBar = () => document.getElementById('recBar');
     const stopTracks = () => { if (recStream) { recStream.getTracks().forEach((t) => t.stop()); recStream = null; } };
     const paintRec = () => {
@@ -2651,8 +2852,9 @@
       recCancelled = false;
       try { rec = new MediaRecorder(recStream, mime ? { mimeType: mime } : undefined); } catch (e) { toast(t('noMic')); stopTracks(); return; }
       rec.ondataavailable = (ev) => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+      recMimeType = rec.mimeType || mime || 'audio/webm';
       rec.onstop = async () => {
-        const dur = Math.max(1, Math.round((Date.now() - recStart) / 1000));
+        const dur = Math.round((Date.now() - recStart) / 1000);
         clearInterval(recTimer);
         recTimer = null;
         stopTracks();
@@ -2660,18 +2862,20 @@
         rec = null;
         paintRec();
         const btn = $('#btnMic'); if (btn) btn.innerHTML = I.mic;
+        window.__qRecording = false;
         if (cancelled || !chunks.length || dur < 1) return;
-        const blob = new Blob(chunks, { type: recMime() });
+        const blob = new Blob(chunks, { type: recMimeType });
         chunks = [];
         if (blob.size > 12 * 1024 * 1024) { toast(t('tooBig')); return; }
         send({ from: 'me', type: 'voice', dur, blob, mime: blob.type });
       };
-      const recMime = () => (rec && rec.mimeType) || 'audio/webm';
       recStart = Date.now();
       rec.start();
-      $('#btnMic').innerHTML = I.micOn || I.mic;
+      window.__qRecording = true;
+      const mb = $('#btnMic'); if (mb) mb.innerHTML = I.micOn || I.mic;
+      if (!micHeld) { recCancelled = true; try { rec.stop(); } catch (e) {} return; }
       paintRec();
-      recTimer = setInterval(paintRec, 300);
+      recTimer = setInterval(() => { paintRec(); if (Date.now() - recStart > 120000) finishRec(); }, 300);
     };
     const cancelRec = () => {
       if (!rec) return;
@@ -2685,7 +2889,8 @@
     const mic = $('#btnMic');
     let micStartY = 0, micStartX = 0, slideCancel = false;
     mic.addEventListener('pointerdown', async (ev) => {
-      if (rec) return;
+      if (rec || !mic) return;
+      micHeld = true;
       micStartX = ev.clientX; micStartY = ev.clientY; slideCancel = false;
       try { mic.setPointerCapture(ev.pointerId); } catch (e) {}
       await startRec();
@@ -2706,12 +2911,13 @@
       }
     });
     const endMic = () => {
+      micHeld = false;
       if (!rec) return;
       if (slideCancel) { cancelRec(); return; }
       finishRec();
     };
     mic.addEventListener('pointerup', endMic);
-    mic.addEventListener('pointercancel', () => { if (rec) cancelRec(); });
+    mic.addEventListener('pointercancel', () => { micHeld = false; if (rec) cancelRec(); });
     mic.addEventListener('click', async () => {
       if (rec) { finishRec(); return; }
       if (!('onpointerdown' in window)) await startRec();
@@ -2743,8 +2949,9 @@
       audio.addEventListener('loadedmetadata', paint);
       audio.addEventListener('timeupdate', paint);
       audio.addEventListener('ended', () => { btn.innerHTML = I.play; paint(); });
+      audio.addEventListener('error', () => { btn.innerHTML = I.play; });
       btn.addEventListener('click', async () => {
-        $$('[data-vp] audio').forEach((o) => { if (o !== audio) { o.pause(); } });
+        $$('[data-vp]').forEach((o) => { const oa = o.querySelector('audio'); if (oa && oa !== audio && !oa.paused) { oa.pause(); const ob = o.querySelector('[data-vp-toggle]'); if (ob) ob.innerHTML = I.play; o.classList.remove('playing'); } });
         if (audio.paused) {
           try { await audio.play(); btn.innerHTML = I.pause; } catch (e) { toast(t('playFailed')); }
         } else {
@@ -2763,19 +2970,36 @@
   }
 
   let refreshTimer = null;
+  let knownIncoming = null;
+  const incomingIds = () => { const set = new Set(); (state && state.chats || []).forEach((c) => (c.msgs || []).forEach((m) => { if (m.from !== 'me') set.add(m.id); })); return set; };
   const scheduleRefresh = () => {
     if (refreshTimer) return;
     refreshTimer = setTimeout(async () => {
       refreshTimer = null;
-      const beforeMsgs=(state&&state.chats||[]).reduce((a,c)=>a+(c.msgs||[]).filter(m=>m.from!=='me').length,0);
+      if (!knownIncoming) knownIncoming = incomingIds();
+      const before = knownIncoming;
       await refreshState();
-      const afterMsgs=(state&&state.chats||[]).reduce((a,c)=>a+(c.msgs||[]).filter(m=>m.from!=='me').length,0);
-      if(afterMsgs>beforeMsgs){const p=prefs();const lastChat=(state.chats||[]).slice().sort((a,b)=>lastOf(b).ts-lastOf(a).ts)[0];const isGroup=lastChat&&lastChat.type==='group';
-        if(p.notifications&&(!isGroup||p.groupNotifications)){if(p.vibration&&navigator.vibrate)navigator.vibrate(120);
-          if(document.hidden&&'Notification' in window&&Notification.permission==='granted'){try{new Notification(lastChat?titleOf(lastChat):'Q Shilla',{body:p.notifPreview&&lastChat?preview(lastOf(lastChat)):'Q Shilla',icon:'icons/emerald192.png'});}catch(e){}}}}
+      const fresh = [];
+      (state && state.chats || []).forEach((c) => (c.msgs || []).forEach((m) => { if (m.from !== 'me' && !before.has(m.id)) fresh.push({ c, m }); }));
+      knownIncoming = incomingIds();
+      if (fresh.length) {
+        const p = prefs();
+        const { c, m } = fresh[fresh.length - 1];
+        const isGroup = c.type === 'group';
+        const openHere = (location.hash || '') === '#/chat/' + c.id && !document.hidden;
+        if (p.notifications && (!isGroup || p.groupNotifications) && !flagOf(c.id, 'mute') && !openHere) {
+          if (p.vibration && navigator.vibrate && !nativeNotify()) { try { navigator.vibrate(120); } catch (e) {} }
+          notifyUser(titleOf(c), p.notifPreview ? preview(m) : 'Q Shilla', c.id);
+        }
+      }
       const h = location.hash || '';
-      if (h.startsWith('#/chat/') || h.startsWith('#/chats')) route();
+      if ((h.startsWith('#/chat/') || h.startsWith('#/chats')) && !window.__qRecording) route();
     }, 300);
+  };
+  let realtimeOn = false;
+  const subscribeRealtime = () => {
+    if (realtimeOn || !sb) return; realtimeOn = true;
+    try { sb.channel('msgs').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, () => scheduleRefresh()).subscribe(); } catch (e) { realtimeOn = false; }
   };
 
   /* Delegated backup: the chats-list 3-dots and story buttons must open
@@ -2827,11 +3051,15 @@
       let data=null; try{ data=await Promise.race([sb.auth.getSession().then(r=>r.data),new Promise(r=>setTimeout(()=>r(null),2500))]); }catch(e){}
       if ((!data || !data.session) && loadCache()) {
         if (!location.hash || location.hash === '#/auth') location.hash = '#/chats';
-        maybeLockOnBoot(); route(); paintNet(); flushOutbox(); return;
+        maybeLockOnBoot(); route(); paintNet(); flushOutbox();
+        /* Revalidate + subscribe in background so notifications work
+           even after a slow/failed session check at boot. */
+        refreshState().then(() => { if (state && state.me && state.me.id) { subscribeRealtime(); knownIncoming = incomingIds(); } }).catch(() => {});
+        return;
       }
       if (data && data.session) {
         await refreshState();
-        flushOutbox(); sb.channel('msgs').on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, () => scheduleRefresh()).subscribe();
+        flushOutbox(); subscribeRealtime(); knownIncoming = incomingIds();
         if (!location.hash || location.hash === '#/auth') location.hash = '#/chats';
       } else if (!location.hash) {
         location.hash = '#/auth';
