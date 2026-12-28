@@ -1,5 +1,5 @@
-const CACHE='qshilla-v109';
-const SHELL=['./','./index.html','./styles.css?v=109','./app.js?v=109','./config.js?v=29','./supabase.vendor.js','./manifest.webmanifest','./icons/emerald192.png','./icons/emerald512.png'];
+const CACHE='qshilla-v110';
+const SHELL=['./','./index.html','./styles.css?v=110','./app.js?v=110','./config.js?v=29','./supabase.vendor.js','./manifest.webmanifest','./icons/emerald192.png','./icons/emerald512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>Promise.all(SHELL.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{
   const ks=await caches.keys();
