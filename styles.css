@@ -523,7 +523,7 @@ html[dir=rtl] .voice-row audio{direction:ltr}
     radial-gradient(130% 70% at 85% -15%, color-mix(in srgb, var(--accent) 30%, transparent) 0%, transparent 62%),
     radial-gradient(100% 60% at 5% 115%, rgba(255,168,96,.20) 0%, transparent 68%),
     radial-gradient(80% 50% at 50% 45%, rgba(120,140,170,.10) 0%, transparent 70%),
-    linear-gradient(180deg,#333B47 0%,#252B34 42%,#1A1E24 100%) !important}
+    linear-gradient(180deg,#46505E 0%,#333B47 42%,#242A31 100%) !important}
 .conv-bg::after{content:"";position:absolute;inset:0;opacity:.5;
   background-image:radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px);background-size:20px 20px}
 .bubble.in{background:#22252A;border:.5px solid rgba(255,255,255,.07)}
@@ -566,7 +566,7 @@ html[data-bubble="emerald"] .conv-bg{
   background:
     radial-gradient(130% 70% at 85% -15%, rgba(76,190,150,.34) 0%, transparent 62%),
     radial-gradient(100% 60% at 5% 115%, rgba(60,120,95,.18) 0%, transparent 68%),
-    linear-gradient(180deg,#2E413A 0%,#22302A 45%,#18211D 100%) !important}
+    linear-gradient(180deg,#44614F 0%,#33473C 45%,#24312A 100%) !important}
 
 html[data-bubble="bronze"] .bubble.out{background:#6B4A2A;color:#FBF2E6}
 html[data-bubble="bronze"] .bubble.in{background:#2A231D;color:#F6EFE6;border-color:rgba(255,255,255,.06)}
@@ -574,7 +574,7 @@ html[data-bubble="bronze"] .conv-bg{
   background:
     radial-gradient(130% 70% at 85% -15%, rgba(232,160,90,.36) 0%, transparent 62%),
     radial-gradient(100% 60% at 5% 115%, rgba(160,110,60,.20) 0%, transparent 68%),
-    linear-gradient(180deg,#453424 0%,#31251A 45%,#1E1710 100%) !important}
+    linear-gradient(180deg,#63492F 0%,#493522 45%,#2E2116 100%) !important}
 
 html[data-bubble="charcoal"] .bubble.out{
   background:linear-gradient(160deg,#3A3F46 0%,#2A2E34 100%);color:#F5F7F9;
@@ -584,7 +584,7 @@ html[data-bubble="charcoal"] .conv-bg{
   background:
     radial-gradient(130% 70% at 85% -15%, rgba(180,195,215,.26) 0%, transparent 62%),
     radial-gradient(100% 60% at 5% 115%, rgba(140,150,170,.14) 0%, transparent 68%),
-    linear-gradient(180deg,#3A424C 0%,#282E36 45%,#1A1E23 100%) !important}
+    linear-gradient(180deg,#4E5763 0%,#3A424C 45%,#272D34 100%) !important}
 
 html[data-bubble="ivory"] .bubble.out{background:#EFE6D6;color:#2A2620}
 html[data-bubble="ivory"] .bubble.in{background:#2B2925;color:#F6F2EA;border-color:rgba(255,255,255,.07)}
@@ -593,32 +593,32 @@ html[data-bubble="ivory"] .conv-bg{
   background:
     radial-gradient(130% 70% at 85% -15%, rgba(240,225,200,.28) 0%, transparent 62%),
     radial-gradient(100% 60% at 5% 115%, rgba(200,175,140,.16) 0%, transparent 68%),
-    linear-gradient(180deg,#403A33 0%,#2C2822 45%,#1B1815 100%) !important}
+    linear-gradient(180deg,#584F45 0%,#413A32 45%,#2B2620 100%) !important}
 
 /* the wallpaper is painted on the app surface so it is never hidden behind a sibling layer */
 .app.chat-open{
   background:
     radial-gradient(130% 70% at 85% -15%, color-mix(in srgb, var(--accent) 26%, transparent) 0%, transparent 62%),
     radial-gradient(100% 60% at 5% 115%, rgba(255,168,96,.18) 0%, transparent 68%),
-    linear-gradient(180deg,#333B47 0%,#252B34 42%,#1A1E24 100%)}
+    linear-gradient(180deg,#46505E 0%,#333B47 42%,#242A31 100%)}
 html[data-bubble="emerald"] .app.chat-open{
   background:
     radial-gradient(130% 70% at 85% -15%, rgba(76,190,150,.34) 0%, transparent 62%),
     radial-gradient(100% 60% at 5% 115%, rgba(60,120,95,.20) 0%, transparent 68%),
-    linear-gradient(180deg,#2E413A 0%,#22302A 45%,#18211D 100%)}
+    linear-gradient(180deg,#44614F 0%,#33473C 45%,#24312A 100%)}
 html[data-bubble="bronze"] .app.chat-open{
   background:
     radial-gradient(130% 70% at 85% -15%, rgba(232,160,90,.36) 0%, transparent 62%),
     radial-gradient(100% 60% at 5% 115%, rgba(160,110,60,.22) 0%, transparent 68%),
-    linear-gradient(180deg,#453424 0%,#31251A 45%,#1E1710 100%)}
+    linear-gradient(180deg,#63492F 0%,#493522 45%,#2E2116 100%)}
 html[data-bubble="charcoal"] .app.chat-open{
   background:
     radial-gradient(130% 70% at 85% -15%, rgba(180,195,215,.26) 0%, transparent 62%),
     radial-gradient(100% 60% at 5% 115%, rgba(140,150,170,.16) 0%, transparent 68%),
-    linear-gradient(180deg,#3A424C 0%,#282E36 45%,#1A1E23 100%)}
+    linear-gradient(180deg,#4E5763 0%,#3A424C 45%,#272D34 100%)}
 html[data-bubble="ivory"] .app.chat-open{
   background:
     radial-gradient(130% 70% at 85% -15%, rgba(240,225,200,.28) 0%, transparent 62%),
     radial-gradient(100% 60% at 5% 115%, rgba(200,175,140,.18) 0%, transparent 68%),
-    linear-gradient(180deg,#403A33 0%,#2C2822 45%,#1B1815 100%)}
+    linear-gradient(180deg,#584F45 0%,#413A32 45%,#2B2620 100%)}
 .app.chat-open .conv-bg{display:none}
