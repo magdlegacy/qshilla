@@ -2353,3 +2353,24 @@ html[data-appearance="light"] .info-row-ic{color:#008069}
 .info-row.danger .info-row-main b{color:#FF3B30!important}
 .info-members-card .info-member{padding:10px 16px}
 .info-members-card .info-member + .info-member{border-top:.5px solid rgba(142,142,147,.28)}
+
+/* ===== Group voice/video calls (WhatsApp iPhone grid) ===== */
+.call-layer.wa-call.is-group .call-card.group-call-card{max-width:560px!important}
+.group-call-head{display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;width:100%}
+.group-call-head b{font-size:24px;line-height:1.25}
+.group-call-grid{flex:1;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:10px;align-content:center;padding:18px 0 4px;min-height:0}
+.group-call-grid.tiles-1,.group-call-grid.tiles-2{grid-template-columns:1fr 1fr}
+.group-call-tile{position:relative;overflow:hidden;border-radius:18px;background:linear-gradient(145deg,#1F2C34,#111B21);aspect-ratio:3/4;max-height:46vh;display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+.group-call-grid.tiles-3 .group-call-tile:first-child{grid-column:1/-1;aspect-ratio:16/10}
+.group-call-tile.is-dim{opacity:.55}
+.group-call-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000;opacity:0}
+.group-call-tile.has-video .group-call-video{opacity:1}
+.group-call-tile:has(#callLocalVideo){background:#000}
+.group-call-tile:has(#callLocalVideo) .group-call-video{opacity:1}
+.group-call-face{width:84px;height:84px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:linear-gradient(145deg,#1F6F5B,#0E4A3E);color:#fff;font-size:34px;font-weight:700}
+.group-call-face img{width:100%;height:100%;object-fit:cover}
+.group-call-meta{position:absolute;inset-inline:0;bottom:0;padding:22px 12px 10px;display:flex;flex-direction:column;gap:1px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.72));color:#fff;text-align:start}
+.group-call-meta b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.group-call-meta span{font-size:12px;color:rgba(255,255,255,.78)}
+.call-layer.wa-call.is-group.state-incoming .call-who{margin-top:10vh!important}
+@media(max-width:380px){.group-call-face{width:68px;height:68px;font-size:28px}.group-call-head b{font-size:21px}}

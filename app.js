@@ -86,6 +86,7 @@
       callDeclined: 'تم رفض المكالمة', callNoAnswer: 'لا رد', callNoMic: 'تعذّر فتح الميكروفون', call: 'مكالمة',
       callAudio: 'مكالمة صوتية', callVideo: 'مكالمة فيديو', callCameraOff: 'إيقاف الكاميرا', callCameraOn: 'تشغيل الكاميرا',
       callAnswer: 'رد', callReject: 'رفض', callMute: 'كتم', callFlip: 'تبديل', callSpeaker: 'سماعة', callEnd: 'إنهاء', callCancel: 'إلغاء',
+      callGroup: 'مكالمة جماعية', callIncomingGroupAudio: 'مكالمة جماعية صوتية واردة', callIncomingGroupVideo: 'مكالمة جماعية فيديو واردة', callWaitingMembers: 'في انتظار انضمام الأعضاء…', callJoining: 'جارٍ الانضمام…', callDeclinedMember: 'رفض المكالمة', callLeftMember: 'غادر المكالمة', callYou: 'أنت', callParticipants: '{0} مشاركين', callFrom: 'من {0}',
       sending: 'لحظة…', phoneTaken: 'هذا الرقم مسجّل بالفعل', nameSaveFailed: 'لم يُحفظ الاسم — أعد المحاولة',
       msgFailed: 'لم تُرسَل الرسالة — أعد المحاولة', assistantDown: 'المساعد غير متاح الآن', version: 'الإصدار',
       myMessages: 'رسائلي', you: 'أنت', send: 'إرسال', attach: 'إرفاق', typeMsg: 'اكتب رسالة', recordVoice: 'تسجيل صوتي',
@@ -169,6 +170,7 @@
       callDeclined: 'Call declined', callNoAnswer: 'No answer', callNoMic: 'Could not open the microphone', call: 'Call',
       callAudio: 'Voice call', callVideo: 'Video call', callCameraOff: 'Turn camera off', callCameraOn: 'Turn camera on',
       callAnswer: 'Answer', callReject: 'Decline', callMute: 'Mute', callFlip: 'Flip', callSpeaker: 'Speaker', callEnd: 'End', callCancel: 'Cancel',
+      callGroup: 'Group call', callIncomingGroupAudio: 'Incoming group voice call', callIncomingGroupVideo: 'Incoming group video call', callWaitingMembers: 'Waiting for members to join…', callJoining: 'Joining…', callDeclinedMember: 'Declined', callLeftMember: 'Left the call', callYou: 'You', callParticipants: '{0} participants', callFrom: 'From {0}',
       sending: 'One moment…', phoneTaken: 'That number is already registered', nameSaveFailed: 'The name was not saved — try again',
       msgFailed: 'The message was not sent — try again', assistantDown: 'The assistant is unavailable now', version: 'Version',
       myMessages: 'My messages', you: 'You', send: 'Send', attach: 'Attach', typeMsg: 'Message', recordVoice: 'Record a voice note',
@@ -1807,6 +1809,7 @@
     channels: {}, channelReady: {}, pendingIce: [], offerTimer: null, callSeq: 0,
     kind: 'audio', role: null, startedAt: 0, timer: null, ringing: null,
     state: null, videoOff: false, timeout: null, peerAvatar: '',
+    group: false, callId: null, roster: [], peers: {}, joined: {}, hostId: null, callerName: '',
     ICE: [
       { urls: 'stun:stun.cloudflare.com:3478' },
       { urls: 'stun:stun.l.google.com:19302' },
@@ -1829,6 +1832,7 @@
   }
 
   function callRender(state, extra) {
+    if (CALL.group) return groupCallRender(state, extra);
     clearTimeout(callHideTimer);
     const el = callLayer();
     const s = extra || {};
@@ -2014,12 +2018,12 @@
     return ch;
   }
 
-  /* Listen for incoming calls on every DM, not only the chat currently
+  /* Listen for incoming calls on every DM and group, not only the chat currently
      open. Previously the callee received nothing unless that exact chat
      was already on screen, so calls appeared completely broken. */
   function ensureCallChannels() {
     if (!LIVE || !state || !sb) return;
-    (state.chats || []).forEach((c) => { if (c && c.type === 'dm') callChannel(c.id); });
+    (state.chats || []).forEach((c) => { if (c && (c.type === 'dm' || c.type === 'group')) callChannel(c.id); });
   }
 
   async function callSend(data, chatId) {
@@ -2032,7 +2036,8 @@
     const payload = Object.assign({
       from: (state && state.me && state.me.id) || 'me',
       fromPhone: (state && state.me && state.me.phone) || '',
-      chatId: targetChatId, kind: CALL.kind
+      fromName: (state && state.me && state.me.name) || '',
+      chatId: targetChatId, kind: CALL.kind, group: !!CALL.group, callId: CALL.callId || ''
     }, data);
     try {
       const result = await ch.send({ type: 'broadcast', event: 'sig', payload });
@@ -2090,6 +2095,7 @@
 
   function callConnected() {
     if (!CALL.role) return;
+    if (CALL.group) return groupCallConnected();
     if (!CALL.startedAt) CALL.startedAt = Date.now();
     clearTimeout(CALL.timeout); CALL.timeout = null;
     stopRing();
@@ -2142,6 +2148,7 @@
     }
     if (!LIVE) return toast(t('callOnlyApp'));
     const c = chatOf(chatId);
+    if (c && c.type === 'group') return groupCallStart(c, kind);
     if (!c || c.type !== 'dm') return toast(t('callOnlyDm'));
     CALL.chatId = chatId; CALL.ch = callChannel(chatId);
     CALL.role = 'caller'; CALL.kind = kind || 'audio'; CALL.peerName = titleOf(c);
@@ -2190,9 +2197,403 @@
     }
   }
 
+  /* ---------------- Group voice/video calls (mesh WebRTC) ----------------
+     Every joined member connects directly to every other joined member.
+     Signaling rides the same Supabase broadcast channel as DM calls,
+     addressed with `to`. The lower user id always makes the offer for a
+     pair, which prevents offer glare when several members join at once. */
+  const myCallId = () => (state && state.me && state.me.id) || '';
+  function groupPeerInfo(uid) {
+    const u = (load().users || {})[uid] || {};
+    return { name: personName(u), avatar: u.avatar ? avaPublic(u.avatar) : '' };
+  }
+  function groupInitPeers(stateName) {
+    CALL.peers = {};
+    (CALL.roster || []).forEach((uid) => {
+      if (!uid || uid === myCallId()) return;
+      const info = groupPeerInfo(uid);
+      CALL.peers[uid] = { uid, pc: null, remote: null, state: stateName || 'ringing', pendingIce: [], name: info.name, avatar: info.avatar };
+    });
+  }
+  function groupJoinedOthers() {
+    return Object.keys(CALL.joined || {}).filter((uid) => uid !== myCallId() && CALL.peers[uid] && CALL.peers[uid].state !== 'left' && CALL.peers[uid].state !== 'declined');
+  }
+  function groupCallRender(state, extra) {
+    clearTimeout(callHideTimer);
+    const el = callLayer();
+    const s = extra || {};
+    CALL.state = state;
+    const video = !!(s.video || CALL.kind === 'video');
+    el.className = 'call-layer wa-call is-group state-' + state + (video ? ' is-video' : ' is-audio');
+    el.removeAttribute('hidden');
+    el.style.display = 'flex'; el.style.visibility = 'visible'; el.style.opacity = '1'; el.style.zIndex = '999';
+    const kindLabel = t('callGroup') + ' · ' + (video ? t('callVideo') : t('callAudio'));
+    let actions = '';
+    if (state === 'incoming') {
+      actions = `
+        <button type="button" class="wa-call-btn end" id="callDecline" aria-label="${t('callReject')}">${I.callPhone}<span>${t('callReject')}</span></button>
+        <button type="button" class="wa-call-btn accept" id="callAccept" aria-label="${t('callAnswer')}">${video ? I.callVideo : I.callPhone}<span>${t('callAnswer')}</span></button>`;
+    } else {
+      actions = `
+        <button type="button" class="wa-call-btn ${s.speaker ? 'on' : ''}" id="callSpeaker" aria-label="${t('callSpeaker')}">${I.callSpeaker}<span>${t('callSpeaker')}</span></button>
+        <button type="button" class="wa-call-btn ${CALL.videoOff ? 'on' : ''}" id="callVideoToggle" aria-label="${video && !CALL.videoOff ? t('callCameraOff') : t('callCameraOn')}">${video && CALL.videoOff ? I.callVideoOff : I.callVideo}<span>${t('callVideo')}</span></button>
+        <button type="button" class="wa-call-btn ${s.muted ? 'on' : ''}" id="callMute" aria-label="${t('callMute')}">${s.muted ? I.callMicOff : I.callMic}<span>${t('callMute')}</span></button>
+        ${video ? `<button type="button" class="wa-call-btn" id="callFlip" aria-label="${t('callFlip')}">${I.callFlip}<span>${t('callFlip')}</span></button>` : ''}
+        <button type="button" class="wa-call-btn end" id="callEnd" aria-label="${state === 'active' ? t('callEnd') : t('callCancel')}">${I.callPhone}<span>${state === 'active' ? t('callEnd') : t('callCancel')}</span></button>`;
+    }
+    const stateLabel = (peer) => peer.state === 'connected' ? t('callConnected')
+      : peer.state === 'declined' ? t('callDeclinedMember')
+      : peer.state === 'left' ? t('callLeftMember')
+      : peer.state === 'joining' ? t('callJoining') : t('callRinging');
+    const tile = (uid, name, avatar, peerState, isLocal) => `
+      <div class="group-call-tile ${peerState === 'declined' || peerState === 'left' ? 'is-dim' : ''}">
+        ${video ? `<video ${isLocal ? 'id="callLocalVideo"' : `data-peer-video="${esc(uid)}"`} class="group-call-video" autoplay playsinline ${isLocal ? 'muted' : ''}></video>` : ''}
+        <div class="group-call-face">${avatar ? `<img src="${esc(avatar)}" alt="">` : `<span>${esc(String(name || 'Q').charAt(0))}</span>`}</div>
+        ${isLocal ? '' : `<audio data-peer-audio="${esc(uid)}" autoplay></audio>`}
+        <div class="group-call-meta"><b>${esc(name)}</b><span>${esc(isLocal ? (CALL.muted ? t('callMute') : t('callConnected')) : stateLabel({ state: peerState }))}</span></div>
+      </div>`;
+    let body = '';
+    if (state === 'incoming') {
+      const initial = esc(String(CALL.peerName || 'Q').charAt(0));
+      body = `<div class="call-who">
+          <div class="call-avatar"><span>${initial}</span></div>
+          <b>${esc(CALL.peerName || '')}</b>
+          <span class="call-kind">${esc(kindLabel)}</span>
+          <span class="call-state">${esc(s.label || (video ? t('callIncomingGroupVideo') : t('callIncomingGroupAudio')))}</span>
+          ${CALL.callerName ? `<span class="call-state">${esc(t('callFrom').replace('{0}', CALL.callerName))}</span>` : ''}
+        </div>`;
+    } else {
+      const me = load().me || {};
+      const tiles = [tile(myCallId(), t('callYou'), myAva ? myAva() : '', 'connected', true)]
+        .concat(Object.values(CALL.peers).map((peer) => tile(peer.uid, peer.name, peer.avatar, peer.state, false)));
+      const joinedCount = 1 + groupJoinedOthers().length;
+      body = `<div class="group-call-head">
+          <b>${esc(CALL.peerName || '')}</b>
+          <span class="call-kind">${esc(kindLabel)} · ${esc(t('callParticipants').replace('{0}', joinedCount))}</span>
+          <span class="call-state">${esc(s.label || '')}</span>
+          ${state === 'active' ? `<span class="call-timer" id="callTimer">${CALL.startedAt ? clock(Math.floor((Date.now() - CALL.startedAt) / 1000)) : '00:00'}</span>` : ''}
+        </div>
+        <div class="group-call-grid tiles-${Math.min(tiles.length, 9)}">${tiles.join('')}</div>`;
+    }
+    el.innerHTML = `<div class="call-card group-call-card">${body}<div class="call-actions">${actions}</div></div>`;
+    const lv = el.querySelector('#callLocalVideo');
+    if (lv && CALL.local) { lv.srcObject = CALL.local; lv.play && lv.play().catch(() => {}); }
+    Object.values(CALL.peers).forEach((peer) => {
+      if (!peer.remote) return;
+      const rv = el.querySelector(`[data-peer-video="${peer.uid}"]`);
+      if (rv) {
+        rv.muted = true; rv.srcObject = peer.remote; rv.play && rv.play().catch(() => {});
+        if (peer.remote.getVideoTracks && peer.remote.getVideoTracks().length) rv.closest('.group-call-tile').classList.add('has-video');
+      }
+      const au = el.querySelector(`[data-peer-audio="${peer.uid}"]`);
+      if (au) { au.srcObject = peer.remote; au.volume = CALL.speaker ? 1 : 0.9; au.play && au.play().catch(() => {}); }
+    });
+    const bind = (id, fn) => { const b = el.querySelector('#' + id); if (b) b.addEventListener('click', fn); };
+    bind('callAccept', () => callAccept());
+    bind('callDecline', () => callHangup(true));
+    bind('callEnd', () => callHangup(false));
+    bind('callMute', () => callToggleMute());
+    bind('callFlip', () => callFlipCamera());
+    bind('callSpeaker', () => callToggleSpeaker());
+    bind('callVideoToggle', () => callToggleVideo());
+  }
+  function groupCallConnected() {
+    if (!CALL.group || !CALL.role) return;
+    if (!CALL.startedAt) CALL.startedAt = Date.now();
+    clearTimeout(CALL.timeout); CALL.timeout = null;
+    stopRing();
+    callRender('active', { name: CALL.peerName, label: t('callConnected'), video: CALL.kind === 'video', muted: CALL.muted, speaker: CALL.speaker });
+    clearInterval(CALL.timer);
+    CALL.timer = setInterval(() => {
+      const el = document.getElementById('callTimer');
+      if (el && CALL.startedAt) el.textContent = clock(Math.floor((Date.now() - CALL.startedAt) / 1000));
+    }, 1000);
+  }
+  function groupPeerPc(uid) {
+    const peer = CALL.peers[uid];
+    if (!peer) return null;
+    if (peer.pc) return peer.pc;
+    const pc = new RTCPeerConnection({ iceServers: CALL.ICE });
+    peer.pc = pc;
+    pc.onicecandidate = (e) => { if (e.candidate) callSend({ t: 'gice', to: uid, c: e.candidate }, CALL.chatId); };
+    pc.ontrack = (e) => {
+      peer.remote = (e.streams && e.streams[0]) || peer.remote || new MediaStream();
+      if ((!e.streams || !e.streams[0]) && e.track && !peer.remote.getTracks().includes(e.track)) peer.remote.addTrack(e.track);
+      if (peer.state !== 'connected') peer.state = 'joining';
+      callRerender();
+    };
+    pc.onconnectionstatechange = () => {
+      if (pc.connectionState === 'connected') { peer.state = 'connected'; groupCallConnected(); }
+      if (pc.connectionState === 'failed' || pc.connectionState === 'closed') groupPeerGone(uid, 'left');
+    };
+    pc.oniceconnectionstatechange = () => {
+      if (pc.iceConnectionState === 'connected' || pc.iceConnectionState === 'completed') { peer.state = 'connected'; groupCallConnected(); }
+      if (pc.iceConnectionState === 'failed') groupPeerGone(uid, 'left');
+    };
+    if (CALL.local) CALL.local.getTracks().forEach((track) => pc.addTrack(track, CALL.local));
+    return pc;
+  }
+  async function groupFlushIce(peer) {
+    if (!peer || !peer.pc || !peer.pc.remoteDescription) return;
+    const queued = peer.pendingIce.splice(0);
+    for (const candidate of queued) {
+      try { await peer.pc.addIceCandidate(new RTCIceCandidate(candidate)); } catch (e) {}
+    }
+  }
+  async function groupOffer(uid) {
+    const peer = CALL.peers[uid];
+    if (!peer || !CALL.local || peer.state === 'left' || peer.state === 'declined') return;
+    const pc = groupPeerPc(uid);
+    if (!pc || pc.signalingState !== 'stable' || pc.remoteDescription) return;
+    try {
+      peer.state = 'joining';
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      await callSend({ t: 'goffer', to: uid, sdp: pc.localDescription, kind: CALL.kind }, CALL.chatId);
+    } catch (e) {}
+  }
+  function groupMaybeOffer(uid) {
+    if (String(myCallId()) < String(uid)) groupOffer(uid);
+  }
+  function groupSendInvite() {
+    const inviteTo = Object.values(CALL.peers)
+      .filter((peer) => peer.state === 'ringing')
+      .map((peer) => peer.uid);
+    if (!inviteTo.length) { clearInterval(CALL.offerTimer); CALL.offerTimer = null; return; }
+    callSend({ t: 'ginvite', inviteTo, roster: CALL.roster, host: myCallId(), groupName: CALL.peerName, kind: CALL.kind }, CALL.chatId);
+  }
+  function armGroupTimeout(seq) {
+    clearTimeout(CALL.timeout);
+    CALL.timeout = setTimeout(() => {
+      if (seq !== CALL.callSeq || !CALL.group || !CALL.role || CALL.startedAt) return;
+      const chatId = CALL.chatId;
+      if (CALL.role === 'callee' && !CALL.joined[myCallId()]) {
+        CALL.endReason = 'missed';
+        if (chatId) callSend({ t: 'gdecline', to: CALL.hostId }, chatId);
+      } else if (!groupJoinedOthers().length) {
+        CALL.endReason = 'noanswer';
+        if (chatId) callSend({ t: CALL.role === 'caller' ? 'gcancel' : 'gleave' }, chatId);
+      } else return;
+      callRender('ended', { name: CALL.peerName, label: t('callNoAnswer'), video: CALL.kind === 'video' });
+      scheduleCallHide(1800);
+      callTeardown();
+    }, 45000);
+  }
+  function groupCheckAlone() {
+    if (!CALL.group || !CALL.role) return;
+    const others = Object.values(CALL.peers);
+    const anyJoined = groupJoinedOthers().length > 0;
+    const allGone = others.length && others.every((peer) => peer.state === 'declined' || peer.state === 'left');
+    if (CALL.startedAt && !anyJoined && allGone) {
+      callRender('ended', { name: CALL.peerName, label: t('callEnded'), video: CALL.kind === 'video' });
+      scheduleCallHide(1600);
+      callTeardown();
+    } else if (CALL.role === 'caller' && !CALL.startedAt && allGone) {
+      CALL.endReason = 'noanswer';
+      callRender('ended', { name: CALL.peerName, label: t('callNoAnswer'), video: CALL.kind === 'video' });
+      scheduleCallHide(1800);
+      callTeardown();
+    }
+  }
+  function groupPeerGone(uid, stateName) {
+    const peer = CALL.peers[uid];
+    if (!peer || peer.state === 'left' || peer.state === 'declined') return;
+    peer.state = stateName || 'left';
+    delete CALL.joined[uid];
+    if (peer.pc) { try { peer.pc.close(); } catch (e) {} peer.pc = null; }
+    peer.remote = null;
+    if (CALL.role) callRerender();
+    groupCheckAlone();
+  }
+  async function groupCallStart(c, kind) {
+    CALL.group = true;
+    CALL.chatId = c.id; CALL.ch = callChannel(c.id);
+    CALL.role = 'caller'; CALL.kind = kind || 'audio'; CALL.peerName = titleOf(c);
+    CALL.callId = 'gc' + Date.now() + Math.random().toString(36).slice(2, 8);
+    CALL.hostId = myCallId(); CALL.callerName = (load().me || {}).name || '';
+    CALL.roster = [myCallId()].concat((c.members || []).filter(Boolean));
+    CALL.joined = {}; CALL.joined[myCallId()] = true;
+    groupInitPeers('ringing');
+    CALL.histId = 'h' + Date.now(); CALL.histDir = 'out'; CALL.histTs = Date.now(); CALL.endReason = '';
+    CALL.peerAvatar = ''; CALL.muted = false; CALL.speaker = false; CALL.videoOff = false;
+    CALL.startedAt = 0; CALL.pendingIce = [];
+    const seq = ++CALL.callSeq;
+    callRender('outgoing', { name: CALL.peerName, label: t('callConnecting'), video: CALL.kind === 'video' });
+    startRing('outgoing');
+    armGroupTimeout(seq);
+    try {
+      const stream = await callMedia(CALL.kind);
+      if (seq !== CALL.callSeq || !CALL.group || CALL.role !== 'caller') { stream.getTracks().forEach((track) => track.stop()); return; }
+      callRender('outgoing', { name: CALL.peerName, label: t('callWaitingMembers'), video: CALL.kind === 'video', muted: CALL.muted, speaker: CALL.speaker });
+      groupSendInvite();
+      clearInterval(CALL.offerTimer);
+      let repeats = 0;
+      CALL.offerTimer = setInterval(() => {
+        repeats += 1;
+        if (repeats > 22 || !CALL.group || CALL.role !== 'caller') { clearInterval(CALL.offerTimer); CALL.offerTimer = null; return; }
+        groupSendInvite();
+      }, 2000);
+    } catch (e) {
+      if (seq !== CALL.callSeq) return;
+      callSend({ t: 'gcancel' }, c.id);
+      stopRing();
+      callRender('ended', { name: CALL.peerName, label: t('callNoMic'), video: CALL.kind === 'video' });
+      scheduleCallHide(2200);
+      callTeardown();
+    }
+  }
+  async function groupCallAccept() {
+    const seq = CALL.callSeq;
+    ensureRingCtx();
+    stopRing();
+    callRender('outgoing', { name: CALL.peerName, label: t('callConnecting'), video: CALL.kind === 'video' });
+    try {
+      const stream = await callMedia(CALL.kind);
+      if (seq !== CALL.callSeq || !CALL.group || CALL.role !== 'callee') { stream.getTracks().forEach((track) => track.stop()); return; }
+      CALL.joined[myCallId()] = true;
+      if (CALL.hostId) CALL.joined[CALL.hostId] = true;
+      Object.values(CALL.peers).forEach((peer) => { if (peer.state === 'ringing') peer.state = 'joining'; });
+      callRender('outgoing', { name: CALL.peerName, label: t('callWaitingMembers'), video: CALL.kind === 'video', muted: CALL.muted, speaker: CALL.speaker });
+      armGroupTimeout(seq);
+      await callSend({ t: 'gjoin', kind: CALL.kind }, CALL.chatId);
+      if (CALL.hostId) groupMaybeOffer(CALL.hostId);
+    } catch (e) {
+      callSend({ t: 'gdecline', to: CALL.hostId }, CALL.chatId);
+      callRender('ended', { name: CALL.peerName, label: t('callNoMic'), video: CALL.kind === 'video' });
+      scheduleCallHide(2000);
+      callTeardown();
+    }
+  }
+  function groupCallHangup(decline) {
+    const chatId = CALL.chatId;
+    const wasRinging = CALL.role === 'callee' && !CALL.joined[myCallId()];
+    if (!CALL.startedAt) CALL.endReason = decline ? 'declined' : (wasRinging ? 'missed' : 'cancelled');
+    CALL.callSeq += 1;
+    if (chatId) {
+      if (decline || wasRinging) callSend({ t: 'gdecline', to: CALL.hostId }, chatId);
+      else if (CALL.role === 'caller' && !groupJoinedOthers().length) callSend({ t: 'gcancel' }, chatId);
+      else callSend({ t: 'gleave' }, chatId);
+    }
+    stopRing();
+    callRender('ended', { name: CALL.peerName, label: decline ? t('callDeclined') : t('callEnded'), video: CALL.kind === 'video' });
+    scheduleCallHide(1200);
+    callTeardown();
+  }
+  async function groupOnSignal(chatId, msg) {
+    const me = myCallId();
+    if (msg.t === 'ginvite') {
+      if (!Array.isArray(msg.inviteTo) || !msg.inviteTo.includes(me)) return;
+      if (CALL.role && CALL.group && CALL.chatId === chatId && CALL.callId === msg.callId) {
+        if (!CALL.joined[me]) callSend({ t: 'gringing', to: msg.from }, chatId);
+        return;
+      }
+      if (CALL.role) {
+        callSend({ t: 'gdecline', to: msg.from, group: true, callId: msg.callId, kind: msg.kind }, chatId);
+        return;
+      }
+      const c = chatOf(chatId);
+      CALL.group = true;
+      CALL.chatId = chatId; CALL.ch = callChannel(chatId);
+      CALL.role = 'callee'; CALL.kind = msg.kind || 'audio';
+      CALL.callId = msg.callId || ''; CALL.hostId = msg.host || msg.from;
+      CALL.callerName = msg.fromName || '';
+      CALL.roster = Array.isArray(msg.roster) && msg.roster.length ? msg.roster : [msg.from, me];
+      CALL.joined = {}; CALL.joined[CALL.hostId] = true;
+      groupInitPeers('ringing');
+      CALL.peerName = c ? titleOf(c) : (msg.groupName || t('callGroup'));
+      CALL.histId = 'h' + Date.now(); CALL.histDir = 'in'; CALL.histTs = Date.now(); CALL.endReason = '';
+      CALL.peerAvatar = ''; CALL.muted = false; CALL.speaker = false; CALL.videoOff = false; CALL.startedAt = 0;
+      const seq = ++CALL.callSeq;
+      callRender('incoming', { name: CALL.peerName, label: CALL.kind === 'video' ? t('callIncomingGroupVideo') : t('callIncomingGroupAudio'), video: CALL.kind === 'video' });
+      startRing('incoming');
+      armGroupTimeout(seq);
+      callSend({ t: 'gringing', to: msg.from }, chatId);
+      return;
+    }
+    if (!CALL.group || !CALL.role || chatId !== CALL.chatId) return;
+    if (msg.callId && CALL.callId && msg.callId !== CALL.callId) return;
+    if (msg.to && msg.to !== me && msg.t !== 'gjoin' && msg.t !== 'gleave' && msg.t !== 'gcancel') return;
+    const peer = CALL.peers[msg.from];
+    if (msg.t === 'gringing') {
+      if (peer && peer.state === 'ringing') callRerender();
+      return;
+    }
+    if (msg.t === 'gdecline') {
+      if (peer) { peer.state = 'declined'; delete CALL.joined[msg.from]; callRerender(); groupCheckAlone(); }
+      return;
+    }
+    if (msg.t === 'gcancel') {
+      if (CALL.role === 'callee' && !CALL.joined[me]) {
+        CALL.endReason = 'missed';
+        stopRing();
+        callRender('ended', { name: CALL.peerName, label: t('callEnded'), video: CALL.kind === 'video' });
+        scheduleCallHide(1600);
+        callTeardown();
+      } else if (peer) groupPeerGone(msg.from, 'left');
+      return;
+    }
+    if (msg.t === 'gleave') { groupPeerGone(msg.from, 'left'); return; }
+    if (msg.t === 'gjoin') {
+      if (!peer) return;
+      CALL.joined[msg.from] = true;
+      if (peer.state === 'ringing' || peer.state === 'declined') peer.state = 'joining';
+      if (CALL.joined[me]) {
+        callSend({ t: 'ghere', to: msg.from, kind: CALL.kind }, chatId);
+        groupMaybeOffer(msg.from);
+      }
+      callRerender();
+      return;
+    }
+    if (msg.t === 'ghere') {
+      if (!peer) return;
+      CALL.joined[msg.from] = true;
+      if (peer.state === 'ringing') peer.state = 'joining';
+      groupMaybeOffer(msg.from);
+      callRerender();
+      return;
+    }
+    if (msg.t === 'goffer') {
+      if (!peer || !CALL.local) return;
+      CALL.joined[msg.from] = true;
+      if (msg.kind === 'video' && CALL.kind !== 'video') CALL.kind = 'video';
+      try {
+        const pc = groupPeerPc(msg.from);
+        if (pc.signalingState !== 'stable' && !msg.renegotiate) return;
+        await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+        await groupFlushIce(peer);
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        peer.state = 'joining';
+        await callSend({ t: 'ganswer', to: msg.from, sdp: pc.localDescription, kind: CALL.kind }, chatId);
+        callRerender();
+      } catch (e) {}
+      return;
+    }
+    if (msg.t === 'ganswer') {
+      if (!peer || !peer.pc) return;
+      try {
+        if (!peer.pc.remoteDescription || peer.pc.signalingState === 'have-local-offer') {
+          await peer.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+          await groupFlushIce(peer);
+        }
+        peer.state = 'joining';
+        callRerender();
+      } catch (e) {}
+      return;
+    }
+    if (msg.t === 'gice' && msg.c) {
+      if (!peer) return;
+      if (peer.pc && peer.pc.remoteDescription) {
+        try { await peer.pc.addIceCandidate(new RTCIceCandidate(msg.c)); } catch (e) {}
+      } else peer.pendingIce.push(msg.c);
+    }
+  }
+
+
   async function callOnSignal(chatId, msg) {
     if (!msg || !msg.t) return;
     if (msg.from && state && state.me && msg.from === state.me.id) return;
+    if (msg.group || String(msg.t).charAt(0) === 'g') return groupOnSignal(chatId, msg);
     if (msg.t === 'offer' && msg.renegotiate && CALL.role && chatId === CALL.chatId && CALL.pc) {
       /* Peer upgraded an audio call to video. */
       try {
@@ -2274,6 +2675,7 @@
   }
 
   async function callAccept() {
+    if (CALL.group) return groupCallAccept();
     const seq = CALL.callSeq;
     ensureRingCtx();
     stopRing();
@@ -2300,7 +2702,7 @@
 
   function callRerender() {
     const state = CALL.startedAt ? 'active' : (CALL.state === 'incoming' ? 'incoming' : 'outgoing');
-    const label = state === 'active' ? t('callConnected') : (CALL.role === 'caller' ? t('callRinging') : t('callConnecting'));
+    const label = state === 'active' ? t('callConnected') : (CALL.group ? t('callWaitingMembers') : (CALL.role === 'caller' ? t('callRinging') : t('callConnecting')));
     callRender(state, { name: CALL.peerName, label, video: CALL.kind === 'video', muted: CALL.muted, speaker: CALL.speaker });
   }
 
@@ -2329,7 +2731,18 @@
       CALL.local.addTrack(track);
       CALL.kind = 'video'; CALL.videoOff = false;
       callRerender();
-      if (CALL.pc) {
+      if (CALL.group) {
+        for (const uid of Object.keys(CALL.peers)) {
+          const peer = CALL.peers[uid];
+          if (!peer.pc || peer.state === 'left' || peer.state === 'declined') continue;
+          try {
+            peer.pc.addTrack(track, CALL.local);
+            const offer = await peer.pc.createOffer();
+            await peer.pc.setLocalDescription(offer);
+            await callSend({ t: 'goffer', to: uid, renegotiate: true, sdp: peer.pc.localDescription, kind: 'video' }, CALL.chatId);
+          } catch (e) {}
+        }
+      } else if (CALL.pc) {
         CALL.pc.addTrack(track, CALL.local);
         const offer = await CALL.pc.createOffer();
         await CALL.pc.setLocalDescription(offer);
@@ -2339,32 +2752,36 @@
   }
 
   async function callFlipCamera() {
-    if (!CALL.pc || CALL.kind !== 'video') return;
+    if ((!CALL.pc && !CALL.group) || CALL.kind !== 'video') return;
     const cur = CALL.local && CALL.local.getVideoTracks()[0];
     if (!cur) return;
     const next = cur && cur.getSettings().facingMode === 'environment' ? 'user' : 'environment';
     try {
       const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: next }, audio: false });
       const track = s.getVideoTracks()[0];
-      const sender = CALL.pc.getSenders().find((x) => x.track && x.track.kind === 'video');
-      if (sender) await sender.replaceTrack(track);
+      const pcs = CALL.group ? Object.values(CALL.peers).map((x) => x.pc).filter(Boolean) : [CALL.pc];
+      for (const pc of pcs) {
+        const sender = pc.getSenders().find((x) => x.track && x.track.kind === 'video');
+        if (sender) { try { await sender.replaceTrack(track); } catch (e) {} }
+      }
       cur.stop();
       CALL.local.removeTrack(cur);
       track.enabled = !CALL.videoOff;
       CALL.local.addTrack(track);
       const lv = document.getElementById('callLocalVideo');
       if (lv) lv.srcObject = CALL.local;
+      if (CALL.group) callRerender();
     } catch (e) {}
   }
 
   function callToggleSpeaker() {
     CALL.speaker = !CALL.speaker;
-    const au = document.getElementById('callRemoteAudio');
-    if (au) au.volume = CALL.speaker ? 1 : 0.6;
+    document.querySelectorAll('#callRemoteAudio,[data-peer-audio]').forEach((au) => { au.volume = CALL.speaker ? 1 : 0.6; });
     callRerender();
   }
 
   function callHangup(decline) {
+    if (CALL.group) return groupCallHangup(decline);
     if (!CALL.startedAt) CALL.endReason = decline ? 'declined' : (CALL.role === 'callee' ? 'missed' : 'cancelled');
     const chatId = CALL.chatId;
     CALL.callSeq += 1;
@@ -2391,10 +2808,12 @@
     clearTimeout(CALL.timeout); CALL.timeout = null;
     stopRing();
     if (CALL.pc) { try { CALL.pc.close(); } catch (e) {} }
+    Object.values(CALL.peers || {}).forEach((peer) => { if (peer.pc) { try { peer.pc.close(); } catch (e) {} } });
     if (CALL.local) { CALL.local.getTracks().forEach((track) => track.stop()); }
     CALL.pc = null; CALL.local = null; CALL.remote = null; CALL.role = null;
     CALL.chatId = null; CALL.ch = null; CALL.pendingIce = [];
     CALL.startedAt = 0; CALL.pendingOffer = null; CALL.state = null; CALL.videoOff = false; CALL.peerAvatar = '';
+    CALL.group = false; CALL.callId = null; CALL.roster = []; CALL.peers = {}; CALL.joined = {}; CALL.hostId = null; CALL.callerName = '';
   }
 
 
