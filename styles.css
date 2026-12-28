@@ -412,3 +412,20 @@ html[dir=ltr] .sheet h3,html[dir=ltr] .card h3{text-align:left}
 .lchk{color:var(--q);display:flex}
 .lchk .icon{width:20px;height:20px}
 .menu-row .lname{flex:1;text-align:inherit}
+
+/* ---- طبقة المكالمة ---- */
+.call-layer{position:fixed;inset:0;z-index:90;background:rgba(10,11,13,.96);display:flex;align-items:center;justify-content:center}
+.call-card{width:100%;max-width:420px;padding:26px;display:flex;flex-direction:column;align-items:center;gap:18px;color:#F4F6F5}
+.call-who{display:flex;flex-direction:column;align-items:center;gap:8px}
+.call-who b{font-size:21px;font-weight:800}
+.call-state{font-size:14px;color:#8A918E}
+.call-timer{font-size:15px;color:var(--q);font-weight:700;direction:ltr}
+.call-video{width:100%;border-radius:18px;background:#0B0D0F;max-height:52vh}
+.call-self{width:96px;height:128px;border-radius:14px;object-fit:cover;background:#0B0D0F;align-self:flex-end;margin-top:-70px;border:1px solid rgba(255,255,255,.12)}
+.call-actions{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+.cbtn{display:flex;flex-direction:column;align-items:center;gap:6px;background:#1A1C1F;border:1px solid rgba(255,255,255,.09);
+  color:#F4F6F5;border-radius:18px;padding:12px 16px;font-family:inherit;font-size:11px;font-weight:700;min-width:72px}
+.cbtn .icon{width:22px;height:22px}
+.cbtn.accept{background:var(--q);color:#0B1114;border-color:transparent}
+.cbtn.end{background:#E4576B;color:#fff;border-color:transparent}
+.cbtn.on{outline:2px solid var(--q)}

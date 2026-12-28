@@ -575,6 +575,281 @@
     });
   }
 
+  /* ---------------- مكالمات صوت وفيديو (WebRTC) ---------------- */
+  const CALL = {
+    pc: null, local: null, remote: null, ch: null, chatId: null, peer: null,
+    kind: 'audio', role: null, startedAt: 0, timer: null, ringing: null,
+    ICE: [
+      { urls: 'stun:stun.cloudflare.com:3478' },
+      { urls: 'stun:stun.l.google.com:19302' },
+      { urls: 'turn:openrelay.metered.ca:80', username: 'openrelayproject', credential: 'openrelayproject' },
+      { urls: 'turn:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' },
+      { urls: 'turns:openrelay.metered.ca:443', username: 'openrelayproject', credential: 'openrelayproject' }
+    ]
+  };
+
+  const callEl = () => document.getElementById('callLayer');
+
+  function callLayer() {
+    let el = callEl();
+    if (el) return el;
+    el = document.createElement('div');
+    el.id = 'callLayer';
+    el.className = 'call-layer';
+    document.body.appendChild(el);
+    return el;
+  }
+
+  function callRender(state, extra) {
+    const el = callLayer();
+    const s = extra || {};
+    const me = (load().me && load().me.name) || '';
+    el.innerHTML = `
+      <div class="call-card">
+        <div class="call-who">
+          <div class="avatar big g1"><span>${esc(String(s.name || 'Q').charAt(0))}</span></div>
+          <b>${esc(s.name || '')}</b>
+          <span class="call-state">${esc(s.label || '')}</span>
+          ${state === 'active' ? `<span class="call-timer" id="callTimer">00:00</span>` : ''}
+        </div>
+        <audio id="callRemoteAudio" autoplay></audio>
+        ${s.video ? `<video id="callRemoteVideo" class="call-video" autoplay playsinline></video>
+                     <video id="callLocalVideo" class="call-self" autoplay playsinline muted></video>` : ''}
+        <div class="call-actions">
+          ${state === 'incoming'
+            ? `<button class="cbtn accept" id="callAccept">${I.phone}<span>رد</span></button>
+               <button class="cbtn end" id="callDecline">${I.phone}<span>رفض</span></button>`
+            : ''}
+          ${state === 'active'
+            ? `<button class="cbtn ${s.muted ? 'on' : ''}" id="callMute">${I.mic}<span>كتم</span></button>
+               ${s.video ? `<button class="cbtn" id="callFlip">${I.camera}<span>تبديل</span></button>` : ''}
+               <button class="cbtn ${s.speaker ? 'on' : ''}" id="callSpeaker">${I.play}<span>سماعة</span></button>
+               <button class="cbtn end" id="callEnd">${I.phone}<span>إنهاء</span></button>`
+            : ''}
+          ${state === 'outgoing' ? `<button class="cbtn end" id="callEnd">${I.phone}<span>إلغاء</span></button>` : ''}
+        </div>
+      </div>`;
+    if (s.video) {
+      const rv = el.querySelector('#callRemoteVideo');
+      if (rv && CALL.remote) rv.srcObject = CALL.remote;
+      const lv = el.querySelector('#callLocalVideo');
+      if (lv && CALL.local) lv.srcObject = CALL.local;
+    }
+    const bind = (id, fn) => { const b = el.querySelector('#' + id); if (b) b.addEventListener('click', fn); };
+    bind('callAccept', () => callAccept());
+    bind('callDecline', () => callHangup(true));
+    bind('callEnd', () => callHangup(false));
+    bind('callMute', () => callToggleMute());
+    bind('callFlip', () => callFlipCamera());
+    bind('callSpeaker', () => callToggleSpeaker());
+  }
+
+  function callHide() {
+    const el = callEl();
+    if (el) el.remove();
+    clearInterval(CALL.timer);
+    stopRing();
+  }
+
+  function stopRing() {
+    if (CALL.ringing) { try { CALL.ringing.stop(); } catch (e) {} CALL.ringing = null; }
+  }
+
+  function startRing() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      const ctx = new AC();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.frequency.value = 620;
+      gain.gain.value = 0.0001;
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start();
+      let on = false;
+      const iv = setInterval(() => {
+        on = !on;
+        gain.gain.setTargetAtTime(on ? 0.08 : 0.0001, ctx.currentTime, 0.02);
+      }, 450);
+      CALL.ringing = { stop() { clearInterval(iv); try { osc.stop(); ctx.close(); } catch (e) {} } };
+    } catch (e) {}
+    if (navigator.vibrate) { try { navigator.vibrate([500, 500, 500, 500, 500]); } catch (e) {} }
+  }
+
+  function callChannel(chatId) {
+    if (CALL.ch && CALL.chatId === chatId) return CALL.ch;
+    if (CALL.ch) { try { sb.removeChannel(CALL.ch); } catch (e) {} }
+    CALL.chatId = chatId;
+    const ch = sb.channel('call-' + chatId, { config: { broadcast: { self: false } } });
+    ch.on('broadcast', { event: 'sig' }, (msg) => callOnSignal(msg.payload || {}));
+    ch.subscribe();
+    CALL.ch = ch;
+    return ch;
+  }
+
+  const callSend = (data) => {
+    if (!CALL.ch) return;
+    const payload = Object.assign({ from: (state && state.me && state.me.phone) || 'me', kind: CALL.kind }, data);
+    CALL.ch.send({ type: 'broadcast', event: 'sig', payload });
+  };
+
+  async function callMedia(kind) {
+    const constraints = kind === 'video'
+      ? { audio: true, video: { facingMode: 'user', width: { ideal: 640 } } }
+      : { audio: true, video: false };
+    const stream = await navigator.mediaDevices.getUserMedia(constraints);
+    CALL.local = stream;
+    return stream;
+  }
+
+  function callPeer() {
+    const pc = new RTCPeerConnection({ iceServers: CALL.ICE });
+    pc.onicecandidate = (e) => { if (e.candidate) callSend({ t: 'ice', c: e.candidate }); };
+    pc.ontrack = (e) => {
+      CALL.remote = e.streams[0];
+      const rv = document.getElementById('callRemoteVideo');
+      if (rv) rv.srcObject = e.streams[0];
+      const au = document.getElementById('callRemoteAudio');
+      if (au) au.srcObject = e.streams[0];
+    };
+    pc.onconnectionstatechange = () => {
+      if (pc.connectionState === 'connected') callConnected();
+      if (pc.connectionState === 'failed' || pc.connectionState === 'disconnected') {
+        if (CALL.role) callRender('ended', { name: CALL.peerName, label: 'انتهت المكالمة' });
+      }
+    };
+    CALL.pc = pc;
+    return pc;
+  }
+
+  function callConnected() {
+    if (!CALL.startedAt) CALL.startedAt = Date.now();
+    stopRing();
+    callRender('active', { name: CALL.peerName, label: 'متصل', video: CALL.kind === 'video', muted: CALL.muted, speaker: CALL.speaker });
+    clearInterval(CALL.timer);
+    CALL.timer = setInterval(() => {
+      const t = document.getElementById('callTimer');
+      if (!t) return;
+      const s = Math.floor((Date.now() - CALL.startedAt) / 1000);
+      t.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    }, 1000);
+  }
+
+  async function callStart(chatId, kind) {
+    if (!LIVE || !navigator.mediaDevices) return toast('المكالمات في التطبيق بس');
+    const c = chatOf(chatId);
+    if (!c || c.type !== 'dm') return toast('المكالمات الفردية بس');
+    CALL.role = 'caller'; CALL.kind = kind || 'audio'; CALL.peerName = titleOf(c);
+    CALL.muted = false; CALL.speaker = false; CALL.startedAt = 0;
+    callRender('outgoing', { name: CALL.peerName, label: 'جاري الاتصال…' });
+    try {
+      const stream = await callMedia(CALL.kind);
+      const pc = callPeer();
+      stream.getTracks().forEach((t) => pc.addTrack(t, stream));
+      callChannel(chatId);
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      setTimeout(() => callSend({ t: 'offer', sdp: pc.localDescription, kind: CALL.kind }), 400);
+    } catch (e) {
+      callRender('ended', { name: CALL.peerName, label: 'مش قادرين نفتح الميكروفون' });
+      setTimeout(callHide, 2200);
+    }
+  }
+
+  async function callOnSignal(msg) {
+    if (!msg || !msg.t) return;
+    if (msg.t === 'offer') {
+      if (CALL.role === 'callee' && CALL.pc) return;
+      CALL.role = 'callee'; CALL.kind = msg.kind || 'audio'; CALL.pendingOffer = msg.sdp;
+      const c = chatOf(CALL.chatId);
+      CALL.peerName = c ? titleOf(c) : 'مكالمة';
+      CALL.startedAt = 0;
+      callRender('incoming', { name: CALL.peerName, label: CALL.kind === 'video' ? 'مكالمة فيديو واردة' : 'مكالمة صوتية واردة' });
+      startRing();
+      return;
+    }
+    if (msg.t === 'answer' && CALL.pc) {
+      await CALL.pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+      return;
+    }
+    if (msg.t === 'ice' && CALL.pc) {
+      try { await CALL.pc.addIceCandidate(new RTCIceCandidate(msg.c)); } catch (e) {}
+      return;
+    }
+    if (msg.t === 'hangup' || msg.t === 'decline') {
+      const label = msg.t === 'decline' ? 'المكالمة اترفضت' : 'انتهت المكالمة';
+      if (CALL.pc || CALL.role) {
+        callRender('ended', { name: CALL.peerName, label });
+        setTimeout(callHide, 1600);
+      }
+      callTeardown();
+    }
+  }
+
+  async function callAccept() {
+    stopRing();
+    callRender('outgoing', { name: CALL.peerName, label: 'جاري الاتصال…' });
+    try {
+      const stream = await callMedia(CALL.kind);
+      const pc = callPeer();
+      stream.getTracks().forEach((t) => pc.addTrack(t, stream));
+      await pc.setRemoteDescription(new RTCSessionDescription(CALL.pendingOffer));
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      callSend({ t: 'answer', sdp: pc.localDescription });
+    } catch (e) {
+      callRender('ended', { name: CALL.peerName, label: 'مش قادرين نفتح الميكروفون' });
+      setTimeout(callHide, 2000);
+    }
+  }
+
+  function callToggleMute() {
+    if (!CALL.local) return;
+    CALL.muted = !CALL.muted;
+    CALL.local.getAudioTracks().forEach((t) => { t.enabled = !CALL.muted; });
+    callRender('active', { name: CALL.peerName, label: 'متصل', video: CALL.kind === 'video', muted: CALL.muted, speaker: CALL.speaker });
+  }
+
+  async function callFlipCamera() {
+    if (!CALL.pc || CALL.kind !== 'video') return;
+    const cur = CALL.local.getVideoTracks()[0];
+    const next = cur && cur.getSettings().facingMode === 'environment' ? 'user' : 'environment';
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: next }, audio: false });
+      const track = s.getVideoTracks()[0];
+      const sender = CALL.pc.getSenders().find((x) => x.track && x.track.kind === 'video');
+      if (sender) await sender.replaceTrack(track);
+      cur.stop();
+      CALL.local.removeTrack(cur);
+      CALL.local.addTrack(track);
+      const lv = document.getElementById('callLocalVideo');
+      if (lv) lv.srcObject = CALL.local;
+    } catch (e) {}
+  }
+
+  function callToggleSpeaker() {
+    CALL.speaker = !CALL.speaker;
+    const au = document.getElementById('callRemoteAudio');
+    if (au) au.volume = CALL.speaker ? 1 : 0.6;
+    callRender('active', { name: CALL.peerName, label: 'متصل', video: CALL.kind === 'video', muted: CALL.muted, speaker: CALL.speaker });
+  }
+
+  function callHangup(decline) {
+    callSend({ t: decline ? 'decline' : 'hangup' });
+    callRender('ended', { name: CALL.peerName, label: decline ? 'المكالمة اترفضت' : 'انتهت المكالمة' });
+    setTimeout(callHide, 1200);
+    callTeardown();
+  }
+
+  function callTeardown() {
+    clearInterval(CALL.timer);
+    stopRing();
+    if (CALL.pc) { try { CALL.pc.close(); } catch (e) {} }
+    if (CALL.local) { CALL.local.getTracks().forEach((t) => t.stop()); }
+    CALL.pc = null; CALL.local = null; CALL.remote = null; CALL.role = null;
+    CALL.startedAt = 0; CALL.pendingOffer = null;
+  }
+
   function viewChats() {
     const s = load();
     const chats = s.chats.slice().sort((a, b) => lastOf(b).ts - lastOf(a).ts);
@@ -646,8 +921,8 @@
         <p class="nm">${esc(titleOf(c))}</p>
         <p class="st ${(c.type === 'group' || !s.users[c.members[0]].on) ? 'off' : ''}">${c.type === 'group' ? `${c.members.length + 1} أعضاء` : (s.users[c.members[0]].on ? 'متصل الآن' : 'آخر ظهور امبارح')}</p>
       </div>
-      <button class="ico-btn" aria-label="اتصال">${I.phone}</button>
-      <button class="ico-btn" aria-label="فيديو">${I.video}</button>
+      <button class="ico-btn" id="btnCallAudio" aria-label="اتصال">${I.phone}</button>
+      <button class="ico-btn" id="btnCallVideo" aria-label="فيديو">${I.video}</button>
     </div>
     <div class="msgs" id="msgs">${body}</div>
     <div class="composer">
@@ -910,6 +1185,13 @@
   }
 
   function wireChat(id) {
+    const ca = $('#btnCallAudio');
+    if (ca) ca.addEventListener('click', () => callStart(id, 'audio'));
+    const cv = $('#btnCallVideo');
+    if (cv) cv.addEventListener('click', () => callStart(id, 'video'));
+    if (LIVE && chatOf(id) && chatOf(id).type === 'dm' && (!CALL.ch || CALL.chatId !== id)) {
+      if (!CALL.role) callChannel(id);
+    }
     const box = $('#msgs');
     if (!box) return;
     box.scrollTop = box.scrollHeight;
