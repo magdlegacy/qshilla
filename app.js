@@ -868,6 +868,11 @@
     });
   }
 
+
+  const readAvatarFile = (file) => new Promise((resolve,reject)=>{
+    const done=(src)=>{const im=new Image();im.onload=()=>im.naturalWidth?resolve(src):reject(new Error('image'));im.onerror=()=>reject(new Error('image'));im.src=src;};
+    const r=new FileReader();r.onload=()=>done(String(r.result||''));r.onerror=()=>reject(new Error('image'));r.readAsDataURL(file);
+  });
   function pickAvatar(camera) {
     const inp = $(camera ? '#avaCam' : '#avaFile');
     if (inp) inp.click();
@@ -881,7 +886,7 @@
         const f = inp.files && inp.files[0];
         if (!f) return;
         try {
-          cropSrc = await shrinkImage(f, 1400, 0.92);
+          cropSrc = await readAvatarFile(f);
           cropZoom = 1; cropX = 0; cropY = 0;
           go('#/avatar');
         } catch (e) { toast(t('photoTooBig')); }
@@ -912,7 +917,7 @@
     </div>
     <div class="crop-wrap">
       <div class="crop-stage" id="cropStage">
-        <img id="cropImg" src="${cropSrc}" alt="" draggable="false">
+        <img id="cropImg" alt="" draggable="false">
         <div class="crop-ring"></div>
       </div>
       <input class="crop-zoom" id="cropZoom" type="range" min="1" max="3" step="0.01" value="${cropZoom}" aria-label="${t('zoom')}">
@@ -922,16 +927,15 @@
   function wireCrop() {
     const stage = $('#cropStage'), img = $('#cropImg'), zoom = $('#cropZoom');
     if (!stage || !img) return;
+    img.onerror=()=>toast(t('photoTooBig')); img.src=cropSrc;
     const S = () => stage.clientWidth || 300;
     const apply = () => {
       const w = S() * cropZoom;
       const max = Math.max(0, (w - S()) / 2);
       cropX = Math.max(-max, Math.min(max, cropX));
       cropY = Math.max(-max, Math.min(max, cropY));
-      img.style.width = w + 'px';
-      img.style.height = w + 'px';
-      img.style.left = ((S() - w) / 2 + cropX) + 'px';
-      img.style.top = ((S() - w) / 2 + cropY) + 'px';
+      img.style.width = S() + 'px'; img.style.height = S() + 'px'; img.style.left='0'; img.style.top='0';
+      img.style.transform = 'translate(' + cropX + 'px,' + cropY + 'px) scale(' + cropZoom + ')';
     };
     apply(); requestAnimationFrame(apply); img.addEventListener('load', apply, { once:true });
     if (zoom) zoom.addEventListener('input', () => { cropZoom = parseFloat(zoom.value) || 1; apply(); });
@@ -959,7 +963,9 @@
     const ctx = cv.getContext('2d');
     ctx.fillStyle = '#0B0B0C';
     ctx.fillRect(0, 0, 512, 512);
-    ctx.drawImage(img, ((S - w) / 2 + cropX) * k, ((S - w) / 2 + cropY) * k, w * k, w * k);
+    const iw=img.naturalWidth||512, ih=img.naturalHeight||512, side=Math.min(iw,ih)/cropZoom;
+    const sx=Math.max(0,Math.min(iw-side,(iw-side)/2-(cropX/S)*side)), sy=Math.max(0,Math.min(ih-side,(ih-side)/2-(cropY/S)*side));
+    ctx.drawImage(img,sx,sy,side,side,0,0,512,512);
     const dataUrl = cv.toDataURL('image/jpeg', 0.9);
     if (!LIVE) return;
     try {
