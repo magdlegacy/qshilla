@@ -25,15 +25,15 @@
       yourName: 'اسمك', mobile: 'رقم الموبايل', login: 'دخول',
       free: 'مجاني بالكامل', noFees: 'مفيش رسوم', yourData: 'بياناتك ليك',
       searchChats: 'ابحث في المحادثات', greet: 'أهلاً',
-      tabChats: 'المحادثات', tabNumbers: 'الأرقام',
+      tabChats: 'المحادثات', tabNumbers: 'جهات الاتصال',
       profile: 'الملف الشخصي', appearance: 'المظهر', options: 'خيارات',
       profileHint: 'الاسم اللي بيظهر لأصحابك', saveName: 'حفظ الاسم',
       downloadApp: 'تحميل التطبيق للأندرويد', themeColor: 'المظهر واللون', logout: 'تسجيل الخروج',
       language: 'اللغة', arabic: 'العربية', english: 'English', currentLanguage: 'لغة التطبيق',
       newChat: 'محادثة جديدة', pickHint: 'اختار واحد للكلام الفردي، أو أكتر من واحد لعمل جروب.',
       groupName: 'اسم الجروب (لو اخترت أكتر من واحد)', startChat: 'ابدأ المحادثة',
-      numbersTitle: 'الأرقام',
-      appOnlyTitle: 'الأرقام في التطبيق بس',
+      numbersTitle: 'جهات الاتصال',
+      appOnlyTitle: 'جهات الاتصال في التطبيق بس',
       appOnlyBody: 'عشان نجيب أرقام اللي في موبايلك، افتح Q Shilla من التطبيق اللي نزّلته، مش من المتصفح.',
       downloadBtn: 'تحميل التطبيق',
       askTitle: 'نجيب أرقام موبايلك؟',
@@ -43,9 +43,9 @@
       deniedBody: 'من غير الإذن مش هنعرف نوريك مين من أصحابك موجود. تقدر تفتح الإعدادات وتسمح بالوصول.',
       openSettings: 'افتح الإعدادات', tryAgain: 'جرب تاني',
       preparing: 'بنجهز الأرقام…', problemTitle: 'حصلت مشكلة',
-      problemBody: 'مش عارفين نقرا الأرقام من الموبايل.', noContacts: 'مفيش أرقام على الموبايل.',
+      problemBody: 'مش عارفين نقرا الأرقام من الموبايل.', noContacts: 'مفيش جهات اتصال على الموبايل',
       invite: 'دعوة',
-      countLine: '{0} رقم — {1} منهم عندهم Q Shilla',
+      countLine: '{0} جهة اتصال — {1} منهم عندهم Q Shilla',
       inviteText: 'جرّب Q Shilla — محادثاتنا بقت هنا: https://magdlegacy.github.io/qshilla/',
       logoutDone: 'خرجت من الحساب', nameSaved: 'الاسم اتغير',
       needName: 'اكتب اسمك', needPhone: 'اكتب رقم موبايل صح',
@@ -54,7 +54,7 @@
       signupError: 'مش عارفين نعمل الحساب دلوقتي — جرب تاني',
       linkCopied: 'اللينك اتنسخ', cantShare: 'مش عارفين نشارك',
       chatNotCreated: 'المحادثة متعملتش', pickSomeone: 'اختار حد الأول', groupDefault: 'جروب جديد',
-      noChats: 'مفيش محادثات لسه', noChatsHint: 'ابدأ محادثة من زرار + أو من تاب الأرقام',
+      noChats: 'مفيش محادثات لسه', noChatsHint: 'ابدأ محادثة من زرار + أو من تاب جهات الاتصال',
       noContactsHint: 'لو الأرقام مش ظاهرة، اتأكد إنك سمحت بالوصول للأرقام',
       searchNumbers: 'ابحث بالاسم أو الرقم', noResults: 'مفيش نتايج'
     },
@@ -63,15 +63,15 @@
       yourName: 'Your name', mobile: 'Mobile number', login: 'Sign in',
       free: 'Completely free', noFees: 'No fees', yourData: 'Your data is yours',
       searchChats: 'Search chats', greet: 'Hi',
-      tabChats: 'Chats', tabNumbers: 'Numbers',
+      tabChats: 'Chats', tabNumbers: 'Contacts',
       profile: 'Profile', appearance: 'Appearance', options: 'Options',
       profileHint: 'The name your friends see', saveName: 'Save name',
       downloadApp: 'Download the Android app', themeColor: 'Theme & colour', logout: 'Sign out',
       language: 'Language', arabic: 'العربية', english: 'English', currentLanguage: 'App language',
       newChat: 'New chat', pickHint: 'Pick one person for a private chat, or several for a group.',
       groupName: 'Group name (if you picked more than one)', startChat: 'Start chat',
-      numbersTitle: 'Numbers',
-      appOnlyTitle: 'Numbers work in the app only',
+      numbersTitle: 'Contacts',
+      appOnlyTitle: 'Contacts work in the app only',
       appOnlyBody: 'To read the numbers on your phone, open Q Shilla from the app you installed, not from the browser.',
       downloadBtn: 'Download the app',
       askTitle: 'Read your contacts?',
@@ -81,9 +81,9 @@
       deniedBody: 'Without permission we cannot show you which friends are here. You can open settings and allow it.',
       openSettings: 'Open settings', tryAgain: 'Try again',
       preparing: 'Getting your numbers…', problemTitle: 'Something went wrong',
-      problemBody: 'We could not read the numbers from your phone.', noContacts: 'No numbers on this phone.',
+      problemBody: 'We could not read the numbers from your phone.', noContacts: 'No contacts on this phone',
       invite: 'Invite',
-      countLine: '{0} numbers — {1} of them have Q Shilla',
+      countLine: '{0} contacts — {1} of them have Q Shilla',
       inviteText: 'Try Q Shilla — our chats moved here: https://magdlegacy.github.io/qshilla/',
       logoutDone: 'Signed out', nameSaved: 'Name updated',
       needName: 'Write your name', needPhone: 'Write a valid mobile number',
@@ -92,7 +92,7 @@
       signupError: 'Could not create the account — try again',
       linkCopied: 'Link copied', cantShare: 'Could not share',
       chatNotCreated: 'Chat was not created', pickSomeone: 'Pick someone first', groupDefault: 'New group',
-      noChats: 'No chats yet', noChatsHint: 'Start one with the + button or from the Numbers tab',
+      noChats: 'No chats yet', noChatsHint: 'Start one with the + button or from the Contacts tab',
       noContactsHint: 'If no numbers show up, make sure contacts access is allowed',
       searchNumbers: 'Search by name or number', noResults: 'No results'
     }
@@ -894,7 +894,7 @@
           <button class="ico-btn" id="btnMore" aria-label="تحميل التطبيق">${I.dots}</button>
         </div>
       </div>
-      <p class="greet">${t('greet')} <b>${esc((s.me && s.me.name) || '')}</b></p>
+      <p class="greet">${t('greet')} <b>${esc((s.me && s.me.name) || (s.me && s.users && s.users[s.me.id] && s.users[s.me.id].name) || '')}</b></p>
       <div class="search">${I.search}<input id="q" placeholder="${t('searchChats')}" aria-label="${t('searchChats')}"></div>
     </div>
     <div class="chats" id="chats">
