@@ -992,3 +992,27 @@ html[dir=rtl] .reply-bar .rb-body{border-left:0;border-right:2.5px solid var(--a
 
 /* sheets sit above the tab bar */
 .sheet-wrap{z-index:60}
+
+/* ============================================================
+   PERFORMANCE PASS: keep the finish, drop the per-frame cost.
+   The expensive parts on a mid-range Android were the live
+   backdrop blurs on every bubble and the blend-mode grain layer.
+   ============================================================ */
+html[data-bubble] .bubble,html[data-bubble] .bubble.in,html[data-bubble] .bubble.out{
+  -webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+html[data-bubble] .day,.reply-bar,.toast,.sheet,.composer .input,.search,.sheet-wrap,.menu-row{
+  -webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+.conv-head,.composer,.tabbar,.list-head{
+  -webkit-backdrop-filter:blur(10px) saturate(1.12) !important;backdrop-filter:blur(10px) saturate(1.12) !important}
+html[data-bubble="gold"] .app.chat-open::after,html[data-bubble="royal"] .app.chat-open::after{
+  mix-blend-mode:normal !important;opacity:.055 !important}
+.bubble{box-shadow:0 1px 2px rgba(0,0,0,.35) !important}
+html[data-bubble="gold"] .bubble.out{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 1px 3px rgba(0,0,0,.45) !important}
+html[data-bubble="gold"] .bubble.in{box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 1px 2px rgba(0,0,0,.4) !important}
+html[data-bubble="royal"] .bubble.out{box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 1px 3px rgba(0,0,0,.45) !important}
+html[data-bubble="royal"] .bubble.in{box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 1px 2px rgba(0,0,0,.4) !important}
+.chat-item{content-visibility:auto;contain-intrinsic-size:72px}
+html[data-bubble="gold"] .bubble.out{background:linear-gradient(158deg,rgba(246,220,160,.94) 0%,rgba(228,190,108,.91) 44%,rgba(199,154,70,.89) 100%) !important}
+html[data-bubble="gold"] .bubble.in{background:linear-gradient(160deg,rgba(30,30,33,.82) 0%,rgba(15,15,17,.74) 100%) !important}
+html[data-bubble="royal"] .bubble.out{background:linear-gradient(158deg,rgba(132,54,102,.91) 0%,rgba(92,34,72,.87) 55%,rgba(64,21,52,.85) 100%) !important}
+html[data-bubble="royal"] .bubble.in{background:linear-gradient(160deg,rgba(32,27,33,.82) 0%,rgba(16,14,18,.74) 100%) !important}
