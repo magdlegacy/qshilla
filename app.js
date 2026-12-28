@@ -60,7 +60,7 @@
       myMessages: 'رسائلي', you: 'أنت', selfSub: 'مساحة لنفسك', oneToOne: 'محادثة فردية', newGroup: 'مجموعة جديدة',
       addFriend: 'إضافة صديق', addFriendHint: 'اكتب رقم صاحبك — لو عنده حساب هيفتح معاه شات، ولو مش عنده هتبعته دعوة.',
       numberPlaceholder: 'رقم الموبايل', openOrInvite: 'افتح أو ابعت دعوة',
-      notRegistered: 'الرقم ده مش عنده حساب — بعتناله دعوة', pickHintGroup: 'اختار أكتر من واحد واكتب اسم المجموعة'
+      notRegistered: 'الرقم ده مش عنده حساب — بعتناله دعوة', sayHi: 'ابدأ المحادثة', pickHintGroup: 'اختار أكتر من واحد واكتب اسم المجموعة'
     },
     en: {
       tagline: 'Chats with your friends. Simple, no ads.',
@@ -102,7 +102,7 @@
       myMessages: 'My messages', you: 'You', selfSub: 'Just for you', oneToOne: 'One to one', newGroup: 'New group',
       addFriend: 'Add a friend', addFriendHint: 'Type your friend\'s number — if they have an account their chat opens, otherwise you send them an invite.',
       numberPlaceholder: 'Mobile number', openOrInvite: 'Open or invite',
-      notRegistered: 'That number has no account — an invite is ready', pickHintGroup: 'Pick more than one person and name the group'
+      notRegistered: 'That number has no account — an invite is ready', sayHi: 'Say hi', pickHintGroup: 'Pick more than one person and name the group'
     }
   };
   let lang = 'ar';
@@ -263,7 +263,7 @@
     if (isPhoneName(titleOf(c))) return I.user.replace('class="icon"', 'class="icon grp-ico"');
     return `<span>${esc(initialOf(c))}</span>`;
   };
-  const lastOf = (c) => c.msgs[c.msgs.length - 1];
+  const lastOf = (c) => c.msgs[c.msgs.length - 1] || { ts: 0, type: 'text', text: '' };
   const timeOf = (ts) => {
     const d = new Date(ts);
     const h = d.getHours(), m = String(d.getMinutes()).padStart(2, '0');
@@ -938,9 +938,9 @@
           <div class="body">
             <div class="top"><span class="nm">${esc(titleOf(c))}</span><span class="tm">${l ? shortTime(l.ts) : ''}</span></div>
             <div class="last">
-              ${mine ? `<span class="tick">${l.status === 'read' ? I.checks : I.check}</span>` : ''}
+              ${mine && l.ts ? `<span class="tick">${l.status === 'read' ? I.checks : I.check}</span>` : ''}
               ${c.type === 'group' && !mine && l ? `<em>${esc(((load().users[l.from] || {}).name || '').split(' ')[0])}:</em>` : ''}
-              <span>${esc(preview(l))}</span>
+              <span>${esc(l.ts ? preview(l) : t('sayHi'))}</span>
             </div>
           </div>
           ${c.unread ? `<span class="badge">${c.unread}</span>` : ''}
