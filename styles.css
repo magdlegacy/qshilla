@@ -2354,3 +2354,32 @@ html[data-appearance="light"] .updates-title{color:#2E2110}
 html[data-appearance="light"] .updates-row{color:#2E2110}
 html[data-appearance="light"] .updates-meta span,html[data-appearance="light"] .updates-empty{color:#7A5C33;opacity:1}
 .updates-head h2{color:#FFFFFF!important}
+
+/* إصلاح مربع Q وخلط الفاتح/الغامق ونصوص الإعدادات الباهتة (2026-12-28)
+   سبب المربع: background-clip:text لا يعمل في WebView فيظهر مستطيلًا أخضر.
+   الحل: لون أخضر صلب للحرف Q بدون قصّ خلفية. */
+.qchats-q,html[data-appearance="dark"] .qchats-q,html[data-appearance="light"] .qchats-q{
+  background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;
+  color:#25D366!important;-webkit-text-fill-color:#25D366!important}
+/* الهيدر يتبع المظهر فلا يختلط الأسود بالكريمي */
+html[data-appearance="dark"] .list-head{background:transparent!important}
+html[data-appearance="light"] .list-head{background:transparent!important}
+html[data-appearance="light"] .qchats-word{color:#2E2110!important}
+html[data-appearance="light"] .qchats-hi{color:#7A5C33!important}
+html[data-appearance="light"] .qchats-hi b{color:#2E2110!important}
+html[data-appearance="light"] .list-head .glass-btn{background:rgba(255,253,247,.9)!important;border:.5px solid rgba(184,145,47,.35)!important;color:#54401C!important}
+html[data-appearance="light"] .list-head h2,html[data-appearance="light"] .updates-head h2{color:#2E2110!important}
+html[data-appearance="dark"] .list-head h2,html[data-appearance="dark"] .updates-head h2{color:#FFFFFF!important}
+/* الإعدادات: نصوص واضحة غير باهتة في الوضعين */
+html[data-appearance="light"] .pad,html[data-appearance="light"] .card,html[data-appearance="light"] .settings-profile{color:#2E2110!important}
+html[data-appearance="light"] .settings-profile{background:#FFFDF7!important;border:.5px solid rgba(184,145,47,.25)}
+html[data-appearance="light"] .card h3,html[data-appearance="light"] .set-row .set-meta b,html[data-appearance="light"] .set-choice>b{color:#2E2110!important}
+html[data-appearance="light"] .card .hint,html[data-appearance="light"] .set-row .set-meta small,html[data-appearance="light"] .pad>.hint{color:#6B5326!important;opacity:1!important}
+html[data-appearance="light"] .set-row{color:#2E2110!important}
+html[data-appearance="light"] .seg{background:#F1E4C8!important}
+html[data-appearance="light"] .seg button{color:#6B5326!important}
+html[data-appearance="light"] .seg button.on{background:#FFFDF7!important;color:#2E2110!important}
+html[data-appearance="light"] .card .input,html[data-appearance="light"] .pin-input{background:#FBF6EA!important;color:#2E2110!important;border:.5px solid rgba(184,145,47,.35)!important}
+html[data-appearance="dark"] .pad,html[data-appearance="dark"] .card,html[data-appearance="dark"] .settings-profile{color:#F7EFE3!important}
+html[data-appearance="dark"] .card h3,html[data-appearance="dark"] .set-row .set-meta b,html[data-appearance="dark"] .set-choice>b{color:#F7EFE3!important}
+html[data-appearance="dark"] .card .hint,html[data-appearance="dark"] .set-row .set-meta small,html[data-appearance="dark"] .pad>.hint{color:#C8AE8F!important;opacity:1!important}
