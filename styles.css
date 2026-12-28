@@ -2251,3 +2251,11 @@ html[data-appearance="light"] .app.chat-open .proposal-head::after{border-top-co
 /* أيقونة السماعة أقل حدة */
 .app.chat-open .proposal-head .js-call-audio svg,
 .app.chat-open .proposal-head #btnCallAudio svg{width:23px!important;height:23px!important;opacity:.92;filter:drop-shadow(0 1px 2px rgba(212,175,55,.18))}
+
+/* Chats-list 3-dots + story fix (2026-12-28): sheets are viewport-fixed
+   above everything, and the buttons always receive the tap. */
+.sheet-wrap{position:fixed!important;inset:0!important;z-index:120!important;pointer-events:auto!important}
+.sheet{max-height:86dvh}
+#btnMore,#fabNew,.status-item{position:relative;z-index:7;pointer-events:auto!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#btnMore svg,#fabNew svg,.status-item svg{pointer-events:none}
+.list-head .acts{position:relative;z-index:7}

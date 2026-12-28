@@ -687,7 +687,7 @@
   }
 
   function menuSheet() {
-    const app = $('#app');
+    $$('.sheet-wrap').forEach((x) => x.remove());
     const wrap = document.createElement('div');
     wrap.className = 'sheet-wrap';
     wrap.innerHTML = `<div class="sheet">
@@ -697,7 +697,7 @@
       <button class="menu-row" data-menu="language">${I.globe || I.search}<span>${t('language')}</span></button>
       <button class="menu-row" data-menu="settings">${I.dots}<span>${t('options')}</span></button>
     </div>`;
-    app.appendChild(wrap);
+    document.body.appendChild(wrap);
     wrap.addEventListener('click', (e) => {
       if (e.target === wrap) wrap.remove();
       const b = e.target.closest('[data-menu]');
@@ -1478,27 +1478,28 @@
       const ava = isMe ? myAva() : avaPublic(u.avatar || '');
       const last = d.items[d.items.length - 1];
       const unseen = !isMe && (!seen[d.uid] || seen[d.uid] < last.ts);
-      return `<button class="status-item" data-status="${esc(d.uid)}" aria-label="${t('statusView')} ${esc(u.name || d.name || '')}">
+      return `<button type="button" class="status-item" data-status="${esc(d.uid)}" aria-label="${t('statusView')} ${esc(u.name || d.name || '')}">
         <span class="status-ring ${unseen ? 'unseen' : 'seen'}"><span class="avatar ${u.g || 'g1'}">${avaHtml(String(u.name || d.name || '?').charAt(0), ava)}</span></span>
         <span class="status-name">${esc(isMe ? t('myStatus') : (u.name || d.name || t('noName')))}</span>
         <span class="status-time">${shortTime(last.ts)}</span></button>`;
     };
     return `<div class="status-strip" aria-label="${t('status')}">
-      ${mine ? ring(mine, true) : `<button class="status-item" data-status-add="1" aria-label="${t('addStatus')}">
+      ${mine ? ring(mine, true) : `<button type="button" class="status-item" data-status-add="1" aria-label="${t('addStatus')}">
         <span class="status-ring none"><span class="avatar g1">${avaHtml(String(s.me.name || '?').charAt(0), myAva())}</span><span class="status-plus">+</span></span>
         <span class="status-name">${t('myStatus')}</span><span class="status-time">${t('statusTap')}</span></button>`}
       ${others.map((d) => ring(d, false)).join('')}
     </div>`;
   }
   function statusSheet() {
-    const app = $('#app'); const w = document.createElement('div'); w.className = 'sheet-wrap';
+    $$('.sheet-wrap').forEach((x) => x.remove());
+    const w = document.createElement('div'); w.className = 'sheet-wrap';
     w.innerHTML = `<div class="sheet status-sheet"><div class="grab"></div><h3>${t('addStatus')}</h3>
       <div class="status-compose"><textarea id="statusText" rows="3" maxlength="280" placeholder="${t('statusHint')}"></textarea>
       <div class="status-colors">${['#008069','#7C4DFF','#C2185B','#1565C0','#EF6C00','#37474F'].map((c,i)=>`<button class="status-color ${i===0?'on':''}" data-bg="${c}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div>
       <button class="btn" id="statusPostText">${t('statusPublish')}</button>
       <button class="menu-row" id="statusPhotoBtn">${I.img}<span>${t('statusPhoto')}</span></button>
       <input type="file" id="statusFile" accept="image/*" hidden></div></div>`;
-    app.appendChild(w);
+    document.body.appendChild(w);
     let bg = '#008069';
     w.addEventListener('click', (e) => { if (e.target === w) w.remove(); });
     $$('.status-color', w).forEach((b) => b.addEventListener('click', () => { bg = b.dataset.bg; $$('.status-color', w).forEach((x)=>x.classList.toggle('on',x===b)); }));
@@ -1578,8 +1579,8 @@
       <div class="row">
         <div class="brand qchats-brand"><img class="qchats-icon" src="icons/emerald192.png" alt=""><div class="qchats-text"><h2 class="qchats-title" dir="ltr"><span class="qchats-q">Q</span> <span class="qchats-word">Chats</span></h2><p class="qchats-hi"><span class="qchats-hi-word">HI</span> <b>${esc((s.me && s.me.name) || '')}</b></p></div></div>
         <div class="acts">
-          <button class="ico-btn glass-btn" id="btnMore" aria-label="${t('menu')}">${I.dots}</button>
-          <button class="ico-btn glass-btn compose" id="fabNew" aria-label="${t('newChat')}">${I.plus}</button>
+          <button type="button" class="ico-btn glass-btn" id="btnMore" aria-label="${t('menu')}">${I.dots}</button>
+          <button type="button" class="ico-btn glass-btn compose" id="fabNew" aria-label="${t('newChat')}">${I.plus}</button>
         </div>
       </div>
       <div class="search">${I.search}<input id="q" placeholder="${t('searchChats')}" aria-label="${t('searchChats')}"></div>
@@ -2425,6 +2426,31 @@
       if (h.startsWith('#/chat/') || h.startsWith('#/chats')) route();
     }, 300);
   };
+
+  /* Delegated backup: the chats-list 3-dots and story buttons must open
+     even if a re-render dropped their direct handlers (reported on phone
+     2026-12-28: both taps did nothing). Direct handlers stay; the guard
+     stops a double-open when both fire for one tap. */
+  let lastSheetOpenAt = 0;
+  const openSheetOnce = (fn) => {
+    const now = Date.now();
+    if (now - lastSheetOpenAt < 450) return;
+    lastSheetOpenAt = now;
+    fn();
+  };
+  document.addEventListener('click', (e) => {
+    const more = e.target.closest && e.target.closest('#btnMore');
+    if (more) { openSheetOnce(menuSheet); return; }
+    const add = e.target.closest && e.target.closest('[data-status-add]');
+    if (add) { openSheetOnce(statusSheet); return; }
+    const st = e.target.closest && e.target.closest('[data-status]');
+    if (st) {
+      openSheetOnce(() => {
+        if (st.dataset.status === (load().me.id || 'me')) statusSheet();
+        else statusViewer(st.dataset.status);
+      });
+    }
+  });
 
   /* ---------------- boot ---------------- */
   // وضع المعاينة: أي رابط داخلي بيفتح التطبيق على طول من غير شاشة الدخول
