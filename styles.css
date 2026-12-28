@@ -443,7 +443,9 @@ html[dir=ltr] .sheet h3,html[dir=ltr] .card h3{text-align:left}
 .empty .eico .icon{width:28px;height:28px}
 .empty b{font-size:16px;color:#F4F6F5;font-weight:800}
 .empty span{font-size:13.5px;line-height:1.9;max-width:280px}
-.greet{margin:0 0 10px;font-size:14px;color:#8A918E;font-weight:600}
+.greet{margin:6px 0 12px;font-size:14px;color:#8A918E;font-weight:600;display:flex;gap:6px;
+  align-items:baseline;line-height:1.5;white-space:nowrap;overflow:hidden}
+.greet b{overflow:hidden;text-overflow:ellipsis;max-width:62vw}
 .greet b{color:#F4F6F5;font-weight:800}
 
 
@@ -470,3 +472,9 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opa
 .brand{min-width:0;flex:1}
 .brand .who-name{max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html[dir=ltr] .brand .who-name{max-width:44vw}
+
+/* SPLIT header mark: monochrome PNG masked so it follows the accent */
+.list-head .splitmark{width:34px;height:34px;flex:0 0 34px;background:var(--accent);
+  -webkit-mask:url(icons/smono40.png) center/contain no-repeat;
+  mask:url(icons/smono40.png) center/contain no-repeat}
+.list-head .brand{align-items:center;gap:10px}
