@@ -2247,3 +2247,7 @@ html[data-appearance="light"] .app.chat-open .proposal-head .ph-action{backgroun
 }
 html[data-appearance="light"] .app.chat-open .proposal-head::before{border-top-color:#B8912F;filter:drop-shadow(0 0 6px rgba(184,145,47,.55))}
 html[data-appearance="light"] .app.chat-open .proposal-head::after{border-top-color:rgba(184,145,47,.5)}
+
+/* أيقونة السماعة أقل حدة */
+.app.chat-open .proposal-head .js-call-audio svg,
+.app.chat-open .proposal-head #btnCallAudio svg{width:23px!important;height:23px!important;opacity:.92;filter:drop-shadow(0 1px 2px rgba(212,175,55,.18))}
