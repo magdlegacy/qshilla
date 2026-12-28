@@ -2226,23 +2226,19 @@
     const peer = s.users[c.members[0]] || { on: false };
     const statusTxt = isSelf ? t('selfSub') : (c.type === 'group' ? t('members').replace('{0}', c.members.length + 1) : (peer.on ? t('online') : t('lastSeen')));
     const statusOff = !isSelf && (c.type === 'group' || !peer.on);
+    const unreadOthers = (s.chats || []).reduce((n, x) => n + (x.id === c.id || flagOf(x.id, 'archive') ? 0 : unreadOf(x)), 0);
     return `
     <div class="conv-bg"></div>
-    <div class="conv-head proposal-head">
-      <div class="ph-top">
-        <button class="ico-btn back-btn" id="btnBackChat" type="button" data-nav="#/chats" aria-label="${t('back')}">${I.back}</button>
-        <span class="ph-top-actions">${isSelf || c.type !== 'dm' ? '' : `<button class="ico-btn js-call-video" type="button" aria-label="${t('callVideo')}" title="${t('callVideo')}">${I.video}</button><button class="ico-btn js-call-audio" type="button" aria-label="${t('callAudio')}" title="${t('callAudio')}">${I.handset}</button>`}<button class="ico-btn wa-dots-btn" id="btnChatSearchTop" type="button" aria-label="${t('search')}">${I.waDots}</button></span>
-      </div>
-      <div class="avatar sm ph-avatar ${avatarOf(c)}">${avInner(c)}</div>
-      <div class="who ph-who">
-        <p class="nm">${esc(titleOf(c))}<span class="ph-verified" aria-hidden="true">✓</span></p>
-        <p class="st ${statusOff ? 'off' : ''}">${esc(statusTxt)}${statusOff ? '' : '<span class="ph-dot"></span>'}</p>
-      </div>
-      <div class="ph-actions">
-        ${isSelf || c.type !== 'dm' ? '' : `<button class="ico-btn ph-action" id="btnCallAudio" type="button" aria-label="${t('callAudio')}">${I.handset}<span>${t('callAudio')}</span></button>
-        <button class="ico-btn ph-action ph-video" id="btnCallVideo" type="button" aria-label="${t('callVideo')}">${I.video}<span>${t('callVideo')}</span></button>`}
-        <button class="ico-btn ph-action" id="btnChatSearch" type="button" aria-label="${t('search')}">${I.search}<span>${t('search')}</span></button>
-      </div>
+    <div class="conv-head wa-head">
+      <button class="wa-back" id="btnBackChat" type="button" data-nav="#/chats" aria-label="${t('back')}">${I.back}${unreadOthers ? `<span class="wa-back-n">${unreadOthers}</span>` : ''}</button>
+      <button class="wa-who" id="btnChatInfo" type="button" aria-label="${esc(titleOf(c))}">
+        <span class="avatar sm wa-avatar ${avatarOf(c)}">${avInner(c)}</span>
+        <span class="who">
+          <span class="nm">${esc(titleOf(c))}</span>
+          <span class="st ${statusOff ? 'off' : ''}">${esc(statusTxt)}</span>
+        </span>
+      </button>
+      <span class="wa-head-actions">${isSelf || c.type !== 'dm' ? '' : `<button class="ico-btn js-call-video" type="button" aria-label="${t('callVideo')}" title="${t('callVideo')}">${I.video}</button><button class="ico-btn js-call-audio" type="button" aria-label="${t('callAudio')}" title="${t('callAudio')}">${I.handset}</button>`}</span>
     </div>
     <div class="msgs" id="msgs">${hasEarlier ? `<button type="button" class="btn ghost earlier-btn" id="btnEarlier">${t('search') === 'بحث' ? 'الرسائل الأقدم' : 'Earlier messages'}</button>` : ''}${body}</div>
     <div class="rec-bar" id="recBar" hidden>
@@ -2256,7 +2252,7 @@
       <button class="rb-x" id="rbX" aria-label="${t('cancel')}">${I.x}</button>
     </div>
     <div class="composer">
-      <button class="round ghost" id="btnImg" aria-label="${t('attach')}">${I.clip}</button>
+      <button class="round ghost wa-plus" id="btnImg" aria-label="${t('attach')}">${I.plus}</button>
       <div class="input"><textarea id="txt" rows="1" placeholder="${t('typeMsg')}" aria-label="${t('typeMsg')}"></textarea></div>
       <button class="round ghost" id="btnCam" aria-label="${t('attCamera')}">${I.camera}</button>
       <button class="round" id="btnMic" aria-label="${t('recordVoice')}">${I.mic}</button>
@@ -2811,6 +2807,7 @@
     };
     const bs = document.getElementById('btnChatSearch'); if (bs) bs.addEventListener('click', doChatSearch);
     const bst = document.getElementById('btnChatSearchTop'); if (bst) bst.addEventListener('click', chatMenu);
+    const bci = document.getElementById('btnChatInfo'); if (bci) bci.addEventListener('click', chatMenu);
     if (LIVE && chatOf(id) && chatOf(id).type === 'dm') callChannel(id);
     const box = $('#msgs');
     if (!box) return;

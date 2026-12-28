@@ -2683,3 +2683,117 @@ html[data-appearance="dark"] .wall-prev .wp-b.out{background:#005C4B!important;c
    default WhatsApp theme keeps #005C4B dark / #D9FDD3 light. */
 html[data-appearance="dark"]:not([data-theme="wa"]) .bubble.out{background:color-mix(in srgb,var(--accent) 38%,#0B141A)!important;color:#E9EDEF!important}
 html[data-appearance="light"]:not([data-theme="wa"]) .bubble.out{background:color-mix(in srgb,var(--accent) 26%,#fff)!important;color:#111B21!important}
+
+/* ===== شكل الشات زي واتساب الآيفون بنفس الأوبشن (Mohamed 2026-12-28) =====
+   Compact iPhone header: back chevron + unread count, small avatar,
+   name + online/last-seen, video + voice icons. Tap name = chat options. */
+.app.chat-open .conv-head.wa-head{
+  display:flex!important;align-items:center!important;gap:2px!important;
+  padding:calc(6px + env(safe-area-inset-top,0px)) 8px 6px!important;
+  border-bottom:.5px solid rgba(0,0,0,.08)!important;
+  backdrop-filter:blur(18px) saturate(1.6)!important;-webkit-backdrop-filter:blur(18px) saturate(1.6)!important}
+html[data-appearance="dark"] .app.chat-open .conv-head.wa-head{
+  background:rgba(31,44,52,.88)!important;border-bottom-color:rgba(255,255,255,.08)!important}
+html[data-appearance="light"] .app.chat-open .conv-head.wa-head{
+  background:rgba(246,246,246,.9)!important}
+.wa-back{
+  display:inline-flex;align-items:center;gap:1px;flex:0 0 auto;
+  min-width:40px;height:40px;padding:0 2px;border:0;background:none;cursor:pointer;
+  font:inherit;font-size:16px;font-weight:600;color:#008069;
+  pointer-events:auto!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html[data-appearance="dark"] .wa-back{color:#00A884}
+.wa-back .icon{width:26px;height:26px;stroke-width:2.4;pointer-events:none}
+.wa-back-n{pointer-events:none;font-variant-numeric:tabular-nums}
+.wa-who{
+  flex:1;min-width:0;display:flex;align-items:center;gap:9px;
+  border:0;background:none;cursor:pointer;font:inherit;text-align:start;padding:2px 4px;
+  pointer-events:auto!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.wa-avatar{width:36px!important;height:36px!important;font-size:15px!important;flex:0 0 36px}
+.wa-who .who{flex:1;min-width:0;display:flex;flex-direction:column;gap:0}
+.wa-who .nm{
+  font-size:17px;font-weight:600;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-appearance="dark"] .wa-who .nm{color:#E9EDEF}
+html[data-appearance="light"] .wa-who .nm{color:#111B21}
+.wa-who .st{font-size:12.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-appearance="dark"] .wa-who .st{color:#8696A0!important}
+html[data-appearance="light"] .wa-who .st{color:#667781!important}
+.wa-head-actions{display:inline-flex;align-items:center;gap:2px;flex:0 0 auto}
+.wa-head-actions .ico-btn{
+  width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+  background:none!important;border:0!important;box-shadow:none!important;cursor:pointer;
+  color:#008069;pointer-events:auto!important;touch-action:manipulation}
+html[data-appearance="dark"] .wa-head-actions .ico-btn{color:#00A884}
+.wa-head-actions .ico-btn .icon{width:25px;height:25px;pointer-events:none}
+.wa-head-actions .js-call-audio .icon{width:23px;height:23px}
+/* Messages area + bubbles, WhatsApp iPhone proportions */
+.app.chat-open .msgs{gap:3px!important;padding:10px 12px 8px!important}
+.app.chat-open .bubble{max-width:76%!important;padding:7px 11px 6px!important;font-size:16.5px!important;line-height:1.4!important}
+.app.chat-open .bubble .meta{font-size:11px!important;margin-top:1px!important;gap:3px!important}
+.app.chat-open .day{
+  border-radius:9px!important;font-size:12px!important;font-weight:600!important;
+  padding:5px 12px!important;margin:8px 0!important;border:0!important}
+html[data-appearance="dark"] .app.chat-open .day{background:#182229!important;color:#8696A0!important}
+html[data-appearance="light"] .app.chat-open .day{background:#fff!important;color:#54656F!important;box-shadow:0 1px 1px rgba(11,20,26,.13)}
+.app.chat-open .bubble .quote{border-radius:8px!important}
+html[data-appearance="light"] .app.chat-open .bubble.out .quote{background:rgba(0,0,0,.06)!important}
+html[data-appearance="dark"] .app.chat-open .bubble.out .quote{background:rgba(0,0,0,.22)!important}
+html[data-appearance="dark"] .app.chat-open .bubble.in .quote{background:rgba(255,255,255,.07)!important}
+html[data-appearance="light"] .app.chat-open .bubble.in .quote{background:rgba(0,0,0,.05)!important}
+/* Composer, WhatsApp iPhone: + attach, pill field, camera, mic / green send */
+.app.chat-open .composer{align-items:center!important;gap:6px!important}
+.app.chat-open .composer .wa-plus{color:#008069!important}
+html[data-appearance="dark"] .app.chat-open .composer .wa-plus{color:#00A884!important}
+.app.chat-open .composer .wa-plus .icon{width:27px!important;height:27px!important;stroke-width:2.1}
+.app.chat-open .composer .input{min-height:40px!important;border-radius:999px!important;padding:3px 14px!important}
+html[data-appearance="light"] .app.chat-open .composer .input{background:#fff!important;border:.5px solid rgba(0,0,0,.1)!important}
+html[data-appearance="dark"] .app.chat-open .composer .input{background:#2A3942!important;border:0!important}
+.app.chat-open .composer textarea{font-size:16.5px!important;line-height:1.35!important}
+.app.chat-open .composer .round{width:40px!important;height:40px!important;flex-basis:40px!important}
+.app.chat-open .composer .round.send{background:#00A884!important;color:#fff!important}
+.app.chat-open .reply-bar{margin:0 8px;border-radius:14px 14px 0 0}
+html[data-appearance="light"] .app.chat-open .reply-bar{background:rgba(255,255,255,.92)!important}
+html[data-appearance="light"] .app.chat-open .reply-bar .rb-body span{color:#54656F!important}
+html[data-appearance="dark"] .app.chat-open .reply-bar{background:rgba(31,44,52,.92)!important}
+
+/* إلغاء الهيدر/الكومبوزر العائم القديم: شريط واتساب آيفون مسطح ملتصق بالحواف */
+.app.chat-open .conv-head.wa-head{
+  margin:0!important;border-radius:0!important;min-height:0!important;
+  clip-path:none!important;-webkit-clip-path:none!important;overflow:visible!important;
+  box-shadow:none!important;border-top:0!important;border-inline:0!important}
+.app.chat-open .conv-head.wa-head .avatar,.app.chat-open .conv-head.wa-head .avatar.sm{
+  width:36px!important;height:36px!important;min-width:36px!important;font-size:15px!important;
+  flex:0 0 36px!important;border:0!important;box-shadow:none!important}
+html[data-appearance="dark"] .app.chat-open .conv-head.wa-head .avatar{background:#2A3942!important;color:#AEBAC1!important}
+html[data-appearance="light"] .app.chat-open .conv-head.wa-head .avatar{background:#DFE5E7!important;color:#54656F!important}
+.app.chat-open .conv-head.wa-head .nm{font-size:17px!important;font-weight:600!important}
+html[data-appearance="dark"] .app.chat-open .conv-head.wa-head .nm{color:#E9EDEF!important}
+html[data-appearance="light"] .app.chat-open .conv-head.wa-head .nm{color:#111B21!important}
+.app.chat-open .conv-head.wa-head .st{font-size:12.5px!important;margin:0!important}
+html[data-appearance="dark"] .app.chat-open .conv-head.wa-head .st,
+html[data-appearance="dark"] .app.chat-open .conv-head.wa-head .st.off{color:#8696A0!important}
+html[data-appearance="light"] .app.chat-open .conv-head.wa-head .st,
+html[data-appearance="light"] .app.chat-open .conv-head.wa-head .st.off{color:#667781!important}
+.app.chat-open .conv-head.wa-head .ico-btn{width:42px!important;height:42px!important}
+html[data-appearance="dark"] .app.chat-open .conv-head.wa-head .ico-btn{color:#00A884!important}
+html[data-appearance="light"] .app.chat-open .conv-head.wa-head .ico-btn{color:#008069!important}
+.app.chat-open .composer{
+  margin:0!important;border-radius:0!important;border:0!important;box-shadow:none!important;
+  padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px))!important}
+html[data-appearance="dark"] .app.chat-open .composer{background:rgba(11,20,26,.92)!important}
+html[data-appearance="light"] .app.chat-open .composer{background:rgba(240,242,245,.94)!important}
+html[data-appearance="dark"][data-wall="wa"] .app.chat-open,html[data-appearance="dark"][data-wall="wadoodle2"] .app.chat-open{
+  background-color:#0B141A!important;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22180%22 height=%22180%22><g fill=%22none%22 stroke=%22%23fff%22 stroke-opacity=%220.05%22 stroke-width=%221.6%22 stroke-linecap=%22round%22><circle cx=%2230%22 cy=%2234%22 r=%2211%22/><path d=%22M62 24h18M71 15v18%22/><path d=%22M110 30c8-10 22-6 22 4s-14 12-22 4%22/><rect x=%22140%22 y=%2222%22 width=%2216%22 height=%2216%22 rx=%224%22 transform=%22rotate(18 148 30)%22/><path d=%22M18 78c12-8 24 2 18 12s-24 6-18-12z%22/><path d=%22M64 96l14-14 14 14-14 14z%22/><circle cx=%22124%22 cy=%2290%22 r=%226%22/><circle cx=%22142%22 cy=%22104%22 r=%223%22/><path d=%22M24 132h22M35 121v22%22/><path d=%22M78 140c10 0 14 8 8 12s-18 0-8-12z%22/><path d=%22M120 134l16 16M136 134l-16 16%22/><circle cx=%22158%22 cy=%22150%22 r=%228%22/><path d=%22M14 168c8-6 18-6 26 0%22/></g></svg>")!important;
+  background-size:180px 180px!important;background-repeat:repeat!important}
+.app.chat-open .conv-head.wa-head .nm,.app.chat-open .conv-head.wa-head .st{display:block!important;text-align:start!important}
+.app.chat-open .bubble{border:0!important}
+html[data-appearance="dark"] .app.chat-open .bubble .meta{color:rgba(233,237,239,.62)!important}
+html[data-appearance="light"] .app.chat-open .bubble .meta{color:#667781!important}
+.app.chat-open .bubble .quote b{color:#00A884!important}
+html[data-appearance="light"] .app.chat-open .bubble .quote b{color:#008069!important}
+.app.chat-open .composer #btnMic{background:transparent!important;box-shadow:none!important;color:#8696A0!important}
+html[data-appearance="light"] .app.chat-open .composer #btnMic{color:#54656F!important}
+.app.chat-open .composer .round.ghost{background:transparent!important;box-shadow:none!important;color:#8696A0!important}
+html[data-appearance="light"] .app.chat-open .composer .round.ghost{color:#54656F!important}
+html[data-appearance="dark"] .app.chat-open .composer .wa-plus{color:#00A884!important}
+html[data-appearance="light"] .app.chat-open .composer .wa-plus{color:#008069!important}
