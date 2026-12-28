@@ -1132,7 +1132,7 @@
     </div>
     <div class="composer">
       <button class="round ghost" id="btnImg" aria-label="${t('attach')}">${I.clip}</button>
-      <div class="input"><input id="txt" placeholder="${t('typeMsg')}" aria-label="${t('typeMsg')}"></div>
+      <div class="input"><textarea id="txt" rows="1" placeholder="${t('typeMsg')}" aria-label="${t('typeMsg')}"></textarea></div>
       <button class="round" id="btnMic" aria-label="${t('recordVoice')}">${I.mic}</button>
       <button class="round send" id="btnSend" aria-label="${t('send')}" hidden>${I.send}</button>
     </div>
@@ -1547,13 +1547,14 @@
     };
 
     const txt = $('#txt'), btnSend = $('#btnSend'), btnMic = $('#btnMic');
+    const growTxt = () => { if (!txt) return; txt.style.height = 'auto'; txt.style.height = Math.min(txt.scrollHeight, 118) + 'px'; };
     const syncSend = () => {
       const has = txt.value.trim().length > 0;
       if (btnSend) btnSend.hidden = !has;
       if (btnMic) btnMic.hidden = has;
     };
-    txt.addEventListener('input', syncSend);
-    syncSend();
+    txt.addEventListener('input', () => { syncSend(); growTxt(); });
+    syncSend(); growTxt();
     const doSend = () => {
       const v = txt.value.trim();
       if (!v) return;
