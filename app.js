@@ -60,8 +60,15 @@
       today: 'اليوم', yesterday: 'أمس', noName: 'بلا اسم', members: '{0} أعضاء',
       online: 'متصل الآن', lastSeen: 'آخر ظهور أمس', back: 'رجوع', search: 'بحث', menu: 'القائمة',
       preparingChat: 'جارٍ تجهيز المحادثة…', photo: 'صورة', voiceNote: 'رسالة صوتية',
+      wallpaper: 'خلفية المحادثة', wallTitle: 'خلفية المحادثة', wallSub: 'اختر خلفية تناسب ذوقك',
+      wallBody: 'تُحفظ الخلفية على هذا الجهاز، وتظهر في كل المحادثات.',
+      wallSaved: 'تم حفظ الخلفية', wallGlow: 'توهج ذهبي', wallNoir: 'أسود مطفي', wallGrain: 'نسيج داكن',
+      wallMesh: 'شبكة ناعمة', wallWine: 'عنابي عميق', wallPhoto: 'من صوري',
+      pickPhoto: 'اختيار صورة من الجهاز', photoReady: 'الصورة جاهزة، اضغط حفظ', photoTooBig: 'تعذّر استخدام الصورة، جرّب صورة أصغر',
+      bubbleTitle: 'لون الفقاعات', bubbleGold: 'ذهبي معدني', bubbleRoyal: 'عنابي ملكي',
+      save: 'حفظ', wallPreviewMsg: 'هذه معاينة للخلفية',
       themeTitle: 'المظهر', themeSub: 'لون التمييز فقط، والخلفية كما هي',
-      themeBody: 'اختر اللون المريح لك. الخلفية الداكنة ثابتة في كل الألوان، ويُحفظ اختيارك في حسابك.',
+      themeBody: 'اختر لون التمييز، ثم خلفية المحادثة من الإعدادات. يُحفظ اختيارك على هذا الجهاز.',
       quickPreview: 'معاينة سريعة', useThis: 'استخدام هذا اللون', colorSaved: 'تم حفظ اللون',
       callOnlyApp: 'المكالمات متاحة داخل التطبيق فقط', callOnlyDm: 'المكالمات الفردية فقط',
       callIncomingAudio: 'مكالمة صوتية واردة', callIncomingVideo: 'مكالمة فيديو واردة',
@@ -118,8 +125,15 @@
       today: 'Today', yesterday: 'Yesterday', noName: 'No name', members: '{0} members',
       online: 'Online', lastSeen: 'Last seen yesterday', back: 'Back', search: 'Search', menu: 'Menu',
       preparingChat: 'Preparing the chat…', photo: 'Photo', voiceNote: 'Voice message',
+      wallpaper: 'Chat wallpaper', wallTitle: 'Chat wallpaper', wallSub: 'Pick a background you like',
+      wallBody: 'The wallpaper is saved on this device and used in every chat.',
+      wallSaved: 'Wallpaper saved', wallGlow: 'Gold glow', wallNoir: 'Matte black', wallGrain: 'Dark grain',
+      wallMesh: 'Soft mesh', wallWine: 'Deep wine', wallPhoto: 'My photo',
+      pickPhoto: 'Choose a photo from this device', photoReady: 'Photo ready, tap save', photoTooBig: 'That photo could not be used, try a smaller one',
+      bubbleTitle: 'Bubble colour', bubbleGold: 'Metallic gold', bubbleRoyal: 'Royal wine',
+      save: 'Save', wallPreviewMsg: 'This is a wallpaper preview',
       themeTitle: 'Appearance', themeSub: 'Accent colour only, background unchanged',
-      themeBody: 'Pick the colour you like. The dark background stays the same, and your choice is saved to your account.',
+      themeBody: 'Pick the accent colour, then the chat wallpaper from settings. Your choice is saved on this device.',
       quickPreview: 'Quick preview', useThis: 'Use this colour', colorSaved: 'Colour saved',
       callOnlyApp: 'Calls work inside the app only', callOnlyDm: 'One-to-one calls only',
       callIncomingAudio: 'Incoming audio call', callIncomingVideo: 'Incoming video call',
@@ -162,12 +176,64 @@
     { id: 'rose', name: 'وردي', hex: '#F27A9B' },
     { id: 'indigo', name: 'نيلي', hex: '#6C8CF5' },
     { id: 'crimson', name: 'قرمزي', hex: '#E4576B' },
-    { id: 'green', name: 'أخضر', hex: '#25D366' }
+    { id: 'green', name: 'أخضر', hex: '#25D366' },
+    { id: 'gold', name: 'ذهبي', hex: '#E4BE6C' }
   ];
   const isTheme = (id) => THEMES.some((t) => t.id === id);
+
+  // ألوان الفقاعات: تُحفظ على هذا الجهاز
+  const BUBBLES = [
+    { id: 'gold', key: 'bubbleGold', hex: '#E4BE6C' },
+    { id: 'royal', key: 'bubbleRoyal', hex: '#6E2C56' }
+  ];
+  const isBubble = (id) => BUBBLES.some((b) => b.id === id);
+  const bubbleKey = (phone) => 'qshilla.bubble.' + (String(phone || '').replace(/\s+/g, '') || 'guest');
+  const applyBubble = (id) => { document.documentElement.dataset.bubble = isBubble(id) ? id : 'gold'; };
+  const savedBubble = () => { try { const b = localStorage.getItem(bubbleKey(load().me.phone)); return isBubble(b) ? b : 'gold'; } catch (e) { return 'gold'; } };
+  const setBubble = (id) => { if (!isBubble(id)) return; applyBubble(id); try { localStorage.setItem(bubbleKey(load().me.phone), id); } catch (e) {} };
+
+  // خلفيات المحادثة: تُحفظ على هذا الجهاز، والصورة تُصغَّر قبل الحفظ
+  const WALLS = [
+    { id: 'glow', key: 'wallGlow' },
+    { id: 'noir', key: 'wallNoir' },
+    { id: 'grain', key: 'wallGrain' },
+    { id: 'mesh', key: 'wallMesh' },
+    { id: 'wine', key: 'wallWine' },
+    { id: 'photo', key: 'wallPhoto' }
+  ];
+  const isWall = (id) => WALLS.some((w) => w.id === id);
+  const wallKey = (phone) => 'qshilla.wall.' + (String(phone || '').replace(/\s+/g, '') || 'guest');
+  const wallPhotoKey = () => 'qshilla.wallphoto.' + (String((load().me || {}).phone || '').replace(/\s+/g, '') || 'guest');
+  const wallPhoto = () => { try { return localStorage.getItem(wallPhotoKey()) || ''; } catch (e) { return ''; } };
+  const savedWall = () => { try { const w = localStorage.getItem(wallKey(load().me.phone)); return isWall(w) ? w : 'glow'; } catch (e) { return 'glow'; } };
+  const applyWall = (id) => {
+    let v = isWall(id) ? id : 'glow';
+    const ph = wallPhoto();
+    if (v === 'photo' && !ph) v = 'glow';
+    document.documentElement.dataset.wall = v;
+    if (v === 'photo') document.documentElement.style.setProperty('--wall-photo', 'url(' + JSON.stringify(ph) + ')');
+    else document.documentElement.style.removeProperty('--wall-photo');
+  };
+  const saveWall = (id) => { applyWall(id); try { localStorage.setItem(wallKey(load().me.phone), isWall(id) ? id : 'glow'); } catch (e) {} };
+  let wallDraft = null;
+  const shrinkImage = (file, max, q) => new Promise((resolve, reject) => {
+    const img = new Image();
+    const url = URL.createObjectURL(file);
+    img.onload = () => {
+      const sc = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.width * sc));
+      c.height = Math.max(1, Math.round(img.height * sc));
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      resolve(c.toDataURL('image/jpeg', q));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('image')); };
+    img.src = url;
+  });
   const themeKey = (phone) => 'qshilla.theme.' + (String(phone || '').replace(/\s+/g, '') || 'guest');
-  const applyTheme = (id) => { document.documentElement.dataset.theme = isTheme(id) ? id : 'sky'; };
-  const savedTheme = () => { try { const t = localStorage.getItem(themeKey(load().me.phone)); return isTheme(t) ? t : 'sky'; } catch (e) { return 'sky'; } };
+  const applyTheme = (id) => { document.documentElement.dataset.theme = isTheme(id) ? id : 'gold'; };
+  const savedTheme = () => { try { const t = localStorage.getItem(themeKey(load().me.phone)); return isTheme(t) ? t : 'gold'; } catch (e) { return 'gold'; } };
   const setTheme = (id) => {
     if (!isTheme(id)) return;
     applyTheme(id);
@@ -657,12 +723,13 @@
         <div class="card">
           <button class="menu-row" id="goDownload">${I.download || I.plus}<span>${t('downloadApp')}</span></button>
           <button class="menu-row" id="goTheme">${I.palette}<span>${t('themeColor')}</span></button>
+          <button class="menu-row" id="goWall">${I.img}<span>${t('wallpaper')}</span></button>
           <button class="menu-row" id="goLang">${I.globe || I.search}<span>${t('language')}</span></button>
         </div>
         <div class="card">
           <button class="menu-row danger" id="doLogout">${I.lock}<span>${t('logout')}</span></button>
         </div>
-        <p class="hint center">Q Shilla — ${t('version')} 1.0.7</p>
+        <p class="hint center">Q Shilla — ${t('version')} 1.0.8</p>
       </div>`;
   }
 
@@ -673,6 +740,8 @@
     if (dl) dl.addEventListener('click', () => { location.href = 'download.html'; });
     const th = $('#goTheme');
     if (th) th.addEventListener('click', () => go('#/theme'));
+    const wl = $('#goWall');
+    if (wl) wl.addEventListener('click', () => go('#/wall'));
     const lg = $('#goLang');
     if (lg) lg.addEventListener('click', () => go('#/language'));
     const lo = $('#doLogout');
@@ -1089,11 +1158,21 @@
             <span class="chk">${I.check}</span>
           </button>`).join('')}
       </div>
+      <p class="hint" style="margin:18px 2px 10px">${t('bubbleTitle')}</p>
+      <div class="theme-grid">
+        ${BUBBLES.map((b) => `
+          <button class="theme-card ${b.id === savedBubble() ? 'on' : ''}" data-bub="${b.id}" aria-pressed="${b.id === savedBubble()}">
+            <span class="sw" style="--sw:${b.hex}"></span>
+            <span class="tn">${t(b.key)}</span>
+            <span class="chk">${I.check}</span>
+          </button>`).join('')}
+      </div>
+      <button class="btn ghost" data-nav="#/wall" style="margin-top:14px">${t('wallpaper')}</button>
       <div class="theme-prev">
         <div class="tp-head">${qMark()}<b>${t('quickPreview')}</b></div>
         <div class="tp-body">
           <div class="bubble in">${t('quickPreview')}</div>
-          <div class="bubble out">تمام، بجهز الحاجة دلوقتي<span class="meta"><span>٣:٣٠ م</span><span class="tick">${I.checks}</span></span></div>
+          <div class="bubble out">حسنًا، سأجهّز الأمر الآن<span class="meta"><span>٣:٣٠ م</span><span class="tick">${I.checks}</span></span></div>
         </div>
         <div class="tp-foot"><button class="btn" data-nav="#/chats">${t('useThis')}</button></div>
       </div>
@@ -1124,6 +1203,9 @@
     } else if (h.startsWith('#/theme')) {
       app.innerHTML = viewTheme();
       wireTheme();
+    } else if (h.startsWith('#/wall')) {
+      app.innerHTML = viewWall();
+      wireWall();
     } else if (h.startsWith('#/chats')) {
       app.innerHTML = viewChats();
       wireChats();
@@ -1263,6 +1345,68 @@
       route();
       toast(t('colorSaved'));
     }));
+    $$('[data-bub]').forEach((b) => b.addEventListener('click', () => {
+      setBubble(b.dataset.bub);
+      route();
+      toast(t('colorSaved'));
+    }));
+    $$('[data-nav]').forEach((b) => b.addEventListener('click', () => go(b.dataset.nav)));
+  }
+
+  /* ---------------- خلفية المحادثة ---------------- */
+  function viewWall() {
+    const cur = wallDraft || savedWall();
+    const ph = wallPhoto();
+    return `
+    <div class="conv-head">
+      <button class="ico-btn" data-nav="#/settings" aria-label="${t('back')}">${I.back}</button>
+      <div class="who"><p class="nm">${t('wallTitle')}</p><p class="st">${t('wallSub')}</p></div>
+    </div>
+    <div class="theme-wrap">
+      <p class="hint">${t('wallBody')}</p>
+      <div class="wall-grid">
+        ${WALLS.map((w) => `
+          <button class="wall-card ${w.id === cur ? 'on' : ''}" data-wall="${w.id}" aria-pressed="${w.id === cur}">
+            <span class="wall-sw w-${w.id}"${w.id === 'photo' && ph ? ` style="background-image:url(${JSON.stringify(ph)})"` : ''}></span>
+            <span class="tn">${t(w.key)}</span>
+            ${w.id === cur ? `<span class="chk">${I.check}</span>` : ''}
+          </button>`).join('')}
+      </div>
+      <div class="wall-prev" data-w="${cur}"${cur === 'photo' && ph ? ` style="background-image:url(${JSON.stringify(ph)})"` : ''}>
+        <span class="wp-b in">${t('quickPreview')}</span>
+        <span class="wp-b out">${t('wallPreviewMsg')}</span>
+      </div>
+      <label class="btn ghost wall-file">${t('pickPhoto')}<input type="file" accept="image/*" id="wallFile" hidden></label>
+      <button class="btn" id="wallSave">${t('save')}</button>
+    </div>`;
+  }
+
+  function wireWall() {
+    $$('[data-wall]').forEach((b) => b.addEventListener('click', () => {
+      wallDraft = b.dataset.wall;
+      if (wallDraft === 'photo' && !wallPhoto()) { const f = $('#wallFile'); if (f) f.click(); return; }
+      applyWall(wallDraft);
+      route();
+    }));
+    const f = $('#wallFile');
+    if (f) f.addEventListener('change', async () => {
+      const file = f.files && f.files[0];
+      if (!file) return;
+      try {
+        const data = await shrinkImage(file, 1400, 0.82);
+        localStorage.setItem(wallPhotoKey(), data);
+        wallDraft = 'photo';
+        applyWall('photo');
+        route();
+        toast(t('photoReady'));
+      } catch (e) { toast(t('photoTooBig')); }
+    });
+    const sv = $('#wallSave');
+    if (sv) sv.addEventListener('click', () => {
+      saveWall(wallDraft || savedWall());
+      toast(t('wallSaved'));
+      go('#/settings');
+    });
     $$('[data-nav]').forEach((b) => b.addEventListener('click', () => go(b.dataset.nav)));
   }
 
@@ -1386,6 +1530,10 @@
     const box = $('#msgs');
     if (!box) return;
     box.scrollTop = box.scrollHeight;
+    const headEl = $('.conv-head');
+    const syncHead = () => { if (headEl) headEl.classList.toggle('scrolled', box.scrollTop > 4); };
+    box.addEventListener('scroll', syncHead, { passive: true });
+    syncHead();
     const s = load();
     const c = chatOf(id);
     c.unread = 0; persist();
@@ -1607,6 +1755,8 @@
   const qTheme = new URLSearchParams(location.search).get('theme');
   applyTheme(qTheme || savedTheme());
   try { const b = localStorage.getItem('qshilla.bubble'); if (b) document.documentElement.dataset.bubble = b; } catch (e) {}
+  applyBubble(savedBubble());
+  applyWall(savedWall());
   loadLang();
   window.addEventListener('hashchange', route);
   if (LIVE) {
