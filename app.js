@@ -17,7 +17,6 @@
   };
   const LIVE = !!(CFG.url && CFG.key);
   let sb = null;
-  let authMode = 'login';
   let draft = { name: '', phone: '', pass: '' };
   const KEY = 'shatla.v1';
   // ====== الثيمات: الخلفية ثابتة، لون التمييز بس هو اللي بيتغير ======
@@ -183,22 +182,20 @@
   /* ---------------- views ---------------- */
   function viewAuth() {
     const s = load();
-    const signup = authMode === 'signup';
     const d = draft;
     return `
     <div class="auth">
       <div class="auth-top">
         <div class="logo">${qMark()}</div>
         <h1>${APP.name}</h1>
-        <p class="sub">${signup ? 'حساب جديد — اكتب اسمك ورقم موبايلك واختار باسورد' : APP.tagline}</p>
+        <p class="sub">${APP.tagline}</p>
       </div>
       <form id="authForm" autocomplete="on">
         <div class="field">${I.user}<input name="name" placeholder="اسمك" value="${esc(d.name || s.me.name)}" autocomplete="name"></div>
         <div class="field">${I.phone}<input name="phone" dir="ltr" style="text-align:right" placeholder="رقم الموبايل" inputmode="tel" value="${esc(d.phone || s.me.phone)}"></div>
-        <div class="field">${I.lock}<input name="pass" type="password" placeholder="كلمة السر" value="${esc(d.pass)}" autocomplete="${signup ? 'new-password' : 'current-password'}"></div>
-        <button class="btn" type="submit">${signup ? 'إنشاء الحساب' : 'دخول'}</button>
+        <div class="field">${I.lock}<input name="pass" type="password" placeholder="الباسورد" value="${esc(d.pass)}" autocomplete="current-password"></div>
+        <button class="btn" type="submit">دخول</button>
       </form>
-      <div class="switch">${signup ? 'عندك حساب؟ <b>ادخل</b>' : 'معندكش حساب؟ <b>اعمل حساب جديد</b>'}</div>
       <div class="auth-foot"><span>مجاني بالكامل</span><i></i><span>مفيش رسوم</span><i></i><span>بياناتك ليك</span></div>
     </div>`;
   }
@@ -334,21 +331,14 @@
   const go = (h) => { location.hash = h; };
 
   function wireAuth() {
-    const btnLabel = () => (authMode === 'signup' ? 'إنشاء الحساب' : 'دخول');
-    const grab = () => {
-      const f = $('#authForm');
-      draft = {
-        name: f.querySelector('input[name=name]').value,
-        phone: f.querySelector('input[name=phone]').value,
-        pass: f.querySelector('input[name=pass]').value
-      };
-    };
     $('#authForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const f = new FormData(e.target);
       const name = (f.get('name') || '').toString().trim();
       const phone = digits(f.get('phone'));
       const pass = (f.get('pass') || '').toString();
+      draft = { name, phone: digits(f.get('phone')), pass };
+      const btn = $('#authForm .btn');
       if (!LIVE) {
         const st = load();
         st.me.name = name || 'مجد'; st.me.phone = phone; st.auth = true;
@@ -356,48 +346,34 @@
       }
       if (!phone) return toast('اكتب رقم الموبايل');
       if (pass.length < 6) return toast('الباسورد لازم ٦ حروف على الأقل');
-      const btn = $('#authForm .btn'); btn.disabled = true; btn.textContent = 'لحظة…';
+      btn.disabled = true; btn.textContent = 'لحظة…';
       const mail = emailOf(phone);
-      const signup = authMode === 'signup';
-      let res;
-      if (signup) {
-        res = await sb.auth.signUp({ email: mail, password: pass, options: { data: { name: name || phone, phone } } });
-        if (res.error && /already|registered|exists/i.test(res.error.message || '')) {
-          btn.disabled = false; btn.textContent = btnLabel();
-          draft = { name, phone: digits(f.get('phone')), pass };
-          authMode = 'login'; route();
-          return toast('الرقم ده معمول له حساب — اكتب الباسورد واضغط دخول');
+      const done = () => { btn.disabled = false; btn.textContent = 'دخول'; };
+      let res = await sb.auth.signInWithPassword({ email: mail, password: pass });
+      if (res.error && /invalid/i.test(res.error.message || '')) {
+        // الحساب مش موجود؟ نعمله ونكمل على طول
+        const up = await sb.auth.signUp({ email: mail, password: pass, options: { data: { name: name || phone, phone } } });
+        if (up.error && /already|registered|exists/i.test(up.error.message || '')) {
+          done();
+          return toast('الباسورد غلط');
         }
-        if (!res.error && res.data && !res.data.session) {
-          res = await sb.auth.signInWithPassword({ email: mail, password: pass });
+        if (up.error) {
+          done();
+          const m = up.error.message || '';
+          if (/rate|limit/i.test(m)) return toast('محاولات كتير — استنى شوية وجرب تاني');
+          return toast('مش عارفين نعمل الحساب دلوقتي — جرب تاني');
         }
-      } else {
-        res = await sb.auth.signInWithPassword({ email: mail, password: pass });
-        if (res.error && /invalid/i.test(res.error.message || '')) {
-          btn.disabled = false; btn.textContent = btnLabel();
-          return toast('الرقم أو الباسورد غلط — أو اعمل حساب جديد');
-        }
+        res = (up.data && up.data.session) ? up : await sb.auth.signInWithPassword({ email: mail, password: pass });
       }
-      btn.disabled = false; btn.textContent = btnLabel();
+      done();
       if (res.error) {
         const m = res.error.message || '';
+        if (/invalid|credentials/i.test(m)) return toast('الباسورد غلط');
         if (/rate|limit/i.test(m)) return toast('محاولات كتير — استنى شوية وجرب تاني');
-        if (/password/i.test(m)) return toast('الباسورد لازم ٦ حروف على الأقل');
         return toast('مش عارفين نكمل دلوقتي — جرب تاني');
       }
       draft = { name: '', phone: '', pass: '' };
       await refreshState(); applyTheme(savedTheme()); go('#/chats');
-    });
-    $('.switch b').addEventListener('click', () => {
-      grab();
-      authMode = authMode === 'signup' ? 'login' : 'signup';
-      route();
-      const f = $('#authForm');
-      if (f) {
-        f.querySelector('input[name=name]').value = draft.name || '';
-        f.querySelector('input[name=phone]').value = draft.phone || '';
-        f.querySelector('input[name=pass]').value = draft.pass || '';
-      }
     });
   }
 
