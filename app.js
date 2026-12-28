@@ -1102,6 +1102,8 @@
 
   /* ---------------- render ---------------- */
   function route() {
+    const ap = document.getElementById('app');
+    if (ap) ap.classList.toggle('chat-open', (location.hash || '').indexOf('#/chat/') === 0);
     const h = location.hash || '#/auth';
     const app = $('#app');
     if (h.startsWith('#/chat/')) {
