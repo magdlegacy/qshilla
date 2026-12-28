@@ -318,6 +318,8 @@
     phone: ic('<path d="M6.5 3h3l1.5 4.5-2 1.5a12 12 0 0 0 6 6l1.5-2L21 14.5v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4 5.2 2 2 0 0 1 6.5 3z"/>'),
     // سماعة مكالمة ممتلئة زي واتساب
     handset: ic('<path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" fill="currentColor" stroke="none"/>'),
+    // الـ3 نقط اللي فوق زي واتساب: ثلاث نقط ممتلئة عمودية (more-vert)
+    waDots: ic('<path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" fill="currentColor" stroke="none"/>'),
     video: ic('<rect x="3" y="6" width="12" height="12" rx="2.5"/><path d="M15 10.5 21 7v10l-6-3.5z"/>'),
     users: ic('<circle cx="9" cy="8" r="3.2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.5a3.2 3.2 0 0 1 0 6M17.5 14.2A6.5 6.5 0 0 1 21.5 20"/>'),
     check: ic('<path d="M20 6 9 17l-5-5"/>'),
@@ -1655,7 +1657,7 @@
     <div class="conv-head proposal-head">
       <div class="ph-top">
         <button class="ico-btn back-btn" id="btnBackChat" type="button" data-nav="#/chats" aria-label="${t('back')}">${I.back}</button>
-        <span class="ph-top-actions">${isSelf ? '' : `<button class="ico-btn js-call-audio" type="button" aria-label="${t('call')}">${I.handset}</button>`}<button class="ico-btn" id="btnChatSearchTop" type="button" aria-label="${t('search')}">${I.dots}</button></span>
+        <span class="ph-top-actions">${isSelf ? '' : `<button class="ico-btn js-call-audio" type="button" aria-label="${t('call')}">${I.handset}</button>`}<button class="ico-btn wa-dots-btn" id="btnChatSearchTop" type="button" aria-label="${t('search')}">${I.waDots}</button></span>
       </div>
       <div class="avatar sm ph-avatar ${avatarOf(c)}">${avInner(c)}</div>
       <div class="who ph-who">
