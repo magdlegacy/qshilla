@@ -465,3 +465,8 @@ body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opa
 .you{font-style:normal;font-size:11px;color:var(--q);font-weight:700;margin-inline-start:6px}
 
 [hidden]{display:none !important}
+
+/* header shows the profile name, never wraps, keeps the icons in place */
+.brand{min-width:0;flex:1}
+.brand .who-name{max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[dir=ltr] .brand .who-name{max-width:44vw}
