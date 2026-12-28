@@ -57,7 +57,9 @@
       noChats: 'مفيش محادثات لسه', noChatsHint: 'ابدأ محادثة من زرار + أو من تاب جهات الاتصال',
       noContactsHint: 'لو الأرقام مش ظاهرة، اتأكد إنك سمحت بالوصول للأرقام',
       searchNumbers: 'ابحث بالاسم أو الرقم', noResults: 'مفيش نتايج',
-      myMessages: 'رسائلي', you: 'أنت', recording: 'جاري التسجيل', cancelRec: 'إلغاء التسجيل', releaseCancel: 'سيب عشان تلغي', sendRec: 'إرسال التسجيل',
+      myMessages: 'رسائلي', you: 'أنت', send: 'إرسال', attach: 'إرفاق', typeMsg: 'اكتب رسالة', recordVoice: 'تسجيل صوتي',
+      attachTitle: 'إرفاق', attGallery: 'صورة من المعرض', attCamera: 'كاميرا', attFile: 'ملف', attLocation: 'موقعي',
+      noLocation: 'مش قادرين نجيب موقعك دلوقتي', myLocation: 'موقعي:', recording: 'جاري التسجيل', cancelRec: 'إلغاء التسجيل', releaseCancel: 'سيب عشان تلغي', sendRec: 'إرسال التسجيل',
       micDenied: 'لازم تسمح للميكروفون من إعدادات الموبايل', noMic: 'التسجيل مش متاح هنا', tooBig: 'التسجيل طويل أوي', selfSub: 'مساحة لنفسك', oneToOne: 'محادثة فردية', newGroup: 'مجموعة جديدة',
       addFriend: 'إضافة صديق', addFriendHint: 'اكتب رقم صاحبك — لو عنده حساب هيفتح معاه شات، ولو مش عنده هتبعته دعوة.',
       numberPlaceholder: 'رقم الموبايل', openOrInvite: 'افتح أو ابعت دعوة',
@@ -100,7 +102,9 @@
       noChats: 'No chats yet', noChatsHint: 'Start one with the + button or from the Contacts tab',
       noContactsHint: 'If no numbers show up, make sure contacts access is allowed',
       searchNumbers: 'Search by name or number', noResults: 'No results',
-      myMessages: 'My messages', you: 'You', recording: 'Recording', cancelRec: 'Cancel recording', releaseCancel: 'Release to cancel', sendRec: 'Send recording',
+      myMessages: 'My messages', you: 'You', send: 'Send', attach: 'Attach', typeMsg: 'Message', recordVoice: 'Record a voice note',
+      attachTitle: 'Attach', attGallery: 'Photo from library', attCamera: 'Camera', attFile: 'File', attLocation: 'My location',
+      noLocation: 'Could not get your location', myLocation: 'My location:', recording: 'Recording', cancelRec: 'Cancel recording', releaseCancel: 'Release to cancel', sendRec: 'Send recording',
       micDenied: 'Allow the microphone from your phone settings', noMic: 'Recording is not available here', tooBig: 'That recording is too long', selfSub: 'Just for you', oneToOne: 'One to one', newGroup: 'New group',
       addFriend: 'Add a friend', addFriendHint: 'Type your friend\'s number — if they have an account their chat opens, otherwise you send them an invite.',
       numberPlaceholder: 'Mobile number', openOrInvite: 'Open or invite',
@@ -160,6 +164,9 @@
     clip: ic('<path d="M21.4 11.1l-9.2 9.2a5 5 0 0 1-7.1-7.1l9.2-9.2a3.5 3.5 0 0 1 5 5l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/>'),
     mic: ic('<path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 1 0-7 0v5A3.5 3.5 0 0 0 12 15z"/><path d="M19 11.5a7 7 0 0 1-14 0M12 18.5V22"/>'),
     send: ic('<path d="M21.5 3.5 10.5 14.5M21.5 3.5 15 21.5l-4.5-7-7-4.5 18-6.5z"/>'),
+    img: ic('<rect x="3" y="4.5" width="18" height="15" rx="3"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="M4 17l5-5 4 4 3-3 4 4"/>'),
+    file: ic('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>'),
+    pin: ic('<path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/>'),
     camera: ic('<path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.4"/>'),
     phone: ic('<path d="M6.5 3h3l1.5 4.5-2 1.5a12 12 0 0 0 6 6l1.5-2L21 14.5v3a2 2 0 0 1-2.2 2A17 17 0 0 1 4 5.2 2 2 0 0 1 6.5 3z"/>'),
     video: ic('<rect x="3" y="6" width="12" height="12" rx="2.5"/><path d="M15 10.5 21 7v10l-6-3.5z"/>'),
@@ -250,7 +257,10 @@
   const otherOf = (c) => (c.type === 'group' ? null : (load().users[c.members[0]] || { name: 'بدون اسم', g: 'g2' }));
   const titleOf = (c) => {
     if (c.type === 'group') return c.name;
-    if (c.type === 'self') return t('myMessages');
+    if (c.type === 'self') {
+      const me = load().me || {};
+      return me.name || t('myMessages');
+    }
     return otherOf(c).name || 'بدون اسم';
   };
   const avatarOf = (c) => (c.type === 'group' ? 'g1' : (c.type === 'self' ? 'g2' : (otherOf(c).g || 'g2')));
@@ -1007,11 +1017,14 @@
       <button class="round" id="recSend" aria-label="${t('sendRec')}">${I.send}</button>
     </div>
     <div class="composer">
-      <button class="round ghost" id="btnImg" aria-label="صورة">${I.clip}</button>
-      <div class="input"><input id="txt" placeholder="اكتب رسالة" aria-label="اكتب رسالة"></div>
-      <button class="round" id="btnMic" aria-label="تسجيل صوتي">${I.mic}</button>
+      <button class="round ghost" id="btnImg" aria-label="${t('attach')}">${I.clip}</button>
+      <div class="input"><input id="txt" placeholder="${t('typeMsg')}" aria-label="${t('typeMsg')}"></div>
+      <button class="round" id="btnMic" aria-label="${t('recordVoice')}">${I.mic}</button>
+      <button class="round send" id="btnSend" aria-label="${t('send')}" hidden>${I.send}</button>
     </div>
-    <input type="file" id="file" accept="image/*" hidden>`;
+    <input type="file" id="file" accept="image/*" hidden>
+    <input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
+    <input type="file" id="fileAny" hidden>`;
   }
 
   function viewTheme() {
@@ -1338,18 +1351,69 @@
       route(); // re-render
     };
 
-    $('#txt').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && e.target.value.trim()) {
-        send({ from: 'me', type: 'text', text: e.target.value.trim() });
-      }
+    const txt = $('#txt'), btnSend = $('#btnSend'), btnMic = $('#btnMic');
+    const syncSend = () => {
+      const has = txt.value.trim().length > 0;
+      if (btnSend) btnSend.hidden = !has;
+      if (btnMic) btnMic.hidden = has;
+    };
+    txt.addEventListener('input', syncSend);
+    syncSend();
+    const doSend = () => {
+      const v = txt.value.trim();
+      if (!v) return;
+      txt.value = '';
+      syncSend();
+      send({ from: 'me', type: 'text', text: v });
+    };
+    txt.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); doSend(); }
     });
-    $('#btnImg').addEventListener('click', () => $('#file').click());
-    $('#file').addEventListener('change', (e) => {
+    if (btnSend) btnSend.addEventListener('click', doSend);
+
+    const pickImage = (input) => {
+      input.value = '';
+      input.click();
+    };
+    const wireFile = (input, cap) => input.addEventListener('change', (e) => {
       const f = e.target.files[0]; if (!f) return;
       const r = new FileReader();
-      r.onload = () => send({ from: 'me', type: 'image', src: r.result, dataUrl: r.result, cap: '' });
+      r.onload = () => send({ from: 'me', type: 'image', src: r.result, dataUrl: r.result, cap: cap || '' });
       r.readAsDataURL(f);
     });
+    wireFile($('#file'));
+    wireFile($('#fileCam'));
+
+    const attachSheet = () => {
+      const wrap = document.createElement('div');
+      wrap.className = 'sheet-wrap';
+      wrap.innerHTML = `<div class="sheet attach-sheet">
+        <div class="grab"></div>
+        <h3>${t('attachTitle')}</h3>
+        <button class="att-row" data-att="gallery"><span class="att-ic">${I.img}</span><span>${t('attGallery')}</span></button>
+        <button class="att-row" data-att="camera"><span class="att-ic">${I.camera}</span><span>${t('attCamera')}</span></button>
+        <button class="att-row" data-att="file"><span class="att-ic">${I.file}</span><span>${t('attFile')}</span></button>
+        <button class="att-row" data-att="location"><span class="att-ic">${I.pin}</span><span>${t('attLocation')}</span></button>
+      </div>`;
+      document.body.appendChild(wrap);
+      wrap.addEventListener('click', (ev) => { if (ev.target === wrap) wrap.remove(); });
+      $$('[data-att]', wrap).forEach((b) => b.addEventListener('click', () => {
+        const kind = b.dataset.att;
+        wrap.remove();
+        if (kind === 'gallery') return pickImage($('#file'));
+        if (kind === 'camera') return pickImage($('#fileCam'));
+        if (kind === 'file') return pickImage($('#fileAny'));
+        if (kind === 'location') {
+          if (!navigator.geolocation) { toast(t('noLocation')); return; }
+          navigator.geolocation.getCurrentPosition((pos) => {
+            const { latitude, longitude } = pos.coords;
+            const link = 'https://maps.google.com/?q=' + latitude.toFixed(5) + ',' + longitude.toFixed(5);
+            send({ from: 'me', type: 'text', text: t('myLocation') + ' ' + link });
+          }, () => toast(t('noLocation')), { timeout: 8000 });
+        }
+      }));
+    };
+    $('#btnImg').addEventListener('click', attachSheet);
     let rec = null, recTimer = null, recStart = 0, chunks = [], recStream = null, recCancelled = false;
     const recBar = () => document.getElementById('recBar');
     const stopTracks = () => { if (recStream) { recStream.getTracks().forEach((t) => t.stop()); recStream = null; } };
