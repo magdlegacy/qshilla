@@ -57,7 +57,7 @@
       noChats: 'مفيش محادثات لسه', noChatsHint: 'ابدأ محادثة من زرار + أو من تاب جهات الاتصال',
       noContactsHint: 'لو الأرقام مش ظاهرة، اتأكد إنك سمحت بالوصول للأرقام',
       searchNumbers: 'ابحث بالاسم أو الرقم', noResults: 'مفيش نتايج',
-      myMessages: 'رسائلي', you: 'أنت', oneToOne: 'محادثة فردية', newGroup: 'مجموعة جديدة',
+      myMessages: 'رسائلي', you: 'أنت', selfSub: 'مساحة لنفسك', oneToOne: 'محادثة فردية', newGroup: 'مجموعة جديدة',
       addFriend: 'إضافة صديق', addFriendHint: 'اكتب رقم صاحبك — لو عنده حساب هيفتح معاه شات، ولو مش عنده هتبعته دعوة.',
       numberPlaceholder: 'رقم الموبايل', openOrInvite: 'افتح أو ابعت دعوة',
       notRegistered: 'الرقم ده مش عنده حساب — بعتناله دعوة', pickHintGroup: 'اختار أكتر من واحد واكتب اسم المجموعة'
@@ -99,7 +99,7 @@
       noChats: 'No chats yet', noChatsHint: 'Start one with the + button or from the Contacts tab',
       noContactsHint: 'If no numbers show up, make sure contacts access is allowed',
       searchNumbers: 'Search by name or number', noResults: 'No results',
-      myMessages: 'My messages', you: 'You', oneToOne: 'One to one', newGroup: 'New group',
+      myMessages: 'My messages', you: 'You', selfSub: 'Just for you', oneToOne: 'One to one', newGroup: 'New group',
       addFriend: 'Add a friend', addFriendHint: 'Type your friend\'s number — if they have an account their chat opens, otherwise you send them an invite.',
       numberPlaceholder: 'Mobile number', openOrInvite: 'Open or invite',
       notRegistered: 'That number has no account — an invite is ready', pickHintGroup: 'Pick more than one person and name the group'
@@ -252,7 +252,11 @@
     return otherOf(c).name || 'بدون اسم';
   };
   const avatarOf = (c) => (c.type === 'group' ? 'g1' : (c.type === 'self' ? 'g2' : (otherOf(c).g || 'g2')));
-  const initialOf = (c) => (c.type === 'group' ? '' : String(otherOf(c).name || '').trim().charAt(0));
+  const initialOf = (c) => {
+    if (c.type === 'group') return '';
+    if (c.type === 'self') return String(t('myMessages')).trim().charAt(0);
+    return String(otherOf(c).name || '').trim().charAt(0);
+  };
   const isPhoneName = (t) => /^[0-9+\s-]+$/.test(String(t || '').trim());
   const avInner = (c) => {
     if (c.type === 'group') return I.users.replace('class="icon"', 'class="icon grp-ico"');
@@ -419,7 +423,7 @@
     const rows = list.map((c) => {
       const p = CONTACTS.reg[c.norm];
       if (myNorm && c.norm === myNorm) {
-        return `<div class="contact-row" data-self="1">
+        return `<div class="contact-row" data-self="1" data-nm="${esc(normAr(c.name))}" data-nu="${esc(String(c.number).replace(/[^0-9]/g, ''))}">
           <div class="avatar sm g1"><span>${esc(c.name.charAt(0))}</span></div>
           <div class="cmeta"><b>${esc(c.name)} <em class="you">${t('you')}</em></b><span dir="ltr">${esc(c.number)}</span></div>
           <span class="go">${I.chat}</span></div>`;
@@ -971,6 +975,10 @@
       return dayHtml + `<div class="bubble ${out ? 'out' : 'in'}">${sender}${esc(m.text)}${meta}</div>`;
     }).join('');
 
+    const isSelf = c.type === 'self';
+    const peer = s.users[c.members[0]] || { on: false };
+    const statusTxt = isSelf ? t('selfSub') : (c.type === 'group' ? `${c.members.length + 1} أعضاء` : (peer.on ? 'متصل الآن' : 'آخر ظهور امبارح'));
+    const statusOff = !isSelf && (c.type === 'group' || !peer.on);
     return `
     <div class="conv-bg"></div>
     <div class="conv-head">
@@ -978,10 +986,10 @@
       <div class="avatar sm ${avatarOf(c)}">${avInner(c)}</div>
       <div class="who">
         <p class="nm">${esc(titleOf(c))}</p>
-        <p class="st ${(c.type === 'group' || !s.users[c.members[0]].on) ? 'off' : ''}">${c.type === 'group' ? `${c.members.length + 1} أعضاء` : (s.users[c.members[0]].on ? 'متصل الآن' : 'آخر ظهور امبارح')}</p>
+        <p class="st ${statusOff ? 'off' : ''}">${esc(statusTxt)}</p>
       </div>
-      <button class="ico-btn" id="btnCallAudio" aria-label="اتصال">${I.phone}</button>
-      <button class="ico-btn" id="btnCallVideo" aria-label="فيديو">${I.video}</button>
+      ${isSelf ? '' : `<button class="ico-btn" id="btnCallAudio" aria-label="اتصال">${I.phone}</button>
+      <button class="ico-btn" id="btnCallVideo" aria-label="فيديو">${I.video}</button>`}
     </div>
     <div class="msgs" id="msgs">${body}</div>
     <div class="composer">
