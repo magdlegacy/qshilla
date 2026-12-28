@@ -72,7 +72,7 @@
       msgFailed: 'لم تُرسَل الرسالة — أعد المحاولة', assistantDown: 'المساعد غير متاح الآن', version: 'الإصدار',
       myMessages: 'رسائلي', you: 'أنت', send: 'إرسال', attach: 'إرفاق', typeMsg: 'اكتب رسالة', recordVoice: 'تسجيل صوتي',
       attachTitle: 'إرفاق', attGallery: 'صورة من المعرض', attCamera: 'كاميرا', attFile: 'ملف', attLocation: 'موقعي',
-      noLocation: 'تعذّر تحديد موقعك الآن', myLocation: 'موقعي:', recording: 'جارٍ التسجيل', cancelRec: 'إلغاء التسجيل', releaseCancel: 'أفلت للإلغاء', sendRec: 'إرسال التسجيل',
+      noLocation: 'تعذّر تحديد موقعك الآن', playVoice: 'تشغيل الرسالة الصوتية', playFailed: 'تعذّر تشغيل الرسالة', myLocation: 'موقعي:', recording: 'جارٍ التسجيل', cancelRec: 'إلغاء التسجيل', releaseCancel: 'أفلت للإلغاء', sendRec: 'إرسال التسجيل',
       micDenied: 'يرجى السماح باستخدام الميكروفون من إعدادات الهاتف', noMic: 'التسجيل غير متاح هنا', tooBig: 'التسجيل طويل جدًا', selfSub: 'مساحة خاصة بك', oneToOne: 'محادثة فردية', newGroup: 'مجموعة جديدة',
       addFriend: 'إضافة صديق', addFriendHint: 'اكتب رقم صديقك — إن كان لديه حساب فستُفتح محادثة، وإلا فستُرسَل إليه دعوة.',
       numberPlaceholder: 'رقم الهاتف', openOrInvite: 'فتح المحادثة أو إرسال دعوة',
@@ -130,7 +130,7 @@
       msgFailed: 'The message was not sent — try again', assistantDown: 'The assistant is unavailable now', version: 'Version',
       myMessages: 'My messages', you: 'You', send: 'Send', attach: 'Attach', typeMsg: 'Message', recordVoice: 'Record a voice note',
       attachTitle: 'Attach', attGallery: 'Photo from library', attCamera: 'Camera', attFile: 'File', attLocation: 'My location',
-      noLocation: 'Could not get your location', myLocation: 'My location:', recording: 'Recording', cancelRec: 'Cancel recording', releaseCancel: 'Release to cancel', sendRec: 'Send recording',
+      noLocation: 'Could not get your location', playVoice: 'Play voice message', playFailed: 'Could not play this message', myLocation: 'My location:', recording: 'Recording', cancelRec: 'Cancel recording', releaseCancel: 'Release to cancel', sendRec: 'Send recording',
       micDenied: 'Allow the microphone from your phone settings', noMic: 'Recording is not available here', tooBig: 'That recording is too long', selfSub: 'Just for you', oneToOne: 'One to one', newGroup: 'New group',
       addFriend: 'Add a friend', addFriendHint: 'Type your friend\'s number — if they have an account their chat opens, otherwise you send them an invite.',
       numberPlaceholder: 'Mobile number', openOrInvite: 'Open or invite',
@@ -1020,7 +1020,15 @@
         const dur = '0:' + String(m.dur || 0).padStart(2, '0');
         if (m.src) {
           return dayHtml + `<div class="bubble ${out ? 'out' : 'in'} voice">
-          <div class="voice-row"><audio data-voice controls preload="metadata" src="${esc(m.src)}"></audio><span class="vdur">${dur}</span></div>
+          <div class="vp" data-vp>
+            <button class="vp-btn" data-vp-toggle aria-label="${t('playVoice')}">${I.play}</button>
+            <div class="vp-mid">
+              <div class="vp-wave">${wave(34, (m.dur || 2) / 3)}</div>
+              <div class="vp-prog"><i data-vp-bar></i></div>
+            </div>
+            <span class="vdur" data-vp-time>${dur}</span>
+            <audio data-voice preload="metadata" src="${esc(m.src)}"></audio>
+          </div>
           ${meta}</div>`;
         }
         return dayHtml + `<div class="bubble ${out ? 'out' : 'in'} voice">
@@ -1551,9 +1559,40 @@
     if (rSend) rSend.addEventListener('click', finishRec);
     if (rCancel) rCancel.addEventListener('click', cancelRec);
 
-    $$('audio[data-voice]').forEach((a) => a.addEventListener('play', () => {
-      $$('audio[data-voice]').forEach((o) => { if (o !== a) o.pause(); });
-    }));
+    $$('[data-vp]').forEach((vp) => {
+      const audio = vp.querySelector('audio');
+      const btn = vp.querySelector('[data-vp-toggle]');
+      const bar = vp.querySelector('[data-vp-bar]');
+      const time = vp.querySelector('[data-vp-time]');
+      const total = () => (isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0);
+      const fmt = (sec) => arDigits(Math.floor(sec / 60) + ':' + String(Math.floor(sec % 60)).padStart(2, '0'));
+      const paint = () => {
+        const d = total();
+        const p = d ? Math.min(1, audio.currentTime / d) : 0;
+        if (bar) bar.style.width = (p * 100) + '%';
+        vp.classList.toggle('playing', !audio.paused);
+        if (time) time.textContent = fmt(audio.paused && audio.currentTime === 0 ? (d || 0) : audio.currentTime);
+        if (bar && vp.querySelector('.vp-wave')) {
+          const bars = vp.querySelectorAll('.vp-wave i');
+          const upto = Math.round(bars.length * p);
+          bars.forEach((b, i) => b.classList.toggle('on', i < upto));
+        }
+      };
+      audio.addEventListener('loadedmetadata', paint);
+      audio.addEventListener('timeupdate', paint);
+      audio.addEventListener('ended', () => { btn.innerHTML = I.play; paint(); });
+      btn.addEventListener('click', async () => {
+        $$('[data-vp] audio').forEach((o) => { if (o !== audio) { o.pause(); } });
+        if (audio.paused) {
+          try { await audio.play(); btn.innerHTML = I.pause; } catch (e) { toast(t('playFailed')); }
+        } else {
+          audio.pause();
+          btn.innerHTML = I.play;
+        }
+        paint();
+      });
+      paint();
+    });
     $$('.play').forEach((p) => p.addEventListener('click', () => {
       const playing = p.dataset.on === '1';
       $$('.play').forEach((o) => { o.dataset.on = '0'; o.innerHTML = I.play; });
@@ -1565,6 +1604,7 @@
   // وضع المعاينة: أي رابط داخلي بيفتح التطبيق على طول من غير شاشة الدخول
   const qTheme = new URLSearchParams(location.search).get('theme');
   applyTheme(qTheme || savedTheme());
+  try { const b = localStorage.getItem('qshilla.bubble'); if (b) document.documentElement.dataset.bubble = b; } catch (e) {}
   loadLang();
   window.addEventListener('hashchange', route);
   if (LIVE) {
