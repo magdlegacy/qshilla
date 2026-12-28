@@ -491,3 +491,38 @@ html[dir=ltr] .brand .who-name{max-width:44vw}
 .rec-bar.sliding .rdot{background:#ff8a8f}
 .voice-row audio{flex:1;height:38px;min-width:0;filter:saturate(.9)}
 html[dir=rtl] .voice-row audio{direction:ltr}
+
+/* ---------- iOS-style composer, send button, attachment sheet, wallpaper ---------- */
+.composer{
+  display:flex;align-items:flex-end;gap:8px;padding:8px 10px calc(8px + var(--safe-b));
+  background:rgba(18,19,22,.92);backdrop-filter:blur(18px);border-top:.5px solid rgba(255,255,255,.08)}
+.composer .round{width:34px;height:34px;border-radius:50%;flex:0 0 34px;display:grid;place-items:center}
+.composer .round .icon{width:21px;height:21px}
+.composer .input{
+  flex:1;min-width:0;display:flex;align-items:center;background:#26282C;border:.5px solid rgba(255,255,255,.1);
+  border-radius:19px;padding:0 14px;min-height:36px}
+.composer input{width:100%;background:none;border:0;outline:0;color:#F4F6F5;font-family:inherit;font-size:15.5px;
+  padding:8px 0;line-height:1.35}
+.composer input::placeholder{color:#8A918E}
+.composer .round.send{background:var(--accent);color:var(--accent-ink);border:0}
+.composer .round.send[hidden]{display:none}
+.composer #btnMic[hidden]{display:none}
+.composer .round.ghost{background:transparent;border:0;color:#9AA1A0}
+
+/* attachment sheet rows */
+.att-row{display:flex;align-items:center;gap:14px;width:100%;background:none;border:0;color:#F4F6F5;
+  font-family:inherit;font-size:16px;padding:13px 6px;border-radius:12px;text-align:start}
+.att-row:active{background:rgba(255,255,255,.06)}
+.att-ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--accent);color:var(--accent-ink);flex:0 0 38px}
+.att-ic .icon{width:20px;height:20px}
+
+/* warmer chat wallpaper, theme-aware */
+.conv-bg{
+  background:
+    radial-gradient(120% 60% at 80% -10%, color-mix(in srgb, var(--accent) 16%, transparent) 0%, transparent 60%),
+    radial-gradient(90% 50% at 10% 110%, rgba(255,180,120,.10) 0%, transparent 65%),
+    linear-gradient(180deg,#191B1F 0%,#141519 55%,#101114 100%) !important}
+.conv-bg::after{content:"";position:absolute;inset:0;opacity:.35;
+  background-image:radial-gradient(rgba(255,255,255,.06) 1px, transparent 1px);background-size:22px 22px}
+.bubble.in{background:#22252A;border:.5px solid rgba(255,255,255,.07)}
+.bubble.out{background:color-mix(in srgb, var(--accent) 88%, #0b0c0e)}
