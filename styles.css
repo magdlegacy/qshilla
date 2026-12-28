@@ -625,3 +625,41 @@ html[data-bubble="ivory"] .app.chat-open{
     radial-gradient(100% 60% at 5% 115%, rgba(200,175,140,.18) 0%, transparent 68%),
     linear-gradient(180deg,#584F45 0%,#413A32 45%,#2B2620 100%)}
 .app.chat-open .conv-bg{display:none}
+
+/* ===== GOLD: true black + metallic gold ===== */
+html[data-bubble="gold"] body, html[data-bubble="gold"] .app.chat-open{
+  background:
+    radial-gradient(120% 55% at 82% -12%, rgba(214,176,96,.20) 0%, transparent 58%),
+    radial-gradient(90% 45% at 8% 108%, rgba(160,120,50,.12) 0%, transparent 62%),
+    linear-gradient(180deg,#0C0C0D 0%,#090909 55%,#050505 100%) !important}
+html[data-bubble="gold"] .app.chat-open::after{content:"";position:absolute;inset:0;pointer-events:none;
+  opacity:.18;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='120' height='120' filter='url(%23n)' opacity='0.5'/></svg>");background-size:120px 120px;mix-blend-mode:overlay}
+html[data-bubble="gold"] .bubble.out{
+  background:linear-gradient(158deg,#F6DCA0 0%,#E4BE6C 42%,#C79A46 100%);
+  color:#241A08;border:0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(120,85,20,.35),0 2px 6px rgba(0,0,0,.45),0 12px 26px -18px rgba(0,0,0,.9)}
+html[data-bubble="gold"] .bubble.in{
+  background:linear-gradient(160deg,#1D1D1F 0%,#141416 100%);color:#F2EEE6;
+  border:.5px solid rgba(214,176,96,.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 10px 22px -18px rgba(0,0,0,.9)}
+html[data-bubble="gold"] .bubble.out .meta, html[data-bubble="gold"] .bubble.out .meta span{color:rgba(36,26,8,.62)}
+html[data-bubble="gold"] .conv-head, html[data-bubble="gold"] .composer{border-color:rgba(214,176,96,.22) !important}
+html[data-bubble="gold"] .day{background:rgba(214,176,96,.10);color:#E4BE6C;border:.5px solid rgba(214,176,96,.22)}
+
+/* ===== ROYAL: near-black + deep burgundy-violet ===== */
+html[data-bubble="royal"] body, html[data-bubble="royal"] .app.chat-open{
+  background:
+    radial-gradient(120% 55% at 80% -10%, rgba(122,58,110,.30) 0%, transparent 60%),
+    radial-gradient(90% 45% at 10% 108%, rgba(74,30,64,.26) 0%, transparent 64%),
+    linear-gradient(180deg,#0D0A0E 0%,#08060A 58%,#040304 100%) !important}
+html[data-bubble="royal"] .app.chat-open::after{content:"";position:absolute;inset:0;pointer-events:none;
+  opacity:.16;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='120' height='120' filter='url(%23n)' opacity='0.5'/></svg>");background-size:120px 120px;mix-blend-mode:overlay}
+html[data-bubble="royal"] .bubble.out{
+  background:linear-gradient(158deg,#6E2C56 0%,#521E42 55%,#3B1330 100%);color:#F8EDF4;border:0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2px 6px rgba(0,0,0,.45),0 14px 28px -20px rgba(0,0,0,.9)}
+html[data-bubble="royal"] .bubble.in{
+  background:linear-gradient(160deg,#1A171C 0%,#121014 100%);color:#F1EDF1;
+  border:.5px solid rgba(190,140,180,.18);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+html[data-bubble="royal"] .conv-head, html[data-bubble="royal"] .composer{border-color:rgba(190,140,180,.20) !important}
+html[data-bubble="royal"] .day{background:rgba(190,140,180,.10);color:#E2B9D6;border:.5px solid rgba(190,140,180,.20)}
