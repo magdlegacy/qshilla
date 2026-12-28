@@ -973,7 +973,7 @@
         const dur = '0:' + String(m.dur || 0).padStart(2, '0');
         if (m.src) {
           return dayHtml + `<div class="bubble ${out ? 'out' : 'in'} voice">
-          <div class="voice-row"><audio data-voice controls preload="none" src="${esc(m.src)}"></audio><span class="vdur">${dur}</span></div>
+          <div class="voice-row"><audio data-voice controls preload="metadata" src="${esc(m.src)}"></audio><span class="vdur">${dur}</span></div>
           ${meta}</div>`;
         }
         return dayHtml + `<div class="bubble ${out ? 'out' : 'in'} voice">
