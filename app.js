@@ -344,7 +344,15 @@
     search: ic('<circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/>'),
     dots: ic('<circle cx="12" cy="5" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.5" fill="currentColor" stroke="none"/>'),
     plus: ic('<path d="M12 5v14M5 12h14"/>'),
-    back: ic('<path d="M9 6l6 6-6 6"/>'),
+    back: ic('<path d="M15 5l-7 7 7 7"/>'),
+    chev: ic('<path d="M9 5l7 7-7 7"/>'),
+    star: ic('<path d="M12 3.6l2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8z" fill="currentColor" stroke="none"/>'),
+    mega: ic('<path d="M3 10v4a1 1 0 0 0 1 1h2l9 5V4L6 9H4a1 1 0 0 0-1 1z" fill="currentColor" stroke="none"/><path d="M18.5 8.5a5 5 0 0 1 0 7M6 15v4.5A1.5 1.5 0 0 0 7.5 21h.5A1.5 1.5 0 0 0 9.5 19.5V16"/>'),
+    gear: ic('<circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/>'),
+    globe: ic('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.7 2.6 4 5.7 4 9s-1.3 6.4-4 9c-2.7-2.6-4-5.7-4-9s1.3-6.4 4-9z"/>'),
+    download: ic('<path d="M12 4v11M7 10.5 12 15.5l5-5M4.5 19.5h15"/>'),
+    archive: ic('<rect x="3" y="4.5" width="18" height="4.5" rx="1.2"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11A1.5 1.5 0 0 0 19 18.5V9M10 13.5h4"/>'),
+    list: ic('<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1.3" fill="currentColor" stroke="none"/>'),
     clip: ic('<path d="M21.4 11.1l-9.2 9.2a5 5 0 0 1-7.1-7.1l9.2-9.2a3.5 3.5 0 0 1 5 5l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/>'),
     mic: ic('<path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-5a3.5 3.5 0 1 0-7 0v5A3.5 3.5 0 0 0 12 15z"/><path d="M19 11.5a7 7 0 0 1-14 0M12 18.5V22"/>'),
     send: ic('<path d="M21.5 3.5 10.5 14.5M21.5 3.5 15 21.5l-4.5-7-7-4.5 18-6.5z"/>'),
@@ -734,7 +742,7 @@
       <button class="tab ${active === 'chats' ? 'on' : ''}" data-tab="chats">${I.chat}<span>${t('tabChats')}</span></button>
       <button class="tab ${active === 'updates' ? 'on' : ''}" data-tab="updates">${I.updates}<span>${t('tabUpdates')}</span></button>
       <button class="tab ${active === 'contacts' ? 'on' : ''}" data-tab="contacts">${I.users}<span>${t('tabNumbers')}</span></button>
-      <button class="tab ${active === 'settings' ? 'on' : ''}" data-tab="settings">${I.dots}<span>${t('tabSettings')}</span></button>
+      <button class="tab ${active === 'settings' ? 'on' : ''}" data-tab="settings">${I.gear}<span>${t('tabSettings')}</span></button>
     </div>`;
   }
 
@@ -943,7 +951,7 @@
       <div class="grab"></div>
       <button class="menu-row" data-ms="reply">${I.back}<span>${t('reply')}</span></button>
       <button class="menu-row" data-ms="copy">${I.file}<span>${t('copy')}</span></button>
-      <button class="menu-row" data-ms="star">${I.check}<span>${t('star')}</span></button>
+      <button class="menu-row" data-ms="star">${I.star}<span>${t('star')}</span></button>
       ${m.from === 'me' ? `<button class="menu-row danger" data-ms="del">${I.x}<span>${t('delMsg')}</span></button>` : ''}
     </div>`;
     app.appendChild(w);
@@ -1239,43 +1247,43 @@
     }));
   }
 
-  const setRow=(id,icon,label,sub='')=>`<button class="menu-row set-row" id="${id}">${icon}<span class="set-meta"><b>${label}</b>${sub?`<small>${sub}</small>`:''}</span><span class="sp-chev">${I.back}</span></button>`;
+  const setRow=(id,icon,label,sub='',tone='')=>`<button class="menu-row set-row" id="${id}"><span class="set-ico ${tone}">${icon}</span><span class="set-meta"><b>${label}</b>${sub?`<small>${sub}</small>`:''}</span><span class="sp-chev">${I.chev}</span></button>`;
   const toggleRow=(key,label,hint='')=>{const p=prefs();return `<div class="menu-row set-row"><span class="set-meta"><b>${label}</b>${hint?`<small>${hint}</small>`:''}</span><button class="switch ${p[key]?'on':''}" data-toggle="${key}" role="switch" aria-checked="${!!p[key]}" aria-label="${label}"><i></i></button></div>`;};
   const choiceRow=(key,label)=>{const p=prefs();const opts=[['everyone',t('everyone')],['contacts',t('myContacts')],['nobody',t('nobody')]];return `<div class="set-choice"><b>${label}</b><div class="seg">${opts.map(o=>`<button class="${p[key]===o[0]?'on':''}" data-choice="${key}:${o[0]}">${o[1]}</button>`).join('')}</div></div>`;};
-  const subHead=(title)=>`<div class="list-head"><div class="row"><div class="brand"><button class="ico-btn" data-nav="#/settings" aria-label="${t('back')}">${I.back}</button><h2>${title}</h2></div></div></div>`;
+  const subHead=(title)=>`<div class="list-head settings-head"><div class="row"><div class="brand"><button class="ico-btn" data-nav="#/settings" aria-label="${t('back')}">${I.back}</button><h2>${title}</h2></div></div></div>`;
   function viewSettings() {
     const p=prefs();
-    return `<div class="list-head"><div class="row">
-        <div class="brand"><button class="ico-btn" id="backChats" aria-label="${t('back')}">${I.back}</button><h2>${t('options')}</h2></div>
+    return `<div class="list-head settings-head settings-root"><div class="row">
+        <div class="brand"><h2>${t('options')}</h2></div>
       </div></div>
-      <div class="pad">
-        <button class="settings-profile" id="goProfile"><span class="avatar g1">${avaHtml((meProfile().name || '?').charAt(0), myAva())}</span><span class="sp-meta"><b>${esc(meProfile().name || t('noName'))}</b><span dir="ltr">${esc(meProfile().phone || '')}</span></span><span class="sp-chev">${I.back}</span></button>
+      <div class="pad settings-pad">
+        <button class="settings-profile" id="goProfile"><span class="avatar g1">${avaHtml((meProfile().name || '?').charAt(0), myAva())}</span><span class="sp-meta"><b>${esc(meProfile().name || t('noName'))}</b><span dir="ltr">${esc(meProfile().phone || '')}</span></span><span class="sp-chev">${I.chev}</span></button>
         <div class="card set-card">
-          ${setRow('goLists',I.users,t('lists'))}
-          ${setRow('goBroadcast',I.share,t('broadcast'))}
-          ${setRow('goStarred',I.check,t('starredMsgs'))}
-          ${setRow('goLinked',I.phone,t('linkedDevices'))}
+          ${setRow('goLists',I.list,t('lists'),'','tone-green')}
+          ${setRow('goBroadcast',I.mega,t('broadcast'),'','tone-teal')}
+          ${setRow('goStarred',I.star,t('starredMsgs'),'','tone-yellow')}
+          ${setRow('goLinked',I.phone,t('linkedDevices'),'','tone-green')}
         </div>
         <div class="card set-card">
-          ${setRow('goAccount',I.user,t('account'))}
-          ${setRow('goPrivacy',I.shield,t('privacy'))}
-          ${setRow('goChatSet',I.chat,t('chatSettings'))}
-          ${setRow('goNotif',I.bell,t('notifications'))}
-          ${setRow('goStorage',I.db,t('storageData'))}
-          ${setRow('goLang',I.globe || I.search,t('appLanguage'),lang==='ar'?t('arabic'):t('english'))}
-          ${setRow('goHelp',I.help,t('help'))}
-          ${setRow('goInvite',I.share,t('inviteFriend'))}
+          ${setRow('goAccount',I.user,t('account'),'','tone-blue')}
+          ${setRow('goPrivacy',I.shield,t('privacy'),'','tone-blue')}
+          ${setRow('goChatSet',I.chat,t('chatSettings'),'','tone-green')}
+          ${setRow('goNotif',I.bell,t('notifications'),'','tone-red')}
+          ${setRow('goStorage',I.db,t('storageData'),'','tone-green')}
+          ${setRow('goLang',I.globe,t('appLanguage'),lang==='ar'?t('arabic'):t('english'),'tone-indigo')}
+          ${setRow('goHelp',I.help,t('help'),'','tone-grey')}
+          ${setRow('goInvite',I.share,t('inviteFriend'),'','tone-green')}
         </div>
         <div class="card set-card">
-          ${setRow('goDownload',I.download || I.plus,t('downloadApp'))}
-          <button class="menu-row" id="goUnarchive">${I.file}<span>${t('showArchived')}</span></button>
+          ${setRow('goDownload',I.download,t('downloadApp'),'','tone-teal')}
+          <button class="menu-row set-row" id="goUnarchive"><span class="set-ico tone-grey">${I.archive}</span><span class="set-meta"><b>${t('showArchived')}</b></span><span class="sp-chev">${I.chev}</span></button>
         </div>
-        <div class="card"><button class="menu-row danger" id="doLogout">${I.lock}<span>${t('logout')}</span></button></div>
-        <p class="hint center">Q Shilla — ${t('version')} 1.1.4</p>
+        <div class="card set-card"><button class="menu-row set-row danger" id="doLogout"><span class="set-ico tone-red">${I.lock}</span><span class="set-meta"><b>${t('logout')}</b></span></button></div>
+        <p class="hint center">Q Shilla — ${t('version')} 1.1.5</p>
       </div>${tabbar('settings')}`;
   }
   function viewLists(){const chats=load().chats||[];const un=chats.filter(c=>unreadOf(c)).length;const gr=chats.filter(c=>c.type==='group').length;const ar=chats.filter(c=>flagOf(c.id,'archive')).length;
-    return subHead(t('lists'))+`<div class="pad"><div class="card set-card">
+    return subHead(t('lists'))+`<div class="pad settings-pad"><div class="card set-card">
     <button class="menu-row" data-nav="#/chats">${I.chat}<span>${t('filterAll')} · ${chats.length}</span></button>
     <button class="menu-row" data-nav="#/chats">${I.bell}<span>${t('filterUnread')} · ${un}</span></button>
     <button class="menu-row" data-nav="#/chats">${I.users}<span>${t('filterGroups')} · ${gr}</span></button>
@@ -1284,19 +1292,19 @@
   function viewStarred(){const set=starredSet();const rows=[];
     (load().chats||[]).forEach(c=>(c.msgs||[]).forEach(m=>{if(set.has(m.id))rows.push({c,m});}));
     rows.sort((a,b)=>b.m.ts-a.m.ts);
-    return subHead(t('starredMsgs'))+`<div class="pad">${rows.length?rows.map(({c,m})=>`<button class="menu-row" data-open-star="${esc(c.id)}"><span class="set-meta"><b>${esc(titleOf(c))}</b><small>${esc(preview(m))}</small></span><span class="star-mark">★</span></button>`).join(''):`<div class="empty"><b>${t('noStarred')}</b></div>`}</div>`+tabbar('settings');}
+    return subHead(t('starredMsgs'))+`<div class="pad settings-pad">${rows.length?rows.map(({c,m})=>`<button class="menu-row" data-open-star="${esc(c.id)}"><span class="set-meta"><b>${esc(titleOf(c))}</b><small>${esc(preview(m))}</small></span><span class="star-mark">★</span></button>`).join(''):`<div class="empty"><b>${t('noStarred')}</b></div>`}</div>`+tabbar('settings');}
   function viewBroadcast(){const chats=(load().chats||[]).filter(c=>c.type==='dm');
-    return subHead(t('broadcast'))+`<div class="pad"><p class="hint">${t('broadcastHint')}</p><div class="card set-card">
+    return subHead(t('broadcast'))+`<div class="pad settings-pad"><p class="hint">${t('broadcastHint')}</p><div class="card set-card">
     ${chats.map(c=>`<label class="menu-row"><input type="checkbox" class="bc-pick" value="${esc(c.id)}"><span>${esc(titleOf(c))}</span></label>`).join('')}
     </div><textarea id="bcText" class="input" rows="3" placeholder="${t('typeMsg')}"></textarea>
     <button class="btn" id="bcSend">${t('send')}</button></div>`+tabbar('settings');}
-  function viewLinked(){return subHead(t('linkedDevices'))+`<div class="pad"><div class="card"><h3>${t('thisDevice')}</h3><p class="hint">Q Shilla 1.1.4 · ${esc(navigator.userAgent.includes('QShillaApp')?'Android':'Web')}</p></div></div>`+tabbar('settings');}
+  function viewLinked(){return subHead(t('linkedDevices'))+`<div class="pad settings-pad"><div class="card"><h3>${t('thisDevice')}</h3><p class="hint">Q Shilla 1.1.5 · ${esc(navigator.userAgent.includes('QShillaApp')?'Android':'Web')}</p></div></div>`+tabbar('settings');}
   function viewAccount(){const me=meProfile();
-    return subHead(t('account'))+`<div class="pad"><div class="card set-card">
-    ${setRow('goProfile2',I.user,t('profile'),esc(me.name||''))}
+    return subHead(t('account'))+`<div class="pad settings-pad"><div class="card set-card">
+    ${setRow('goProfile2',I.user,t('profile'),esc(me.name||''),'tone-blue')}
     <div class="menu-row"><span class="set-meta"><b>${t('mobile')}</b><small dir="ltr">${esc(me.phone||'')}</small></span></div>
-    ${setRow('goPrivacy2',I.shield,t('privacy'))}
-    ${setRow('goLock3',I.lock,t('appLock'),prefs().lockHash?t('on'):t('off'))}
+    ${setRow('goPrivacy2',I.shield,t('privacy'),'','tone-blue')}
+    ${setRow('goLock3',I.lock,t('appLock'),prefs().lockHash?t('on'):t('off'),'tone-blue')}
     </div></div>`+tabbar('settings');}
   function wireWaSettings(){
     $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>go('#/'+b.dataset.tab)));
@@ -1313,24 +1321,24 @@
       bs.disabled=false;toast(t('broadcastSent'));go('#/chats');
     });
   }
-  function viewPrivacy(){return subHead(t('privacy'))+`<div class="pad"><div class="card set-card">${choiceRow('lastSeen',t('lastSeenPrivacy'))}${choiceRow('photoPrivacy',t('profilePhotoPrivacy'))}${choiceRow('aboutPrivacy',t('aboutPrivacy'))}${choiceRow('statusPrivacy',t('statusPrivacy'))}${toggleRow('readReceipts',t('readReceipts'),t('readReceiptsHint'))}${setRow('goLock2',I.lock,t('appLock'),prefs().lockHash?t('on'):t('off'))}</div><p class="hint">${t('privacyHint')}</p></div>`+tabbar('settings');}
-  function viewNotif(){return subHead(t('notifications'))+`<div class="pad"><div class="card set-card">${toggleRow('notifications',t('msgNotifications'))}${toggleRow('notifPreview',t('showPreview'))}${toggleRow('notifSound',t('notifSound'))}${toggleRow('vibration',t('vibration'))}${toggleRow('groupNotifications',t('groupNotifications'))}</div><button class="btn" id="testNotif">${t('testNotification')}</button><p class="hint" style="margin-top:12px">${t('notifHint')}</p></div>`+tabbar('settings');}
+  function viewPrivacy(){return subHead(t('privacy'))+`<div class="pad settings-pad"><div class="card set-card">${choiceRow('lastSeen',t('lastSeenPrivacy'))}${choiceRow('photoPrivacy',t('profilePhotoPrivacy'))}${choiceRow('aboutPrivacy',t('aboutPrivacy'))}${choiceRow('statusPrivacy',t('statusPrivacy'))}${toggleRow('readReceipts',t('readReceipts'),t('readReceiptsHint'))}${setRow('goLock2',I.lock,t('appLock'),prefs().lockHash?t('on'):t('off'),'tone-blue')}</div><p class="hint">${t('privacyHint')}</p></div>`+tabbar('settings');}
+  function viewNotif(){return subHead(t('notifications'))+`<div class="pad settings-pad"><div class="card set-card">${toggleRow('notifications',t('msgNotifications'))}${toggleRow('notifPreview',t('showPreview'))}${toggleRow('notifSound',t('notifSound'))}${toggleRow('vibration',t('vibration'))}${toggleRow('groupNotifications',t('groupNotifications'))}</div><button class="btn" id="testNotif">${t('testNotification')}</button><p class="hint" style="margin-top:12px">${t('notifHint')}</p></div>`+tabbar('settings');}
   function viewChatSet(){const p=prefs();const fonts=[['small',t('fontSmall')],['medium',t('fontMedium')],['large',t('fontLarge')]];
-    return subHead(t('chatSettings'))+`<div class="pad"><div class="card set-card">${setRow('goWall2',I.img,t('wallpaper'))}${setRow('goTheme2',I.palette,t('themeColor'))}${toggleRow('enterSend',t('enterSend'))}<div class="set-choice"><b>${t('fontSize')}</b><div class="seg">${fonts.map(o=>`<button class="${p.fontSize===o[0]?'on':''}" data-choice="fontSize:${o[0]}">${o[1]}</button>`).join('')}</div></div>${toggleRow('keepArchived',t('keepArchived'))}</div>
+    return subHead(t('chatSettings'))+`<div class="pad settings-pad"><div class="card set-card">${setRow('goWall2',I.img,t('wallpaper'),'','tone-teal')}${setRow('goTheme2',I.palette,t('themeColor'),'','tone-indigo')}${toggleRow('enterSend',t('enterSend'))}<div class="set-choice"><b>${t('fontSize')}</b><div class="seg">${fonts.map(o=>`<button class="${p.fontSize===o[0]?'on':''}" data-choice="fontSize:${o[0]}">${o[1]}</button>`).join('')}</div></div>${toggleRow('keepArchived',t('keepArchived'))}</div>
     <div class="card set-card"><p class="hint" style="padding:12px 6px 4px">${t('mediaAutoDownload')}</p>${toggleRow('autoWifi',t('onWifi'))}${toggleRow('autoMobile',t('onMobile'))}</div>
     <div class="card"><h3>${t('chatBackup')}</h3><button class="btn" id="exportChats">${t('exportChats')}</button></div></div>`+tabbar('settings');}
   function viewStorage(){let bytes=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);bytes+=(k.length+(localStorage.getItem(k)||'').length)*2;}}catch(e){}
     const chats=load().chats||[];const msgs=chats.reduce((a,c)=>a+(c.msgs||[]).length,0);const mb=(bytes/1048576).toFixed(2);
-    return subHead(t('storageData'))+`<div class="pad"><div class="card"><h3>${t('storageUsed')}</h3><p class="storage-big" dir="ltr">${mb} MB</p><p class="hint">${t('chatsCount')}: ${chats.length} · ${t('messagesCount')}: ${msgs}</p><button class="btn ghost" id="clearCache">${t('clearCache')}</button></div></div>`+tabbar('settings');}
+    return subHead(t('storageData'))+`<div class="pad settings-pad"><div class="card"><h3>${t('storageUsed')}</h3><p class="storage-big" dir="ltr">${mb} MB</p><p class="hint">${t('chatsCount')}: ${chats.length} · ${t('messagesCount')}: ${msgs}</p><button class="btn ghost" id="clearCache">${t('clearCache')}</button></div></div>`+tabbar('settings');}
   function viewAppLock(){const p=prefs();const times=[[0,t('immediately')],[60,t('after1m')],[900,t('after15m')],[1800,t('after30m')]];
-    return subHead(t('appLock'))+`<div class="pad"><div class="card"><h3>${p.lockHash?t('changePin'):t('setPin')}</h3><p class="hint">${t('lockHint')}</p>
+    return subHead(t('appLock'))+`<div class="pad settings-pad"><div class="card"><h3>${p.lockHash?t('changePin'):t('setPin')}</h3><p class="hint">${t('lockHint')}</p>
     ${p.lockHash?`<input id="curPin" class="input pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="${t('currentPin')}">`:''}
     <input id="newPin" class="input pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="${t('newPin')}">
     <input id="confPin" class="input pin-input" type="password" inputmode="numeric" maxlength="6" placeholder="${t('confirmPin')}">
     <button class="btn" id="savePin">${t('save')}</button>
     ${p.lockHash?`<button class="btn ghost danger-btn" id="removePin" style="margin-top:10px">${t('removePin')}</button>`:''}</div>
     <div class="card set-card"><div class="set-choice"><b>${t('lockAfter')}</b><div class="seg seg-wrap">${times.map(o=>`<button class="${Number(p.lockAfter)===o[0]?'on':''}" data-choice="lockAfter:${o[0]}">${o[1]}</button>`).join('')}</div></div></div></div>`+tabbar('settings');}
-  function viewHelp(){return subHead(t('help'))+`<div class="pad"><div class="card"><h3>Q Shilla</h3><p class="hint">${t('helpBody')}</p><p class="hint">${t('version')} 1.1.4</p><button class="btn" id="goInvite2">${t('inviteFriend')}</button></div></div>`+tabbar('settings');}
+  function viewHelp(){return subHead(t('help'))+`<div class="pad settings-pad"><div class="card"><h3>Q Shilla</h3><p class="hint">${t('helpBody')}</p><p class="hint">${t('version')} 1.1.5</p><button class="btn" id="goInvite2">${t('inviteFriend')}</button></div></div>`+tabbar('settings');}
   function viewLock(){return `<div class="lock-screen"><img class="auth-icon" src="icons/emerald512.png" alt=""><h2>${t('appLocked')}</h2><p>${t('enterPin')}</p><input id="unlockPin" class="input pin-input" type="password" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="PIN"><button class="btn" id="unlockBtn">${t('unlock')}</button></div>`;}
   function wireSubSettings(){
     $$('[data-tab]').forEach(b=>b.addEventListener('click',()=>go('#/'+b.dataset.tab)));

@@ -2797,3 +2797,44 @@ html[data-appearance="light"] .app.chat-open .composer #btnMic{color:#54656F!imp
 html[data-appearance="light"] .app.chat-open .composer .round.ghost{color:#54656F!important}
 html[data-appearance="dark"] .app.chat-open .composer .wa-plus{color:#00A884!important}
 html[data-appearance="light"] .app.chat-open .composer .wa-plus{color:#008069!important}
+
+/* ===== سيتنج واتساب الآيفون: أسهم وأيقونات (Mohamed screenshot 2026-12-28) =====
+   Back chevron points to the start side (< in English, > in Arabic);
+   disclosure chevron points to the end side (> in English, < in Arabic),
+   plain grey with no box — the old code flipped both the wrong way and
+   boxed the disclosure chevron like a row icon. */
+.sp-chev,.set-row .sp-chev{transform:none!important;display:flex;align-items:center;color:#48484A!important;flex:0 0 auto}
+html[data-appearance="light"] .sp-chev{color:#C7C7CC!important}
+[dir="rtl"] .sp-chev,[dir="rtl"] .set-row .sp-chev{transform:scaleX(-1)!important}
+.sp-chev .icon,.menu-row .sp-chev .icon{width:16px!important;height:16px!important;padding:0!important;background:none!important;border-radius:0!important;color:inherit!important;stroke-width:2.6}
+[dir="rtl"] .wa-back .icon,[dir="rtl"] .list-head .brand .ico-btn .icon,
+[dir="rtl"] .conv-head>.ico-btn .icon,[dir="rtl"] [data-ms="reply"] .icon{transform:scaleX(-1)}
+/* Coloured iOS icon tiles, white glyph centred */
+.set-ico{width:30px;height:30px;flex:0 0 30px;border-radius:7px;display:grid;place-items:center;color:#fff}
+.set-ico .icon,.menu-row .set-ico .icon{width:19px!important;height:19px!important;padding:0!important;background:none!important;border-radius:0!important;color:#fff!important;stroke-width:1.9}
+.tone-green{background:#25D366}.tone-teal{background:#00A884}.tone-yellow{background:#FFCC02}
+.tone-blue{background:#007AFF}.tone-red{background:#FF3B30}.tone-indigo{background:#5856D6}.tone-grey{background:#8E8E93}
+/* Grouped iOS settings: black/grey page, grouped cards, inset separators */
+.settings-head{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.settings-root .brand h2{font-size:34px!important;font-weight:700!important}
+.settings-head:not(.settings-root) .brand h2{font-size:17px!important;font-weight:600!important}
+.settings-head .brand .ico-btn{color:#00A884!important;width:36px;height:36px}
+html[data-appearance="light"] .settings-head .brand .ico-btn{color:#008069!important}
+.settings-head .brand .ico-btn .icon{width:24px;height:24px;stroke-width:2.4}
+html[data-appearance="dark"] .settings-pad,html[data-appearance="dark"] .settings-head{background:#000!important}
+html[data-appearance="light"] .settings-pad,html[data-appearance="light"] .settings-head{background:#F2F2F7!important}
+.settings-pad .card,.settings-pad .set-card{padding:0 0 0 16px!important;margin:0 0 22px!important;border:0!important;box-shadow:none!important;border-radius:12px!important;overflow:hidden}
+[dir="rtl"] .settings-pad .card,[dir="rtl"] .settings-pad .set-card{padding:0 16px 0 0!important}
+html[data-appearance="dark"] .settings-pad .card,html[data-appearance="dark"] .settings-pad .set-card,
+html[data-appearance="dark"] .settings-profile{background:#1C1C1E!important}
+html[data-appearance="light"] .settings-pad .card,html[data-appearance="light"] .settings-pad .set-card,
+html[data-appearance="light"] .settings-profile{background:#fff!important}
+.settings-pad .menu-row{min-height:50px!important;padding:7px 16px 7px 0!important;gap:12px!important;background:transparent!important}
+[dir="rtl"] .settings-pad .menu-row{padding:7px 0 7px 16px!important}
+.settings-pad .menu-row+.menu-row{border-top:.5px solid rgba(120,120,128,.28)!important}
+.settings-pad .set-row .set-meta b{font-size:16.5px;font-weight:400}
+.settings-profile{border-radius:12px!important;margin:0 0 22px!important;padding:10px 16px!important;border:0!important;box-shadow:none!important}
+html[data-appearance="dark"] .settings-pad .set-row .set-meta b,html[data-appearance="dark"] .settings-profile .sp-meta b{color:#fff!important}
+html[data-appearance="light"] .settings-pad .set-row .set-meta b,html[data-appearance="light"] .settings-profile .sp-meta b{color:#000!important}
+.settings-pad .menu-row.danger .set-meta b{color:#FF3B30!important}
+html[data-appearance="dark"] .settings-pad .hint.center{color:#636366!important}
