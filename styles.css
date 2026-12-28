@@ -2838,3 +2838,147 @@ html[data-appearance="dark"] .settings-pad .set-row .set-meta b,html[data-appear
 html[data-appearance="light"] .settings-pad .set-row .set-meta b,html[data-appearance="light"] .settings-profile .sp-meta b{color:#000!important}
 .settings-pad .menu-row.danger .set-meta b{color:#FF3B30!important}
 html[data-appearance="dark"] .settings-pad .hint.center{color:#636366!important}
+
+/* ===== v107: WhatsApp iPhone colours EXACTLY, every screen (Mohamed 2026-12-28)
+   Old gold/teal theme layers + saved theme repainted bubbles, buttons and
+   contacts. This final layer wins over all of them, in both appearances.
+   Dark (iOS): black lists, #1C1C1E search/cards, chat #0B141A,
+   out #005C4B, in #1F2C34, accent #00A884 / #25D366.
+   Light (iOS): white lists, #F6F6F6 header, #F0F2F5 search, chat #EFEAE2,
+   out #D9FDD3, in #fff, accent #008069. No gold anywhere. */
+:root{--accent:#00A884!important;--accent-d:#00A884!important;--accent-dd:#008069!important;--accent-ink:#fff!important;--accent-soft:#25D366!important;--q:#25D366!important}
+html[data-appearance="light"]{--accent:#008069!important;--accent-d:#008069!important;--q:#008069!important}
+.app.chat-open .composer .round[hidden],.app.chat-open .rec-bar[hidden],.app.chat-open .reply-bar[hidden]{display:none!important}
+.app.chat-open.recording .composer,.app.chat-open.recording .reply-bar{display:none!important}
+
+/* --- lists / contacts / updates / settings surfaces --- */
+html[data-appearance="dark"] body,html[data-appearance="dark"] .app{background:#000!important}
+html[data-appearance="dark"] .chats,html[data-appearance="dark"] .pad,html[data-appearance="dark"] .updates-body,html[data-appearance="dark"] .contacts{background:#000!important}
+html[data-appearance="dark"] .list-head{background:rgba(0,0,0,.86)!important;backdrop-filter:blur(18px) saturate(1.6)!important;-webkit-backdrop-filter:blur(18px) saturate(1.6)!important;box-shadow:none!important;border:0!important}
+html[data-appearance="dark"] .brand h2,html[data-appearance="dark"] .qchats-word,html[data-appearance="dark"] .qchats-title{color:#fff!important}
+html[data-appearance="dark"] .qchats-hi{color:#8E8E93!important}
+html[data-appearance="dark"] .search{background:#1C1C1E!important;border:0!important;box-shadow:none!important;color:#8E8E93!important}
+html[data-appearance="dark"] .search input{color:#fff!important;background:transparent!important}
+html[data-appearance="dark"] .search input::placeholder{color:#8E8E93!important}
+html[data-appearance="dark"] .chip{background:#1C1C1E!important;color:#AEBAC1!important;border:0!important}
+html[data-appearance="dark"] .chip.on{background:#00A884!important;color:#fff!important}
+html[data-appearance="dark"] .chat-item,html[data-appearance="dark"] .contact-row,html[data-appearance="dark"] .updates-row{background:transparent!important;border-bottom:.5px solid #2C2C2E!important;box-shadow:none!important}
+html[data-appearance="dark"] .chat-item .nm,html[data-appearance="dark"] .contact-row b,html[data-appearance="dark"] .updates-meta b,html[data-appearance="dark"] .card h3,html[data-appearance="dark"] .empty b{color:#fff!important}
+html[data-appearance="dark"] .chat-item .last,html[data-appearance="dark"] .chat-item .tm,html[data-appearance="dark"] .contact-row span,html[data-appearance="dark"] .updates-meta span,html[data-appearance="dark"] .hint,html[data-appearance="dark"] .empty span{color:#8E8E93!important}
+html[data-appearance="dark"] .card,html[data-appearance="dark"] .set-card,html[data-appearance="dark"] .contacts{background:#1C1C1E!important;border:0!important;box-shadow:none!important}
+html[data-appearance="dark"] .avatar{background:#2A3942!important;color:#AEBAC1!important;border:0!important;box-shadow:none!important}
+html[data-appearance="dark"] .badge{background:#25D366!important;color:#000!important}
+html[data-appearance="dark"] .tabbar{background:rgba(18,18,18,.86)!important;border:.5px solid rgba(255,255,255,.12)!important;box-shadow:0 12px 32px rgba(0,0,0,.5)!important}
+html[data-appearance="dark"] .tab{color:#8E8E93!important;background:transparent!important}
+html[data-appearance="dark"] .tab.on{color:#25D366!important;background:rgba(37,211,102,.14)!important}
+html[data-appearance="dark"] .btn{background:#00A884!important;color:#fff!important;box-shadow:none!important;border:0!important}
+html[data-appearance="dark"] .btn.ghost{background:#1C1C1E!important;color:#25D366!important}
+html[data-appearance="dark"] .sheet{background:#1C1C1E!important;color:#fff!important}
+html[data-appearance="dark"] .menu-row,html[data-appearance="dark"] .att-row{color:#fff!important}
+html[data-appearance="dark"] .att-ic{background:#00A884!important;color:#fff!important}
+html[data-appearance="dark"] .fab{background:#00A884!important;color:#fff!important;box-shadow:0 6px 18px rgba(0,0,0,.45)!important}
+html[data-appearance="dark"] .list-head .ico-btn,html[data-appearance="dark"] #btnMore{color:#25D366!important;background:transparent!important;box-shadow:none!important;border:0!important}
+
+html[data-appearance="light"] body,html[data-appearance="light"] .app{background:#fff!important}
+html[data-appearance="light"] .chats,html[data-appearance="light"] .pad,html[data-appearance="light"] .updates-body,html[data-appearance="light"] .contacts{background:#fff!important}
+html[data-appearance="light"] .list-head{background:rgba(246,246,246,.9)!important;backdrop-filter:blur(18px) saturate(1.6)!important;-webkit-backdrop-filter:blur(18px) saturate(1.6)!important;box-shadow:none!important;border:0!important}
+html[data-appearance="light"] .brand h2,html[data-appearance="light"] .qchats-word,html[data-appearance="light"] .qchats-title{color:#111B21!important}
+html[data-appearance="light"] .qchats-hi{color:#667781!important}
+html[data-appearance="light"] .search{background:#F0F2F5!important;border:0!important;box-shadow:none!important;color:#667781!important}
+html[data-appearance="light"] .search input{color:#111B21!important;background:transparent!important}
+html[data-appearance="light"] .search input::placeholder{color:#667781!important}
+html[data-appearance="light"] .chip{background:#F0F2F5!important;color:#54656F!important;border:0!important}
+html[data-appearance="light"] .chip.on{background:#D9FDD3!important;color:#008069!important}
+html[data-appearance="light"] .chat-item,html[data-appearance="light"] .contact-row,html[data-appearance="light"] .updates-row{background:#fff!important;border-bottom:.5px solid #E9EDEF!important;box-shadow:none!important}
+html[data-appearance="light"] .chat-item .nm,html[data-appearance="light"] .contact-row b,html[data-appearance="light"] .updates-meta b,html[data-appearance="light"] .card h3,html[data-appearance="light"] .empty b{color:#111B21!important}
+html[data-appearance="light"] .chat-item .last,html[data-appearance="light"] .chat-item .tm,html[data-appearance="light"] .contact-row span,html[data-appearance="light"] .updates-meta span,html[data-appearance="light"] .hint,html[data-appearance="light"] .empty span{color:#667781!important}
+html[data-appearance="light"] .card,html[data-appearance="light"] .set-card{background:#fff!important;border:0!important;box-shadow:none!important}
+html[data-appearance="light"] .avatar{background:#DFE5E7!important;color:#54656F!important;border:0!important;box-shadow:none!important}
+html[data-appearance="light"] .badge{background:#25D366!important;color:#fff!important}
+html[data-appearance="light"] .tabbar{background:rgba(255,255,255,.86)!important;border:.5px solid rgba(0,0,0,.07)!important;box-shadow:0 12px 32px rgba(11,20,26,.16)!important}
+html[data-appearance="light"] .tab{color:#54656F!important;background:transparent!important}
+html[data-appearance="light"] .tab.on{color:#008069!important;background:rgba(0,128,105,.12)!important}
+html[data-appearance="light"] .btn{background:#008069!important;color:#fff!important;box-shadow:none!important;border:0!important}
+html[data-appearance="light"] .btn.ghost{background:#F0F2F5!important;color:#008069!important}
+html[data-appearance="light"] .sheet{background:#fff!important;color:#111B21!important}
+html[data-appearance="light"] .menu-row,html[data-appearance="light"] .att-row{color:#111B21!important}
+html[data-appearance="light"] .att-ic{background:#008069!important;color:#fff!important}
+html[data-appearance="light"] .fab{background:#008069!important;color:#fff!important;box-shadow:0 6px 18px rgba(11,20,26,.28)!important}
+html[data-appearance="light"] .list-head .ico-btn,html[data-appearance="light"] #btnMore{color:#008069!important;background:transparent!important;box-shadow:none!important;border:0!important}
+
+/* --- chat: bubbles not centred, no gold border, WA proportions --- */
+.app.chat-open .msgs{gap:2px!important;padding:10px 12px 8px!important}
+.app.chat-open .bubble{
+  display:block!important;text-align:start!important;align-items:initial!important;justify-content:initial!important;
+  width:fit-content!important;max-width:78%!important;padding:6px 9px 7px!important;
+  border-radius:18px!important;border:0!important;font-size:16.5px!important;line-height:1.4!important;
+  box-shadow:0 1px 1px rgba(0,0,0,.22)!important;overflow-wrap:anywhere;word-break:break-word}
+.app.chat-open .bubble.out{align-self:flex-end!important;border-end-end-radius:6px!important}
+.app.chat-open .bubble.in{align-self:flex-start!important;border-end-start-radius:6px!important}
+[dir="rtl"] .app.chat-open .bubble.out{align-self:flex-start!important}
+[dir="rtl"] .app.chat-open .bubble.in{align-self:flex-end!important}
+.app.chat-open .bubble .sender{display:block!important;text-align:start!important;margin-bottom:2px!important}
+.app.chat-open .bubble .quote{display:block!important;text-align:start!important;border-radius:8px!important}
+.app.chat-open .bubble .meta{
+  display:inline-flex!important;float:inline-end!important;align-items:center!important;gap:3px!important;
+  margin:10px 0 0 10px!important;font-size:11px!important;line-height:1!important;white-space:nowrap;direction:ltr}
+.app.chat-open .bubble.img .meta,.app.chat-open .bubble.voice .meta{float:none!important;display:flex!important;justify-content:flex-end!important;margin:5px 0 0!important}
+html[data-appearance="dark"] .app.chat-open .bubble.out{background:#005C4B!important;color:#E7FFDB!important}
+html[data-appearance="dark"] .app.chat-open .bubble.in{background:#1F2C34!important;color:#E9EDEF!important}
+html[data-appearance="dark"] .app.chat-open .bubble .meta{color:rgba(233,237,239,.62)!important}
+html[data-appearance="light"] .app.chat-open .bubble.out{background:#D9FDD3!important;color:#111B21!important}
+html[data-appearance="light"] .app.chat-open .bubble.in{background:#fff!important;color:#111B21!important}
+html[data-appearance="light"] .app.chat-open .bubble .meta{color:#667781!important}
+.app.chat-open .bubble.out .tick.sent,.app.chat-open .bubble.out .tick.delivered{color:#8696A0!important}
+.app.chat-open .bubble.out .tick.read{color:#53BDEB!important}
+.app.chat-open .day{border:0!important;border-radius:9px!important;font-size:12px!important;font-weight:600!important;padding:5px 12px!important}
+html[data-appearance="dark"] .app.chat-open .day{background:#182229!important;color:#8696A0!important}
+html[data-appearance="light"] .app.chat-open .day{background:#fff!important;color:#54656F!important;box-shadow:0 1px 1px rgba(11,20,26,.13)!important}
+
+/* --- composer: field always tappable, WA iPhone buttons --- */
+.app.chat-open .composer{position:relative!important;z-index:10!important;pointer-events:auto!important;align-items:flex-end!important;gap:4px!important;margin:0!important;border-radius:0!important;border:0!important;box-shadow:none!important;padding:6px 8px calc(8px + env(safe-area-inset-bottom,0px))!important}
+html[data-appearance="dark"] .app.chat-open .composer{background:rgba(11,20,26,.94)!important}
+html[data-appearance="light"] .app.chat-open .composer{background:rgba(240,242,245,.96)!important}
+.app.chat-open .composer .input{flex:1!important;min-width:0!important;min-height:40px!important;border-radius:999px!important;padding:3px 14px!important;pointer-events:auto!important;cursor:text}
+html[data-appearance="dark"] .app.chat-open .composer .input{background:#2A3942!important;border:0!important;box-shadow:none!important}
+html[data-appearance="light"] .app.chat-open .composer .input{background:#fff!important;border:.5px solid rgba(0,0,0,.1)!important;box-shadow:none!important}
+.app.chat-open .composer textarea{
+  pointer-events:auto!important;-webkit-user-select:text!important;user-select:text!important;touch-action:manipulation;
+  width:100%!important;background:transparent!important;border:0!important;outline:0!important;resize:none!important;
+  font-size:16.5px!important;line-height:1.35!important;padding:0!important;margin:0!important;caret-color:#00A884}
+html[data-appearance="dark"] .app.chat-open .composer textarea{color:#E9EDEF!important}
+html[data-appearance="light"] .app.chat-open .composer textarea{color:#111B21!important}
+.app.chat-open .composer textarea::placeholder{color:#8696A0!important}
+.app.chat-open .composer .round{width:40px!important;height:40px!important;flex:0 0 40px!important;border-radius:50%!important;display:grid!important;place-items:center!important;pointer-events:auto!important;touch-action:manipulation;box-shadow:none!important;border:0!important}
+.app.chat-open .composer .round .icon{width:24px!important;height:24px!important;pointer-events:none}
+.app.chat-open .composer .wa-plus{background:transparent!important;color:#00A884!important}
+html[data-appearance="light"] .app.chat-open .composer .wa-plus{color:#008069!important}
+.app.chat-open .composer #btnCam,.app.chat-open .composer #btnMic{background:transparent!important;color:#8696A0!important}
+html[data-appearance="light"] .app.chat-open .composer #btnCam,html[data-appearance="light"] .app.chat-open .composer #btnMic{color:#54656F!important}
+.app.chat-open .composer .round.send{background:#00A884!important;color:#fff!important}
+.app.chat-open .composer .round.send .icon{width:21px!important;height:21px!important}
+
+/* --- locked recording bar replaces composer, WA iPhone --- */
+.app.chat-open .rec-bar{
+  display:flex!important;align-items:center!important;gap:9px!important;
+  margin:6px 8px calc(8px + env(safe-area-inset-bottom,0px))!important;padding:7px 8px 7px 14px!important;
+  border-radius:999px!important;border:0!important;position:relative!important;z-index:10!important;pointer-events:auto!important}
+html[data-appearance="dark"] .app.chat-open .rec-bar{background:#1F2C34!important;color:#E9EDEF!important;box-shadow:0 8px 24px rgba(0,0,0,.45)!important}
+html[data-appearance="light"] .app.chat-open .rec-bar{background:#fff!important;color:#111B21!important;box-shadow:0 8px 24px rgba(11,20,26,.18)!important}
+.app.chat-open .rec-bar .rdot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;background:#FF3B30;animation:blink 1s infinite}
+.app.chat-open .rec-bar .rclock{font-variant-numeric:tabular-nums;font-weight:600;font-size:15px;min-width:38px}
+.app.chat-open .rec-bar .rwave{flex:1;display:flex;align-items:center;gap:2.5px;height:24px;overflow:hidden}
+.app.chat-open .rec-bar .rwave i{width:3px;border-radius:2px;background:#8696A0;display:block;transition:height .18s}
+.app.chat-open .rec-bar .rtext{display:none!important}
+.app.chat-open .rec-trash,.app.chat-open .rec-pause{width:40px;height:40px;flex:0 0 40px;border-radius:50%;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;pointer-events:auto!important;touch-action:manipulation;color:#FF3B30}
+.app.chat-open .rec-pause{color:#00A884}
+html[data-appearance="light"] .app.chat-open .rec-pause{color:#008069}
+.app.chat-open .rec-trash .icon,.app.chat-open .rec-pause .icon{width:23px;height:23px;pointer-events:none}
+.app.chat-open .rec-bar .rec-send{width:42px!important;height:42px!important;flex:0 0 42px!important;border-radius:50%!important;border:0!important;background:#00A884!important;color:#fff!important;display:grid!important;place-items:center!important;pointer-events:auto!important;touch-action:manipulation;box-shadow:none!important}
+.app.chat-open .rec-bar .rec-send .icon{width:21px;height:21px;pointer-events:none}
+html[data-appearance="dark"] .status-ring.unseen,html[data-appearance="light"] .status-ring.unseen{background:#25D366!important}
+html[data-appearance="dark"] .chat-item .last .tick.sent,html[data-appearance="dark"] .chat-item .last .tick.delivered{color:#8696A0!important}
+html[data-appearance="dark"] .chat-item .last .tick.read,html[data-appearance="light"] .chat-item .last .tick.read{color:#53BDEB!important}
+.bubble.search-hit{outline:3px solid #00A884!important;outline-offset:2px}
+html[data-appearance="dark"] .app.chat-open{background-color:#0B141A!important}
+html[data-appearance="light"] .app.chat-open{background-color:#EFEAE2!important}

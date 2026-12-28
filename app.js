@@ -280,6 +280,16 @@
     applyTheme(id);
     try { localStorage.setItem(themeKey(load().me.phone), id); } catch (e) {}
   };
+
+  /* Mohamed 2026-12-28: colours must be WhatsApp iPhone exactly. A saved
+     old gold/teal theme+bubble on the phone repainted bubbles, buttons and
+     contacts. Reset once to WhatsApp; he can still re-pick later. */
+  const migrateWaLook = () => { try {
+    if (localStorage.getItem('qshilla.waLook107')) return;
+    const phone = ((load().me || {}).phone || '');
+    [themeKey(phone), themeKey(''), bubbleKey(phone), bubbleKey(''), 'qshilla.bubble'].forEach((k) => { try { localStorage.removeItem(k); } catch (e) {} });
+    localStorage.setItem('qshilla.waLook107', '1');
+  } catch (e) {} };
   /* ---------------- WhatsApp-like settings (device prefs) ---------------- */
   const PREF_DEFAULTS = { lastSeen:'everyone', photoPrivacy:'everyone', aboutPrivacy:'everyone', statusPrivacy:'everyone', readReceipts:true,
     notifications:true, notifPreview:true, notifSound:true, vibration:true, groupNotifications:true,
@@ -385,6 +395,7 @@
     play: ic('<path d="M8 5.5v13l11-6.5-11-6.5z" fill="currentColor" stroke="none"/>'),
     pause: ic('<rect x="7" y="5" width="3.5" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="13.5" y="5" width="3.5" height="14" rx="1" fill="currentColor" stroke="none"/>'),
     x: ic('<path d="M6 6l12 12M18 6 6 18"/>'),
+    trash: ic('<path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M6.5 7l1 13a1 1 0 0 0 1 .9h7a1 1 0 0 0 1-.9l1-13M10 11v6M14 11v6"/>'),
     palette: ic('<path d="M12 21a9 9 0 1 1 9-9c0 2.3-1.9 3.5-3.7 3.5h-1.6a1.9 1.9 0 0 0-1.4 3.2c.6.7.4 2.3-2.3 2.3z"/><circle cx="7.8" cy="10.4" r="1.15" fill="currentColor" stroke="none"/><circle cx="11.2" cy="7.6" r="1.15" fill="currentColor" stroke="none"/><circle cx="15.4" cy="9" r="1.15" fill="currentColor" stroke="none"/>'),
     bell: ic('<path d="M18 16v-5a6 6 0 1 0-12 0v5l-2 3h16z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>'),
     shield: ic('<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>'),
@@ -462,7 +473,9 @@
   const chatOf = (id) => load().chats.find((c) => c.id === id);
   const personName = (u) => {
     if (!u) return t('noName');
-    const n = String(u.name || '').trim();
+    const saved = u.phone ? savedNameFor(u.phone) : '';
+    if (saved) return saved;
+    const n = String(u.name || '').replace(/\s+/g, ' ').trim();
     if (n && n !== 'q') return n;
     if (u.phone) return String(u.phone);
     return t('noName');
@@ -474,13 +487,13 @@
       const me = load().me || {};
       return me.name || t('myMessages');
     }
-    return otherOf(c).name || t('noName');
+    return personName(otherOf(c));
   };
   const avatarOf = (c) => (c.type === 'group' ? 'g1' : (c.type === 'self' ? 'g2' : (otherOf(c).g || 'g2')));
   const initialOf = (c) => {
     if (c.type === 'group') return '';
     if (c.type === 'self') return String(t('myMessages')).trim().charAt(0);
-    return String(otherOf(c).name || '').trim().charAt(0);
+    return Array.from(personName(otherOf(c)).trim())[0] || '';
   };
   const isPhoneName = (t) => /^[0-9+\s-]+$/.test(String(t || '').trim());
   const avInner = (c) => {
@@ -562,7 +575,7 @@
   const INVITE_TEXT = 'جرّب Q Shilla — محادثاتنا بقت هنا: https://magdlegacy.github.io/qshilla/';
 
   const normPhone = (p) => {
-    let d = String(p || '').replace(/[^0-9]/g, '');
+    let d = String(p || '').replace(/[٠-٩]/g, (x) => '٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/[۰-۹]/g, (x) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(x)).replace(/[^0-9]/g, '');
     if (d.startsWith('00')) d = d.slice(2);
     if (d.startsWith('20') && d.length > 11) d = d.slice(2);
     while (d.startsWith('0')) d = d.slice(1);
@@ -573,17 +586,35 @@
     .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/[ىي]/g, 'ي')
     .replace(/\s+/g, '').trim();
   const hasBridge = () => !!(window.QContacts && window.QContacts.getContacts);
+  /* Saved address-book names, persisted so chat titles/calls/notifications
+     show the name Mohamed saved (WhatsApp rule), not the profile name. */
+  const SAVED_NAMES_KEY = 'qshilla.savedNames.v1';
+  let _savedNames = null;
+  const savedNames = () => { if (_savedNames) return _savedNames; try { _savedNames = JSON.parse(localStorage.getItem(SAVED_NAMES_KEY) || '{}') || {}; } catch (e) { _savedNames = {}; } return _savedNames; };
+  const savedNameFor = (phone) => { const n = normPhone(phone); return n ? String(savedNames()[n] || '').trim() : ''; };
+  const rememberSavedNames = (raw) => {
+    const map = {};
+    (raw || []).forEach((c) => {
+      const n = normPhone(c.number);
+      const name = String(c.name || '').replace(/[\u200e\u200f\ufeff]/g, '').replace(/\s+/g, ' ').trim();
+      if (n && n.length >= 8 && name && !/^[0-9+\s-]+$/.test(name) && !map[n]) map[n] = name;
+    });
+    if (Object.keys(map).length) { _savedNames = map; try { localStorage.setItem(SAVED_NAMES_KEY, JSON.stringify(map)); } catch (e) {} }
+  };
 
   function contactsList() {
     const seen = new Map();
     (CONTACTS.raw || []).forEach((c) => {
       const n = normPhone(c.number);
       if (!n || n.length < 8) return;
-      const name = (c.name || '').trim() || c.number;
-      const prev = seen.get(n);
-      if (!prev || name.length > prev.name.length) seen.set(n, { name, number: c.number, norm: n });
+      const name = String(c.name || '').replace(/[\u200e\u200f\ufeff]/g, '').replace(/\s+/g, ' ').trim() || c.number;
+      if (!seen.has(n)) seen.set(n, { name, number: c.number, norm: n });
     });
-    return Array.from(seen.values()).sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+    return Array.from(seen.values()).sort((a, b) => {
+      const an = /^[0-9+\s-]+$/.test(a.name), bn = /^[0-9+\s-]+$/.test(b.name);
+      if (an !== bn) return an ? 1 : -1;
+      return a.name.localeCompare(b.name, 'ar', { sensitivity: 'base' });
+    });
   }
 
   async function matchContacts() {
@@ -610,9 +641,11 @@
     onContacts: async function (json, ok) {
       if (!ok) { CONTACTS.status = 'error'; route(); return; }
       try { CONTACTS.raw = JSON.parse(json) || []; } catch (e) { CONTACTS.raw = []; }
-      CONTACTS.status = 'matching'; route();
+      rememberSavedNames(CONTACTS.raw);
+      CONTACTS.status = 'matching';
+      if (!window.__qRecording && !(document.activeElement && document.activeElement.id === 'txt')) route();
       await matchContacts();
-      route();
+      if (!window.__qRecording && !(document.activeElement && document.activeElement.id === 'txt')) route();
     }
   };
 
@@ -662,18 +695,18 @@
       const p = CONTACTS.reg[c.norm];
       if (myNorm && c.norm === myNorm) {
         return `<div class="contact-row" data-self="1" data-nm="${esc(normAr(c.name))}" data-nu="${esc(String(c.number).replace(/[^0-9]/g, ''))}">
-          <div class="avatar sm g1">${avaHtml(c.name.charAt(0), myAva())}</div>
+          <div class="avatar sm g1">${avaHtml(Array.from(c.name)[0] || '', myAva())}</div>
           <div class="cmeta"><b>${esc(c.name)} <em class="you">${t('you')}</em></b><span dir="ltr">${esc(c.number)}</span></div>
           <span class="go">${I.chat}</span></div>`;
       }
       if (p) {
-        return `<div class="contact-row" data-open-uid="${esc(p.id)}" data-nm="${esc(normAr(p.name || c.name))}" data-nu="${esc(String(c.number).replace(/[^0-9]/g, ''))}">
-          <div class="avatar sm g1">${avaHtml((p.name || c.name).charAt(0), avaPublic(p.avatar_url || ''))}</div>
-          <div class="cmeta"><b>${esc(p.name || c.name)}</b><span dir="ltr">${esc(c.number)}</span></div>
+        return `<div class="contact-row" data-open-uid="${esc(p.id)}" data-nm="${esc(normAr(c.name + ' ' + (p.name || '')))}" data-nu="${esc(String(c.number).replace(/[^0-9]/g, ''))}">
+          <div class="avatar sm g1">${avaHtml(Array.from(c.name)[0] || '', avaPublic(p.avatar_url || ''))}</div>
+          <div class="cmeta"><b>${esc(c.name)}</b><span dir="ltr">${esc(c.number)}</span></div>
           <span class="go">${I.chat}</span></div>`;
       }
       return `<div class="contact-row" data-nm="${esc(normAr(c.name))}" data-nu="${esc(String(c.number).replace(/[^0-9]/g, ''))}">
-        <div class="avatar sm g2"><span>${esc(c.name.charAt(0))}</span></div>
+        <div class="avatar sm g2"><span>${esc(Array.from(c.name)[0] || '')}</span></div>
         <div class="cmeta"><b>${esc(c.name)}</b><span dir="ltr">${esc(c.number)}</span></div>
         <button class="mini ghost" data-invite="${esc(c.name)}">${t('invite')}</button></div>`;
     }).join('');
@@ -2150,7 +2183,7 @@
             <div class="top"><span class="nm">${esc(titleOf(c))}${flagOf(c.id, 'pin') ? `<span class="cflag">${I.pin}</span>` : ''}</span><span class="tm">${flagOf(c.id, 'mute') ? `<span class="cflag">${I_MUTE}</span>` : ''}${l && l.ts ? shortTime(l.ts) : ''}</span></div>
             <div class="last">
               ${mine && l.ts ? tickHtml(c, l, false) : ''}
-              ${c.type === 'group' && !mine && l ? `<em>${esc(((load().users[l.from] || {}).name || '').split(' ')[0])}:</em>` : ''}
+              ${c.type === 'group' && !mine && l ? `<em>${esc(personName(load().users[l.from]).split(' ')[0])}:</em>` : ''}
               <span>${esc(l.ts ? preview(l) : t('sayHi'))}</span>
             </div>
           </div>
@@ -2200,7 +2233,7 @@
       const day = dayLabel(m.ts);
       let dayHtml = '';
       if (day !== lastDay) { lastDay = day; dayHtml = `<div class="day">${esc(day)}</div>`; }
-      const sender = !out && c.type === 'group' ? `<span class="sender">${esc((((s.users || {})[m.from] || {}).name || t('noName')).split(' ')[0])}</span>` : ''; const quoteHtml = m.reply ? `<div class="quote"><b>${esc(m.reply.name || '')}</b><span>${esc(m.reply.text || '')}</span></div>` : ''; const starHtml = starredSet().has(m.id) ? '<span class="star-mark">★</span>' : '';
+      const sender = !out && c.type === 'group' ? `<span class="sender">${esc(personName((s.users || {})[m.from]).split(' ')[0])}</span>` : ''; const quoteHtml = m.reply ? `<div class="quote"><b>${esc(m.reply.name || '')}</b><span>${esc(m.reply.text || '')}</span></div>` : ''; const starHtml = starredSet().has(m.id) ? '<span class="star-mark">★</span>' : '';
       const meta = `<div class="meta"><span>${timeOf(m.ts)}</span>${out ? tickHtml(c, m, true) : ''}</div>`;
       if (m.type === 'image') {
         return dayHtml + `<div class="bubble ${out ? 'out' : 'in'} img" data-mid="${esc(m.id)}">${sender}${quoteHtml}<img src="${esc(m.src)}" alt="${t('photo')}" loading="lazy" decoding="async">${m.cap ? `<div class="cap">${esc(m.cap)}</div>` : ''}${starHtml}${meta}</div>`;
@@ -2250,21 +2283,23 @@
     </div>
     <div class="msgs" id="msgs">${hasEarlier ? `<button type="button" class="btn ghost earlier-btn" id="btnEarlier">${t('search') === 'بحث' ? 'الرسائل الأقدم' : 'Earlier messages'}</button>` : ''}${body}</div>
     <div class="rec-bar" id="recBar" hidden>
-      <button class="round ghost" id="recCancel" aria-label="${t('cancelRec')}">${I.x}</button>
+      <button type="button" class="rec-trash" id="recCancel" aria-label="${t('cancelRec')}">${I.trash}</button>
       <span class="rdot"></span><span class="rclock">0:00</span>
+      <span class="rwave" aria-hidden="true">${'<i></i>'.repeat(18)}</span>
       <span class="rtext">${t('recording')}</span>
-      <button class="round" id="recSend" aria-label="${t('sendRec')}">${I.send}</button>
+      <button type="button" class="rec-pause" id="recPause" aria-label="Pause">${I.pause}</button>
+      <button type="button" class="round rec-send" id="recSend" aria-label="${t('sendRec')}">${I.send}</button>
     </div>
     <div class="reply-bar" id="replyBar" hidden>
       <div class="rb-body"><b id="rbName"></b><span id="rbText"></span></div>
       <button class="rb-x" id="rbX" aria-label="${t('cancel')}">${I.x}</button>
     </div>
-    <div class="composer">
-      <button class="round ghost wa-plus" id="btnImg" aria-label="${t('attach')}">${I.plus}</button>
-      <div class="input"><textarea id="txt" rows="1" placeholder="${t('typeMsg')}" aria-label="${t('typeMsg')}"></textarea></div>
-      <button class="round ghost" id="btnCam" aria-label="${t('attCamera')}">${I.camera}</button>
-      <button class="round" id="btnMic" aria-label="${t('recordVoice')}">${I.mic}</button>
-      <button class="round send" id="btnSend" aria-label="${t('send')}" hidden>${I.send}</button>
+    <div class="composer" id="composer">
+      <button type="button" class="round ghost wa-plus" id="btnImg" aria-label="${t('attach')}">${I.plus}</button>
+      <div class="input" id="txtWrap"><textarea id="txt" rows="1" placeholder="${t('typeMsg')}" aria-label="${t('typeMsg')}" autocomplete="off" autocapitalize="sentences" enterkeyhint="send"></textarea></div>
+      <button type="button" class="round ghost" id="btnCam" aria-label="${t('attCamera')}">${I.camera}</button>
+      <button type="button" class="round ghost" id="btnMic" aria-label="${t('recordVoice')}">${I.mic}</button>
+      <button type="button" class="round send" id="btnSend" aria-label="${t('send')}" hidden>${I.send}</button>
     </div>
     <input type="file" id="file" accept="image/*" hidden>
     <input type="file" id="fileCam" accept="image/*" capture="environment" hidden>
@@ -2323,8 +2358,13 @@
     if (LIVE && !authed && !h.startsWith('#/auth')) h = '#/auth';
     if (h.startsWith('#/chat/')) {
       const cid = decodeURIComponent(h.slice(7));
+      const oldTxt = document.getElementById('txt');
+      const keep = oldTxt && document.activeElement === oldTxt
+        ? { v: oldTxt.value, s: oldTxt.selectionStart, e: oldTxt.selectionEnd } : null;
+      if (window.__qRecording && window.__qRecChat && window.__qRecChat !== cid && window.__qCancelRec) window.__qCancelRec();
       app.innerHTML = viewChat(cid);
       wireChat(cid);
+      if (keep) { const nt = document.getElementById('txt'); if (nt) { nt.value = keep.v; nt.focus({ preventScroll: true }); try { nt.setSelectionRange(keep.s, keep.e); } catch (e) {} nt.dispatchEvent(new Event('input')); } }
     } else if (h.startsWith('#/profile')) {
       app.innerHTML = viewProfile(); wireProfile();
     } else if (h.startsWith('#/language')) {
@@ -2446,7 +2486,7 @@
       return { id: ch.id, type: ch.kind, name: ch.name, members: others, g: ch.kind === 'group' ? 'g1' : gOf(others[0]), msgs: byChat[ch.id] || [], unread: 0 };
     });
     state = { me: { id: uid, name: meP.name || '', phone: (meP.phone || ''), avatar: meP.avatar_url || '' }, users, chats, auth: true };
-    _prefsCache = null; _flagsCache = null; applyTheme(savedTheme()); applyBubble(savedBubble()); applyWall(savedWall()); applyPrefs();
+    _prefsCache = null; _flagsCache = null; migrateWaLook(); applyTheme(savedTheme()); applyBubble(savedBubble()); applyWall(savedWall()); applyPrefs();
     ensureCallChannels();
     outbox().filter((item)=>!item.owner||item.owner===uid).forEach((item)=>{const c=state.chats.find((x)=>x.id===item.chatId);if(c&&!c.msgs.some((m)=>m.id===item.qid))c.msgs.push({id:item.qid,from:'me',type:item.msg.type,text:item.msg.text||'',cap:item.msg.cap||'',src:item.msg.dataUrl||'',dur:item.msg.dur||0,ts:item.ts,reply:item.msg.reply||null,status:'pending'})});
     await Promise.all([loadStatuses(), loadReceipts()]); saveCache(); paintNet();
@@ -2857,11 +2897,16 @@
 
     const txt = $('#txt'), btnSend = $('#btnSend'), btnMic = $('#btnMic');
     const growTxt = () => { if (!txt) return; txt.style.height = 'auto'; txt.style.height = Math.min(txt.scrollHeight, 118) + 'px'; };
+    const btnCamEl = $('#btnCam');
     const syncSend = () => {
       const has = txt.value.trim().length > 0;
       if (btnSend) btnSend.hidden = !has;
       if (btnMic) btnMic.hidden = has;
+      if (btnCamEl) btnCamEl.hidden = has;
     };
+    const txtWrap = $('#txtWrap');
+    if (txtWrap) txtWrap.addEventListener('click', () => { if (document.activeElement !== txt) txt.focus(); });
+    txt.addEventListener('focus', () => { setTimeout(() => { const b = $('#msgs'); if (b) b.scrollTop = b.scrollHeight; }, 320); });
     const draftKey = 'qshilla.draft.' + id;
     try { const dv = localStorage.getItem(draftKey); if (dv) txt.value = dv; } catch (e) {}
     txt.addEventListener('input', () => { syncSend(); growTxt(); try { txt.value ? localStorage.setItem(draftKey, txt.value) : localStorage.removeItem(draftKey); } catch (e) {} });
@@ -2928,110 +2973,83 @@
     };
     const bi = $('#btnImg'); if (bi) bi.addEventListener('click', attachSheet);
     const bc=$('#btnCam'); if(bc) bc.addEventListener('click',()=>pickImage($('#fileCam')));
-    let rec = null, recTimer = null, recStart = 0, chunks = [], recStream = null, recCancelled = false, recMimeType = '', micHeld = false;
+    let rec = null, recTimer = null, recStart = 0, recElapsed = 0, chunks = [], recStream = null, recMimeType = '', recPending = false, recSettled = true;
     const recBar = () => document.getElementById('recBar');
     const stopTracks = () => { if (recStream) { recStream.getTracks().forEach((t) => t.stop()); recStream = null; } };
+    const recSecs = () => Math.round((recElapsed + (rec && rec.state === 'recording' ? Date.now() - recStart : 0)) / 1000);
     const paintRec = () => {
-      const bar = recBar();
-      if (!bar) return;
-      if (rec) {
-        const d = Math.round((Date.now() - recStart) / 1000);
-        bar.hidden = false;
-        bar.querySelector('.rclock').textContent = Math.floor(d / 60) + ':' + String(d % 60).padStart(2, '0');
-      } else {
-        bar.hidden = true;
-      }
+      const bar = recBar(); if (!bar) return;
+      const active = !!(rec || recPending);
+      bar.hidden = !active;
+      const appEl = document.getElementById('app'); if (appEl) appEl.classList.toggle('recording', active);
+      if (!active) return;
+      const d = recSecs();
+      const clock = bar.querySelector('.rclock');
+      if (clock) clock.textContent = Math.floor(d / 60) + ':' + String(d % 60).padStart(2, '0');
+      bar.querySelectorAll('.rwave i').forEach((b, i) => { b.style.height = (5 + Math.round(Math.abs(Math.sin(Date.now() / 240 + i * 1.7)) * 15)) + 'px'; });
+      const tx = bar.querySelector('.rtext');
+      if (tx) tx.textContent = rec && rec.state === 'paused' ? '' : t('recording');
     };
-    const startRec = async () => {
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
-        toast(t('noMic'));
-        return;
-      }
-      try {
-        recStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      } catch (e) {
-        toast(t('micDenied'));
-        return;
-      }
-      const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].filter((m) => MediaRecorder.isTypeSupported(m))[0] || '';
-      chunks = [];
-      recCancelled = false;
-      try { rec = new MediaRecorder(recStream, mime ? { mimeType: mime } : undefined); } catch (e) { toast(t('noMic')); stopTracks(); return; }
-      rec.ondataavailable = (ev) => { if (ev.data && ev.data.size) chunks.push(ev.data); };
-      recMimeType = rec.mimeType || mime || 'audio/webm';
-      rec.onstop = async () => {
-        const dur = Math.round((Date.now() - recStart) / 1000);
-        clearInterval(recTimer);
-        recTimer = null;
-        stopTracks();
-        const cancelled = recCancelled;
-        rec = null;
-        paintRec();
-        const btn = $('#btnMic'); if (btn) btn.innerHTML = I.mic;
-        window.__qRecording = false;
-        if (cancelled || !chunks.length || dur < 1) return;
-        const blob = new Blob(chunks, { type: recMimeType });
-        chunks = [];
-        if (blob.size > 12 * 1024 * 1024) { toast(t('tooBig')); return; }
-        send({ from: 'me', type: 'voice', dur, blob, mime: blob.type });
-      };
-      recStart = Date.now();
-      rec.start();
-      window.__qRecording = true;
-      const mb = $('#btnMic'); if (mb) mb.innerHTML = I.micOn || I.mic;
-      if (!micHeld) { recCancelled = true; try { rec.stop(); } catch (e) {} return; }
+    const cleanupRec = () => {
+      clearInterval(recTimer); recTimer = null; stopTracks();
+      rec = null; recPending = false; recElapsed = 0; chunks = [];
+      window.__qRecording = false; window.__qRecChat = null;
       paintRec();
-      recTimer = setInterval(() => { paintRec(); if (Date.now() - recStart > 120000) finishRec(); }, 300);
     };
-    const cancelRec = () => {
-      if (!rec) return;
-      recCancelled = true;
-      try { rec.stop(); } catch (e) {}
+    const settleRec = (cancelled) => {
+      if (recSettled) return; recSettled = true;
+      const dur = recSecs(); const mime = recMimeType; const parts = chunks.slice();
+      cleanupRec();
+      if (cancelled || !parts.length || dur < 1) return;
+      const blob = new Blob(parts, { type: mime || 'audio/webm' });
+      if (blob.size > 12 * 1024 * 1024) { toast(t('tooBig')); return; }
+      send({ from: 'me', type: 'voice', dur, blob, mime: blob.type });
     };
-    const finishRec = () => {
-      if (!rec) return;
-      try { rec.stop(); } catch (e) {}
+    const stopRec = (cancelled) => {
+      if (recPending && !rec) { recPending = false; window.__qRecording = false; paintRec(); return; }
+      if (!rec) { cleanupRec(); return; }
+      /* Safety: if onstop never fires in the WebView, force-settle so the
+         bar can never stay stuck and block the composer again. */
+      setTimeout(() => settleRec(cancelled), 1200);
+      try { if (rec.state !== 'inactive') rec.stop(); else settleRec(cancelled); }
+      catch (e) { settleRec(cancelled); }
+      rec.onstop = () => settleRec(cancelled);
+    };
+    window.__qCancelRec = () => stopRec(true);
+    const startRec = async () => {
+      if (rec || recPending) return;
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { toast(t('noMic')); return; }
+      recPending = true; recSettled = false; recElapsed = 0; chunks = [];
+      window.__qRecording = true; window.__qRecChat = id; paintRec();
+      try { recStream = await navigator.mediaDevices.getUserMedia({ audio: true }); }
+      catch (e) { cleanupRec(); recSettled = true; toast(t('micDenied')); return; }
+      if (!recPending) { stopTracks(); return; } /* cancelled while asking permission */
+      const mime = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].filter((m) => MediaRecorder.isTypeSupported(m))[0] || '';
+      try { rec = new MediaRecorder(recStream, mime ? { mimeType: mime } : undefined); }
+      catch (e) { cleanupRec(); recSettled = true; toast(t('noMic')); return; }
+      recMimeType = rec.mimeType || mime || 'audio/webm';
+      rec.ondataavailable = (ev) => { if (ev.data && ev.data.size) chunks.push(ev.data); };
+      rec.onerror = () => settleRec(true);
+      recPending = false; recStart = Date.now();
+      try { rec.start(250); } catch (e) { settleRec(true); return; }
+      paintRec();
+      recTimer = setInterval(() => { paintRec(); if (recSecs() >= 120) stopRec(false); }, 250);
     };
     const mic = $('#btnMic');
-    let micStartY = 0, micStartX = 0, slideCancel = false;
-    mic.addEventListener('pointerdown', async (ev) => {
-      if (rec || !mic) return;
-      micHeld = true;
-      micStartX = ev.clientX; micStartY = ev.clientY; slideCancel = false;
-      try { mic.setPointerCapture(ev.pointerId); } catch (e) {}
-      await startRec();
-    });
-    mic.addEventListener('pointermove', (ev) => {
-      if (!rec) return;
-      const dy = micStartY - ev.clientY;
-      const dx = Math.abs(ev.clientX - micStartX);
-      const away = dy > 70 || dx > 90;
-      if (away !== slideCancel) {
-        slideCancel = away;
-        const bar = recBar();
-        if (bar) {
-          bar.classList.toggle('sliding', away);
-          const tx = bar.querySelector('.rtext');
-          if (tx) tx.textContent = away ? t('releaseCancel') : t('recording');
-        }
-      }
-    });
-    const endMic = () => {
-      micHeld = false;
-      if (!rec) return;
-      if (slideCancel) { cancelRec(); return; }
-      finishRec();
-    };
-    mic.addEventListener('pointerup', endMic);
-    mic.addEventListener('pointercancel', () => { micHeld = false; if (rec) cancelRec(); });
-    mic.addEventListener('click', async () => {
-      if (rec) { finishRec(); return; }
-      if (!('onpointerdown' in window)) await startRec();
-    });
+    if (mic) mic.addEventListener('click', startRec);
     const rSend = document.getElementById('recSend');
     const rCancel = document.getElementById('recCancel');
-    if (rSend) rSend.addEventListener('click', finishRec);
-    if (rCancel) rCancel.addEventListener('click', cancelRec);
+    const rPause = document.getElementById('recPause');
+    if (rSend) rSend.addEventListener('click', () => stopRec(false));
+    if (rCancel) rCancel.addEventListener('click', () => stopRec(true));
+    if (rPause) rPause.addEventListener('click', () => {
+      if (!rec) return;
+      try {
+        if (rec.state === 'recording') { recElapsed += Date.now() - recStart; rec.pause(); rPause.innerHTML = I.mic; }
+        else if (rec.state === 'paused') { recStart = Date.now(); rec.resume(); rPause.innerHTML = I.pause; }
+      } catch (e) {}
+      paintRec();
+    });
 
     $$('[data-vp]').forEach((vp) => {
       const audio = vp.querySelector('audio');
@@ -3145,11 +3163,13 @@
   /* ---------------- boot ---------------- */
   // وضع المعاينة: أي رابط داخلي بيفتح التطبيق على طول من غير شاشة الدخول
   const qTheme = new URLSearchParams(location.search).get('theme');
+  migrateWaLook();
   applyTheme(qTheme || savedTheme());
   try { const b = localStorage.getItem('qshilla.bubble'); if (b) document.documentElement.dataset.bubble = b; } catch (e) {}
   applyBubble(savedBubble());
   applyWall(savedWall());
   loadLang(); applyPrefs();
+  try { if (hasBridge() && window.QContacts.hasPermission && window.QContacts.hasPermission()) setTimeout(() => { try { window.QContacts.getContacts(); } catch (e) {} }, 1200); } catch (e) {}
   window.addEventListener('hashchange', route);
   if (LIVE) {
     sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true } });
