@@ -501,8 +501,7 @@
       if (!v) return toast(t('needName'));
       const st = load();
       st.me.name = v; persist();
-      loadLang();
-  if (LIVE) {
+      if (LIVE) {
         const { data: ses } = await sb.auth.getSession();
         const uid = ses && ses.session ? ses.session.user.id : null;
         if (uid) {
@@ -967,6 +966,7 @@
   // وضع المعاينة: أي رابط داخلي بيفتح التطبيق على طول من غير شاشة الدخول
   const qTheme = new URLSearchParams(location.search).get('theme');
   applyTheme(qTheme || savedTheme());
+  loadLang();
   window.addEventListener('hashchange', route);
   if (LIVE) {
     sb = window.supabase.createClient(CFG.url, CFG.key, { auth: { persistSession: true, autoRefreshToken: true } });
