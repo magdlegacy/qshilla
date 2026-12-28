@@ -528,7 +528,7 @@ html[dir=rtl] .voice-row audio{direction:ltr}
   background-image:radial-gradient(rgba(255,255,255,.07) 1px, transparent 1px);background-size:20px 20px}
 .bubble.in{background:#22252A;border:.5px solid rgba(255,255,255,.07)}
 /* outgoing bubbles: no accent blue. Three premium palettes, switched with data-bubble on <html>. */
-.bubble.out{background:#35322D;color:#F7F3EC;box-shadow:0 1px 2px rgba(0,0,0,.28),0 8px 18px -12px rgba(0,0,0,.6)}
+.bubble.out{background:#3E3A33;color:#F9F5EE;box-shadow:0 1px 2px rgba(0,0,0,.28),0 8px 18px -12px rgba(0,0,0,.6)}
 html[data-bubble="espresso"] .bubble.out{background:#3B302A;color:#F8F1EA}
 html[data-bubble="espresso"] .bubble.in{background:#241F1C}
 html[data-bubble="sage"] .bubble.out{background:#2E3A33;color:#EEF5EF}
@@ -560,16 +560,16 @@ html[data-bubble="sage"] .conv-bg{
 .bubble.in .vp-wave i{background:rgba(255,255,255,.28)}
 
 /* ---- four premium palettes for his pick (no blue) ---- */
-html[data-bubble="emerald"] .bubble.out{background:#1F4A3D;color:#EAF6EF}
-html[data-bubble="emerald"] .bubble.in{background:#222A26;color:#F2F7F4;border-color:rgba(255,255,255,.06)}
+html[data-bubble="emerald"] .bubble.out{background:#2C6E57;color:#F0FBF5}
+html[data-bubble="emerald"] .bubble.in{background:#1B2420;color:#EAF2EC;border-color:rgba(255,255,255,.06)}
 html[data-bubble="emerald"] .conv-bg{
   background:
     radial-gradient(130% 70% at 85% -15%, rgba(76,190,150,.34) 0%, transparent 62%),
     radial-gradient(100% 60% at 5% 115%, rgba(60,120,95,.18) 0%, transparent 68%),
     linear-gradient(180deg,#44614F 0%,#33473C 45%,#24312A 100%) !important}
 
-html[data-bubble="bronze"] .bubble.out{background:#6B4A2A;color:#FBF2E6}
-html[data-bubble="bronze"] .bubble.in{background:#2A231D;color:#F6EFE6;border-color:rgba(255,255,255,.06)}
+html[data-bubble="bronze"] .bubble.out{background:#8A6236;color:#FFF6E9}
+html[data-bubble="bronze"] .bubble.in{background:#241E18;color:#F3EADE;border-color:rgba(255,255,255,.06)}
 html[data-bubble="bronze"] .conv-bg{
   background:
     radial-gradient(130% 70% at 85% -15%, rgba(232,160,90,.36) 0%, transparent 62%),
@@ -577,9 +577,9 @@ html[data-bubble="bronze"] .conv-bg{
     linear-gradient(180deg,#63492F 0%,#493522 45%,#2E2116 100%) !important}
 
 html[data-bubble="charcoal"] .bubble.out{
-  background:linear-gradient(160deg,#3A3F46 0%,#2A2E34 100%);color:#F5F7F9;
+  background:linear-gradient(160deg,#525C68 0%,#3C444E 100%);color:#F7F9FB;
   box-shadow:0 1px 1px rgba(255,255,255,.06) inset,0 8px 18px -12px rgba(0,0,0,.7)}
-html[data-bubble="charcoal"] .bubble.in{background:#23262B;color:#F2F4F6;border-color:rgba(255,255,255,.06)}
+html[data-bubble="charcoal"] .bubble.in{background:#1E2227;color:#EEF2F5;border-color:rgba(255,255,255,.06)}
 html[data-bubble="charcoal"] .conv-bg{
   background:
     radial-gradient(130% 70% at 85% -15%, rgba(180,195,215,.26) 0%, transparent 62%),
