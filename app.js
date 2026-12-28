@@ -328,6 +328,14 @@
     waDots: ic('<path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z" fill="currentColor" stroke="none"/>'),
     video: ic('<path d="M23 7l-7 5 7 5V7z" fill="currentColor" stroke="none"/><rect x="1" y="5" width="15" height="14" rx="2" fill="currentColor" stroke="none"/>'),
     speaker: ic('<path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9.5 9.5 0 0 1 0 13"/>'),
+    // أيقونات شاشة المكالمة زي واتساب: ممتلئة بيضاء واضحة، مش خطوط رفيعة
+    callPhone: ic('<path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" fill="currentColor" stroke="none"/>'),
+    callSpeaker: ic('<path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z" fill="currentColor" stroke="none"/>'),
+    callVideo: ic('<path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z" fill="currentColor" stroke="none"/>'),
+    callVideoOff: ic('<path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z" fill="currentColor" stroke="none" opacity=".45"/><path d="M3 3l18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>'),
+    callMic: ic('<path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15c-.08-.49-.49-.85-.98-.85-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z" fill="currentColor" stroke="none"/>'),
+    callMicOff: ic('<path d="M19 11h-1.7c0 .74-.16 1.43-.43 2.05l1.23 1.23c.56-.98.9-2.09.9-3.28zm-4.02 2.02c.1-.31.16-.65.16-1.02V5c0-1.66-1.34-3-3-3-1.66 0-3 1.34-3 3v.18l5.84 5.84zM4.27 3L3 4.27 7.73 9H5v2h2.55l1.02 1.02C8.43 14.15 10.05 16 12 16c.57 0 1.12-.1 1.63-.28l1.43 1.43c-.93.54-1.97.85-3.06.85-3.31 0-6-2.69-6-6H4.27c0 3.41 2.72 6.23 6.05 6.72V20c0 .55.45 1 1 1s1-.45 1-1v-1.28c1.32-.2 2.53-.74 3.53-1.53L19.73 21 21 19.73l-16.73-16.73zM12 14c-.21 0-.41-.03-.6-.08l2.53 2.53C13.52 14.24 12.78 14 12 14z" fill="currentColor" stroke="none"/>'),
+    callFlip: ic('<path d="M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z" fill="currentColor" stroke="none"/>'),
     videoOff: ic('<path d="M23 7l-7 5 7 5V7z" fill="currentColor" stroke="none"/><rect x="1" y="5" width="15" height="14" rx="2" fill="currentColor" stroke="none"/><path d="M2 2l20 20" stroke="#fff" stroke-width="2"/>'),
     updates: ic('<circle cx="12" cy="12" r="8.5" stroke-dasharray="3.2 2.6"/><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/>'),
     users: ic('<circle cx="9" cy="8" r="3.2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 5.5a3.2 3.2 0 0 1 0 6M17.5 14.2A6.5 6.5 0 0 1 21.5 20"/>'),
@@ -1246,21 +1254,21 @@
     let actions = '';
     if (state === 'incoming') {
       actions = `
-        <button type="button" class="wa-call-btn end" id="callDecline" aria-label="${t('callReject')}">${I.phone}<span>${t('callReject')}</span></button>
-        <button type="button" class="wa-call-btn accept" id="callAccept" aria-label="${t('callAnswer')}">${video ? I.video : I.phone}<span>${t('callAnswer')}</span></button>`;
+        <button type="button" class="wa-call-btn end" id="callDecline" aria-label="${t('callReject')}">${I.callPhone}<span>${t('callReject')}</span></button>
+        <button type="button" class="wa-call-btn accept" id="callAccept" aria-label="${t('callAnswer')}">${video ? I.callVideo : I.callPhone}<span>${t('callAnswer')}</span></button>`;
     } else if (state === 'active') {
       actions = `
-        <button type="button" class="wa-call-btn ${s.speaker ? 'on' : ''}" id="callSpeaker" aria-label="${t('callSpeaker')}">${I.speaker}<span>${t('callSpeaker')}</span></button>
-        <button type="button" class="wa-call-btn ${CALL.videoOff ? 'on' : ''}" id="callVideoToggle" aria-label="${video && !CALL.videoOff ? t('callCameraOff') : t('callCameraOn')}">${video && CALL.videoOff ? I.videoOff : I.video}<span>${t('callVideo')}</span></button>
-        <button type="button" class="wa-call-btn ${s.muted ? 'on' : ''}" id="callMute" aria-label="${t('callMute')}">${I.mic}<span>${t('callMute')}</span></button>
-        ${video ? `<button type="button" class="wa-call-btn" id="callFlip" aria-label="${t('callFlip')}">${I.camera}<span>${t('callFlip')}</span></button>` : ''}
-        <button type="button" class="wa-call-btn end" id="callEnd" aria-label="${t('callEnd')}">${I.phone}<span>${t('callEnd')}</span></button>`;
+        <button type="button" class="wa-call-btn ${s.speaker ? 'on' : ''}" id="callSpeaker" aria-label="${t('callSpeaker')}">${I.callSpeaker}<span>${t('callSpeaker')}</span></button>
+        <button type="button" class="wa-call-btn ${CALL.videoOff ? 'on' : ''}" id="callVideoToggle" aria-label="${video && !CALL.videoOff ? t('callCameraOff') : t('callCameraOn')}">${video && CALL.videoOff ? I.callVideoOff : I.callVideo}<span>${t('callVideo')}</span></button>
+        <button type="button" class="wa-call-btn ${s.muted ? 'on' : ''}" id="callMute" aria-label="${t('callMute')}">${s.muted ? I.callMicOff : I.callMic}<span>${t('callMute')}</span></button>
+        ${video ? `<button type="button" class="wa-call-btn" id="callFlip" aria-label="${t('callFlip')}">${I.callFlip}<span>${t('callFlip')}</span></button>` : ''}
+        <button type="button" class="wa-call-btn end" id="callEnd" aria-label="${t('callEnd')}">${I.callPhone}<span>${t('callEnd')}</span></button>`;
     } else if (state === 'outgoing') {
       actions = `
-        <button type="button" class="wa-call-btn ${s.speaker ? 'on' : ''}" id="callSpeaker" aria-label="${t('callSpeaker')}">${I.speaker}<span>${t('callSpeaker')}</span></button>
-        <button type="button" class="wa-call-btn ${CALL.videoOff ? 'on' : ''}" id="callVideoToggle" aria-label="${t('callVideo')}">${video && CALL.videoOff ? I.videoOff : I.video}<span>${t('callVideo')}</span></button>
-        <button type="button" class="wa-call-btn ${s.muted ? 'on' : ''}" id="callMute" aria-label="${t('callMute')}">${I.mic}<span>${t('callMute')}</span></button>
-        <button type="button" class="wa-call-btn end" id="callEnd" aria-label="${t('callCancel')}">${I.phone}<span>${t('callCancel')}</span></button>`;
+        <button type="button" class="wa-call-btn ${s.speaker ? 'on' : ''}" id="callSpeaker" aria-label="${t('callSpeaker')}">${I.callSpeaker}<span>${t('callSpeaker')}</span></button>
+        <button type="button" class="wa-call-btn ${CALL.videoOff ? 'on' : ''}" id="callVideoToggle" aria-label="${t('callVideo')}">${video && CALL.videoOff ? I.callVideoOff : I.callVideo}<span>${t('callVideo')}</span></button>
+        <button type="button" class="wa-call-btn ${s.muted ? 'on' : ''}" id="callMute" aria-label="${t('callMute')}">${s.muted ? I.callMicOff : I.callMic}<span>${t('callMute')}</span></button>
+        <button type="button" class="wa-call-btn end" id="callEnd" aria-label="${t('callCancel')}">${I.callPhone}<span>${t('callCancel')}</span></button>`;
     }
     el.innerHTML = `
       ${video ? `<video id="callRemoteVideo" class="call-remote-video" autoplay playsinline></video>

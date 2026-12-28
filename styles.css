@@ -2478,3 +2478,54 @@ html[data-appearance="light"] .app.chat-open .proposal-head .ph-video{color:#FFF
   top:0;inset-inline-end:0;width:100%;height:100%;border:0;border-radius:0;z-index:0}
 .call-layer.wa-call.is-video.state-outgoing:not(.has-remote) .call-remote-video{opacity:0}
 .call-layer.wa-call.is-video.state-outgoing.has-local-video:not(.has-remote){background:#000!important}
+
+/* ==== شاشة المكالمة زي واتساب: أيقونات ممتلئة، مسافات مظبوطة، الحرف في النص ==== */
+.call-layer.wa-call .call-card{
+  padding:calc(28px + env(safe-area-inset-top,0px)) 20px calc(20px + env(safe-area-inset-bottom,0px))!important}
+.call-layer.wa-call .call-who{margin-top:5vh!important;gap:4px!important;width:100%}
+.call-layer.wa-call .call-avatar{
+  display:grid!important;place-items:center!important;
+  width:132px;height:132px;margin:0 auto;padding:0!important;text-align:center}
+.call-layer.wa-call .call-avatar>span{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  width:100%!important;height:100%!important;margin:0!important;padding:0!important;
+  line-height:1!important;text-align:center!important;transform:none!important}
+.call-layer.wa-call .call-who b{margin-top:18px!important;margin-bottom:2px}
+.call-layer.wa-call .call-kind{margin-top:2px}
+.call-layer.wa-call .call-state,.call-layer.wa-call .call-timer{margin-top:3px}
+.call-layer.wa-call .call-actions{
+  margin-top:auto!important;width:100%;max-width:420px;margin-inline:auto;
+  display:flex!important;align-items:flex-start!important;justify-content:space-evenly!important;
+  gap:10px!important;flex-wrap:nowrap!important;padding:28px 2px 30px!important}
+.wa-call-btn{
+  position:relative!important;flex:0 0 auto;
+  width:62px!important;height:62px!important;border-radius:50%!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  padding:0!important;background:rgba(255,255,255,.18)!important;color:#fff!important}
+.wa-call-btn svg,.wa-call-btn .icon{
+  width:30px!important;height:30px!important;display:block!important;
+  fill:currentColor!important;stroke:none!important;pointer-events:none}
+.wa-call-btn>span{
+  position:absolute!important;top:calc(100% + 9px)!important;left:50%!important;
+  transform:translateX(-50%)!important;width:max-content;max-width:76px;
+  font-size:11px!important;font-weight:600!important;line-height:1.15!important;
+  text-align:center!important;color:rgba(255,255,255,.92);pointer-events:none;white-space:nowrap}
+.wa-call-btn.on{background:#fff!important;color:#0B2422!important}
+.wa-call-btn.on>span{color:rgba(255,255,255,.92)}
+.wa-call-btn.accept{background:#25D366!important;color:#fff!important;width:70px!important;height:70px!important}
+.wa-call-btn.end{background:#EA0038!important;color:#fff!important;width:70px!important;height:70px!important}
+.wa-call-btn.end svg{transform:rotate(135deg)}
+.call-layer.wa-call.state-incoming .call-actions{
+  justify-content:center!important;gap:88px!important;padding-bottom:34px!important}
+.call-layer.wa-call.is-video .wa-call-btn{background:rgba(20,24,26,.62)!important}
+.call-layer.wa-call.is-video .wa-call-btn.on{background:#fff!important;color:#111!important}
+.call-layer.wa-call.is-video .wa-call-btn.accept{background:#25D366!important}
+.call-layer.wa-call.is-video .wa-call-btn.end{background:#EA0038!important}
+@media(max-width:380px){
+  .call-layer.wa-call .call-actions{gap:6px!important;padding-inline:0!important}
+  .wa-call-btn{width:56px!important;height:56px!important}
+  .wa-call-btn.accept,.wa-call-btn.end{width:64px!important;height:64px!important}
+  .wa-call-btn svg,.wa-call-btn .icon{width:27px!important;height:27px!important}
+  .call-layer.wa-call.state-incoming .call-actions{gap:64px!important}
+  .call-layer.wa-call .call-avatar{width:120px;height:120px;font-size:50px}
+}
