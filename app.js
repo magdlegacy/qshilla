@@ -193,7 +193,6 @@
       <form id="authForm" autocomplete="on">
         <div class="field">${I.user}<input name="name" placeholder="اسمك" value="${esc(d.name || s.me.name)}" autocomplete="name"></div>
         <div class="field">${I.phone}<input name="phone" dir="ltr" style="text-align:right" placeholder="رقم الموبايل" inputmode="tel" value="${esc(d.phone || s.me.phone)}"></div>
-        <div class="field">${I.lock}<input name="pass" type="password" placeholder="الباسورد" value="${esc(d.pass)}" autocomplete="current-password"></div>
         <button class="btn" type="submit">دخول</button>
       </form>
       <div class="auth-foot"><span>مجاني بالكامل</span><i></i><span>مفيش رسوم</span><i></i><span>بياناتك ليك</span></div>
@@ -330,32 +329,39 @@
   }
   const go = (h) => { location.hash = h; };
 
+  const AUTH_SALT = 'qshilla-login-v1';
+  const sha256hex = async (str) => {
+    const buf = new TextEncoder().encode(str);
+    const h = await crypto.subtle.digest('SHA-256', buf);
+    return Array.from(new Uint8Array(h)).map((b) => b.toString(16).padStart(2, '0')).join('');
+  };
+  const passFor = (phone) => sha256hex(AUTH_SALT + ':' + phone);
+
   function wireAuth() {
     $('#authForm').addEventListener('submit', async (e) => {
       e.preventDefault();
       const f = new FormData(e.target);
       const name = (f.get('name') || '').toString().trim();
       const phone = digits(f.get('phone'));
-      const pass = (f.get('pass') || '').toString();
-      draft = { name, phone: digits(f.get('phone')), pass };
+      draft = { name, phone: digits(f.get('phone')) };
       const btn = $('#authForm .btn');
       if (!LIVE) {
         const st = load();
         st.me.name = name || 'مجد'; st.me.phone = phone; st.auth = true;
         persist(); applyTheme(savedTheme()); go('#/chats'); return;
       }
-      if (!phone) return toast('اكتب رقم الموبايل');
-      if (pass.length < 6) return toast('الباسورد لازم ٦ حروف على الأقل');
+      if (!name) return toast('اكتب اسمك');
+      if (phone.length < 9) return toast('اكتب رقم موبايل صح');
       btn.disabled = true; btn.textContent = 'لحظة…';
       const mail = emailOf(phone);
+      const pass = await passFor(phone);
       const done = () => { btn.disabled = false; btn.textContent = 'دخول'; };
       let res = await sb.auth.signInWithPassword({ email: mail, password: pass });
       if (res.error && /invalid/i.test(res.error.message || '')) {
-        // الحساب مش موجود؟ نعمله ونكمل على طول
-        const up = await sb.auth.signUp({ email: mail, password: pass, options: { data: { name: name || phone, phone } } });
+        const up = await sb.auth.signUp({ email: mail, password: pass, options: { data: { name, phone } } });
         if (up.error && /already|registered|exists/i.test(up.error.message || '')) {
           done();
-          return toast('الباسورد غلط');
+          return toast('الرقم ده متسجل قبل كده — كلمنا نظبطه');
         }
         if (up.error) {
           done();
@@ -368,11 +374,10 @@
       done();
       if (res.error) {
         const m = res.error.message || '';
-        if (/invalid|credentials/i.test(m)) return toast('الباسورد غلط');
         if (/rate|limit/i.test(m)) return toast('محاولات كتير — استنى شوية وجرب تاني');
         return toast('مش عارفين نكمل دلوقتي — جرب تاني');
       }
-      draft = { name: '', phone: '', pass: '' };
+      draft = { name: '', phone: '' };
       await refreshState(); applyTheme(savedTheme()); go('#/chats');
     });
   }
