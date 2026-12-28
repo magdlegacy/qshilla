@@ -594,3 +594,31 @@ html[data-bubble="ivory"] .conv-bg{
     radial-gradient(130% 70% at 85% -15%, rgba(240,225,200,.28) 0%, transparent 62%),
     radial-gradient(100% 60% at 5% 115%, rgba(200,175,140,.16) 0%, transparent 68%),
     linear-gradient(180deg,#403A33 0%,#2C2822 45%,#1B1815 100%) !important}
+
+/* the wallpaper is painted on the app surface so it is never hidden behind a sibling layer */
+.app.chat-open{
+  background:
+    radial-gradient(130% 70% at 85% -15%, color-mix(in srgb, var(--accent) 26%, transparent) 0%, transparent 62%),
+    radial-gradient(100% 60% at 5% 115%, rgba(255,168,96,.18) 0%, transparent 68%),
+    linear-gradient(180deg,#333B47 0%,#252B34 42%,#1A1E24 100%)}
+html[data-bubble="emerald"] .app.chat-open{
+  background:
+    radial-gradient(130% 70% at 85% -15%, rgba(76,190,150,.34) 0%, transparent 62%),
+    radial-gradient(100% 60% at 5% 115%, rgba(60,120,95,.20) 0%, transparent 68%),
+    linear-gradient(180deg,#2E413A 0%,#22302A 45%,#18211D 100%)}
+html[data-bubble="bronze"] .app.chat-open{
+  background:
+    radial-gradient(130% 70% at 85% -15%, rgba(232,160,90,.36) 0%, transparent 62%),
+    radial-gradient(100% 60% at 5% 115%, rgba(160,110,60,.22) 0%, transparent 68%),
+    linear-gradient(180deg,#453424 0%,#31251A 45%,#1E1710 100%)}
+html[data-bubble="charcoal"] .app.chat-open{
+  background:
+    radial-gradient(130% 70% at 85% -15%, rgba(180,195,215,.26) 0%, transparent 62%),
+    radial-gradient(100% 60% at 5% 115%, rgba(140,150,170,.16) 0%, transparent 68%),
+    linear-gradient(180deg,#3A424C 0%,#282E36 45%,#1A1E23 100%)}
+html[data-bubble="ivory"] .app.chat-open{
+  background:
+    radial-gradient(130% 70% at 85% -15%, rgba(240,225,200,.28) 0%, transparent 62%),
+    radial-gradient(100% 60% at 5% 115%, rgba(200,175,140,.18) 0%, transparent 68%),
+    linear-gradient(180deg,#403A33 0%,#2C2822 45%,#1B1815 100%)}
+.app.chat-open .conv-bg{display:none}
