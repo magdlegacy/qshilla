@@ -663,3 +663,270 @@ html[data-bubble="royal"] .bubble.in{
   box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
 html[data-bubble="royal"] .conv-head, html[data-bubble="royal"] .composer{border-color:rgba(190,140,180,.20) !important}
 html[data-bubble="royal"] .day{background:rgba(190,140,180,.10);color:#E2B9D6;border:.5px solid rgba(190,140,180,.20)}
+
+/* ============================================================
+   DESIGN PASS - finish layer
+   No flat fills anywhere: gradient surfaces, hairline edges,
+   inner top highlight, soft shadow, glass bars, accent glow.
+   ============================================================ */
+
+/* ---- gold accent (his brand) ---- */
+[data-theme="gold"]{--q:#E4BE6C;--accent:#E4BE6C;--accent-d:#D2A855;--accent-dd:#B8893C;--accent-ink:#241A08;--accent-soft:#F6DCA0}
+
+:root{
+  --hair:rgba(255,255,255,.075);
+  --hair-hi:rgba(255,255,255,.13);
+  --panel:linear-gradient(158deg,rgba(255,255,255,.05) 0%,rgba(255,255,255,.014) 42%,rgba(255,255,255,0) 100%);
+  --grain:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='140' height='140' filter='url(%23g)' opacity='0.5'/></svg>");
+  --accent-grad:linear-gradient(158deg,color-mix(in srgb,var(--accent) 58%,#fff) 0%,var(--accent) 44%,color-mix(in srgb,var(--accent) 76%,#000) 100%);
+  --glow:0 10px 26px -14px color-mix(in srgb,var(--accent) 60%,transparent);
+}
+
+/* ---- app surface: gradient + fine grain on every screen ---- */
+.app:not(.chat-open){
+  background-image:var(--grain),
+    radial-gradient(130% 90% at 50% -14%,#1C1E22 0%,#16181C 40%,#101215 72%,#0B0C0E 100%);
+  background-size:140px 140px,100% 100%;
+  background-blend-mode:overlay,normal;
+}
+
+/* ---- glass header ---- */
+.list-head{
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.014) 58%,rgba(255,255,255,0) 100%),rgba(19,21,24,.55);
+  -webkit-backdrop-filter:blur(20px) saturate(1.3);backdrop-filter:blur(20px) saturate(1.3);
+  border-bottom:.5px solid var(--hair);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 14px 34px -28px rgba(0,0,0,1);
+}
+.list-head .mark,.list-head .splitmark{
+  filter:drop-shadow(0 0 9px color-mix(in srgb,var(--accent) 42%,transparent));
+}
+.list-head .mark{background:var(--panel),#1B1D21;box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 0 0 1px var(--hair)}
+
+/* ---- glass tab bar with an active pill ---- */
+.tabbar{
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.008) 60%),rgba(15,17,20,.72);
+  -webkit-backdrop-filter:blur(24px) saturate(1.35);backdrop-filter:blur(24px) saturate(1.35);
+  border-top:.5px solid var(--hair);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 -22px 44px -34px rgba(0,0,0,1);
+}
+.tab{border-radius:14px;transition:color .18s,background .18s}
+.tab.on{
+  color:var(--q);
+  background:radial-gradient(120% 130% at 50% 118%,color-mix(in srgb,var(--accent) 24%,transparent),transparent 72%);
+}
+.tab.on .icon{filter:drop-shadow(0 0 8px color-mix(in srgb,var(--accent) 60%,transparent))}
+
+/* ---- panels: cards, rows, fields, search, inputs, sheets' inputs ---- */
+.card,.contact-row,.theme-card,.field,.search,.sheet input[type=text],.input,.mode,
+#addBox input,.rec-bar,.empty .eico,.theme-prev{
+  background-image:var(--panel);
+  background-color:#191B1E;
+  border:1px solid var(--hair);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.055),0 12px 26px -24px rgba(0,0,0,1);
+}
+.field:focus-within,.search:focus-within,.input:focus,#addBox input:focus,.sheet input[type=text]:focus{
+  border-color:color-mix(in srgb,var(--accent) 55%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent);
+}
+.theme-card.on{
+  border-color:color-mix(in srgb,var(--accent) 65%,transparent);
+  background-image:var(--panel);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 0 0 1px color-mix(in srgb,var(--accent) 22%,transparent),0 14px 30px -24px color-mix(in srgb,var(--accent) 80%,transparent);
+}
+
+/* ---- accent fills carry a gradient, an inner highlight and a glow ---- */
+.btn,.fab,.badge,.mini,.att-ic,.composer .round.send,.cbtn.accept,.mode.on,.pick.on .chk,.boot-fail button,.cbtn.on{
+  background:var(--accent-grad);
+  color:var(--accent-ink);
+  border:0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(0,0,0,.22),var(--glow),0 2px 6px rgba(0,0,0,.42);
+}
+.btn.ghost,.mini.ghost,.composer .round.ghost{
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.012));
+  border:1px solid var(--hair-hi);
+  color:var(--txt);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+}
+.cbtn{background:var(--panel),#1B1D21;border:1px solid var(--hair);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+.cbtn.end{background:linear-gradient(158deg,#F07A8C,#E4576B 46%,#B23A4C);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px -16px rgba(228,87,107,.8)}
+
+/* ---- avatars: ring, inner light, weight ---- */
+.avatar{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32),inset 0 -7px 16px -10px rgba(0,0,0,.55),
+    0 10px 22px -16px rgba(0,0,0,1),0 0 0 1px rgba(255,255,255,.10);
+}
+.avatar.big{
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.34),inset 0 -10px 22px -14px rgba(0,0,0,.55),
+    0 18px 40px -26px rgba(0,0,0,1),0 0 0 1px rgba(255,255,255,.12),
+    0 0 40px -12px color-mix(in srgb,var(--accent) 45%,transparent);
+}
+.logo{
+  background:var(--panel),#17191C;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 20px 46px -22px rgba(0,0,0,1),
+    0 0 0 1px var(--hair),0 0 46px -14px color-mix(in srgb,var(--accent) 55%,transparent);
+}
+
+/* ---- sheets: glass, hairline, grab handle ---- */
+.sheet{
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.008) 34%),rgba(19,21,24,.88);
+  -webkit-backdrop-filter:blur(30px) saturate(1.35);backdrop-filter:blur(30px) saturate(1.35);
+  border-top:.5px solid var(--hair-hi);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 -34px 80px -46px #000;
+}
+.sheet .grab{width:46px;height:5px;background:linear-gradient(90deg,transparent,var(--hair-hi),transparent)}
+.sheet-wrap{background:rgba(4,5,6,.62)}
+
+/* ---- toast ---- */
+.toast{
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(30,33,37,.9);
+  -webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);
+  border:.5px solid var(--hair-hi);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 18px 40px -22px rgba(0,0,0,1);
+}
+
+/* ---- empty state + call screen ---- */
+.empty .eico{
+  color:var(--accent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 0 0 1px var(--hair),0 18px 40px -30px rgba(0,0,0,1),0 0 34px -16px color-mix(in srgb,var(--accent) 55%,transparent);
+}
+.call-card{
+  background:radial-gradient(120% 80% at 50% -10%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 62%);
+}
+
+/* ---- chat chrome: one surface, glass bars, hairlines ---- */
+.conv-head{
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.01)),rgba(11,12,14,.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+}
+.composer{
+  background:linear-gradient(0deg,rgba(255,255,255,.045),rgba(255,255,255,.008)),rgba(11,12,14,.22);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05);
+}
+.composer .input{
+  background-image:var(--panel);
+  background-color:rgba(38,40,44,.9);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -8px 18px -14px rgba(0,0,0,.9);
+}
+.day{
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.015));
+  border:.5px solid var(--hair);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+}
+.ico-btn:active{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.02))}
+.menu-row:active,.pick:active,.att-row:active{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.015))}
+
+/* ===== transparent glass pass: the wallpaper reads through everything ===== */
+html[data-bubble] .conv-head{
+  background:rgba(10,11,13,.10);
+  -webkit-backdrop-filter:blur(26px) saturate(1.4);backdrop-filter:blur(26px) saturate(1.4);
+  border-bottom:.5px solid rgba(255,255,255,.07);
+  box-shadow:none;
+}
+html[data-bubble] .composer{
+  background:rgba(10,11,13,.10);
+  -webkit-backdrop-filter:blur(26px) saturate(1.4);backdrop-filter:blur(26px) saturate(1.4);
+  border-top:.5px solid rgba(255,255,255,.07);
+  box-shadow:none;
+}
+html[data-bubble] .composer .input{
+  background:rgba(255,255,255,.055);
+  -webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3);
+  border:.5px solid rgba(255,255,255,.13);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+}
+html[data-bubble] .day{
+  background:rgba(255,255,255,.05);
+  -webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);
+  border:.5px solid rgba(255,255,255,.10);
+}
+
+/* gold bubbles: translucent metal over the wallpaper */
+html[data-bubble="gold"] .bubble.out{
+  background:linear-gradient(158deg,rgba(246,220,160,.88) 0%,rgba(228,190,108,.80) 44%,rgba(199,154,70,.76) 100%);
+  -webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);
+  color:#241A08;border:.5px solid rgba(255,236,190,.38);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.62),inset 0 -1px 0 rgba(120,85,20,.30),
+    0 2px 6px rgba(0,0,0,.42),0 16px 30px -20px rgba(0,0,0,.95)}
+html[data-bubble="gold"] .bubble.in{
+  background:linear-gradient(160deg,rgba(30,30,33,.62) 0%,rgba(15,15,17,.50) 100%);
+  -webkit-backdrop-filter:blur(20px) saturate(1.25);backdrop-filter:blur(20px) saturate(1.25);
+  border:.5px solid rgba(214,176,96,.30);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 14px 28px -22px rgba(0,0,0,.95)}
+
+/* royal bubbles: translucent wine over the wallpaper */
+html[data-bubble="royal"] .bubble.out{
+  background:linear-gradient(158deg,rgba(132,54,102,.82) 0%,rgba(92,34,72,.76) 55%,rgba(64,21,52,.74) 100%);
+  -webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);
+  color:#FBF1F7;border:.5px solid rgba(226,185,214,.24);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 6px rgba(0,0,0,.42),0 16px 30px -20px rgba(0,0,0,.95)}
+html[data-bubble="royal"] .bubble.in{
+  background:linear-gradient(160deg,rgba(32,27,33,.62) 0%,rgba(16,14,18,.50) 100%);
+  -webkit-backdrop-filter:blur(20px) saturate(1.25);backdrop-filter:blur(20px) saturate(1.25);
+  border:.5px solid rgba(190,140,180,.26);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 14px 28px -22px rgba(0,0,0,.95)}
+
+/* ===== one continuous surface: no resting separators ===== */
+.conv-head{border-bottom:.5px solid transparent;box-shadow:none}
+.conv-head.scrolled{border-bottom:.5px solid rgba(255,255,255,.10)}
+.composer{border-top:0 !important;box-shadow:none !important}
+html[data-bubble] .conv-head,html[data-bubble] .composer{border-color:transparent !important}
+html[data-bubble] .conv-head.scrolled{border-bottom-color:rgba(255,255,255,.10) !important}
+
+/* ===== chat wallpapers: chosen per device (html[data-wall]) ===== */
+html[data-wall="glow"] .app.chat-open{
+  background:
+    radial-gradient(120% 55% at 82% -12%, rgba(214,176,96,.20) 0%, transparent 58%),
+    radial-gradient(90% 45% at 8% 108%, rgba(160,120,50,.12) 0%, transparent 62%),
+    linear-gradient(180deg,#0C0C0D 0%,#090909 55%,#050505 100%) !important}
+html[data-wall="noir"] .app.chat-open{
+  background:linear-gradient(180deg,#0B0C0E 0%,#07080A 100%) !important}
+html[data-wall="grain"] .app.chat-open{
+  background:
+    radial-gradient(100% 60% at 50% 0%, rgba(255,255,255,.055), transparent 62%),
+    linear-gradient(180deg,#15161A 0%,#0A0B0D 100%) !important}
+html[data-wall="mesh"] .app.chat-open{
+  background:
+    linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px) 0 0/26px 26px,
+    linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) 0 0/26px 26px,
+    radial-gradient(120% 60% at 80% -10%, rgba(228,190,108,.16), transparent 60%),
+    linear-gradient(180deg,#0D0D0F,#060607) !important}
+html[data-wall="wine"] .app.chat-open{
+  background:
+    radial-gradient(120% 55% at 80% -10%, rgba(122,58,110,.32), transparent 60%),
+    linear-gradient(180deg,#0D0A0E,#050406) !important}
+html[data-wall="photo"] .app.chat-open{
+  background-image:linear-gradient(180deg,rgba(0,0,0,.26),rgba(0,0,0,.56)),var(--wall-photo) !important;
+  background-size:cover,cover !important;background-position:center,center !important}
+
+/* ---- wallpaper picker ---- */
+.wall-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wall-card{display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px;border-radius:16px;
+  background-image:var(--panel);background-color:#191B1E;border:1px solid var(--hair);text-align:center;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 12px 26px -24px rgba(0,0,0,1)}
+.wall-card.on{border-color:color-mix(in srgb,var(--accent) 65%,transparent);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 0 0 1px color-mix(in srgb,var(--accent) 22%,transparent),0 14px 30px -24px color-mix(in srgb,var(--accent) 80%,transparent)}
+.wall-sw{width:100%;height:76px;border-radius:12px;background-size:cover;background-position:center;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.09)}
+.wall-card .tn{font-size:13px;font-weight:600}
+.wall-card .chk{color:var(--accent);display:flex}
+.wall-card .chk .icon{width:16px;height:16px;stroke-width:2.6}
+.w-glow{background:radial-gradient(120% 80% at 80% 0%,rgba(214,176,96,.5),transparent 62%),linear-gradient(180deg,#0C0C0D,#050505)}
+.w-noir{background:linear-gradient(180deg,#0B0C0E,#07080A)}
+.w-grain{background:radial-gradient(100% 60% at 50% 0%,rgba(255,255,255,.10),transparent 62%),linear-gradient(180deg,#15161A,#0A0B0D)}
+.w-mesh{background:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px) 0 0/12px 12px,linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px) 0 0/12px 12px,linear-gradient(180deg,#0D0D0F,#060607)}
+.w-wine{background:radial-gradient(120% 80% at 80% 0%,rgba(122,58,110,.55),transparent 62%),linear-gradient(180deg,#0D0A0E,#050406)}
+.w-photo{background:linear-gradient(160deg,#2A2C31,#15171A)}
+.wall-prev{margin-top:16px;height:180px;border-radius:18px;display:flex;flex-direction:column;justify-content:flex-end;gap:7px;
+  padding:12px;overflow:hidden;border:1px solid var(--hair);background-size:cover;background-position:center;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 16px 34px -28px rgba(0,0,0,1)}
+.wall-prev[data-w="glow"]{background:radial-gradient(120% 80% at 80% 0%,rgba(214,176,96,.34),transparent 62%),linear-gradient(180deg,#0C0C0D,#050505)}
+.wall-prev[data-w="noir"]{background:linear-gradient(180deg,#0B0C0E,#07080A)}
+.wall-prev[data-w="grain"]{background:radial-gradient(100% 60% at 50% 0%,rgba(255,255,255,.09),transparent 62%),linear-gradient(180deg,#15161A,#0A0B0D)}
+.wall-prev[data-w="mesh"]{background:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px) 0 0/18px 18px,linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px) 0 0/18px 18px,linear-gradient(180deg,#0D0D0F,#060607)}
+.wall-prev[data-w="wine"]{background:radial-gradient(120% 80% at 80% 0%,rgba(122,58,110,.42),transparent 62%),linear-gradient(180deg,#0D0A0E,#050406)}
+.wall-prev .wp-b{max-width:80%;padding:7px 11px;border-radius:14px;font-size:12.5px;line-height:1.5}
+.wall-prev .wp-b.in{align-self:flex-start;background:rgba(30,30,33,.62);border:.5px solid rgba(255,255,255,.12);color:#F2EEE6}
+.wall-prev .wp-b.out{align-self:flex-end;background:linear-gradient(158deg,rgba(246,220,160,.9),rgba(199,154,70,.8));color:#241A08;border:.5px solid rgba(255,236,190,.4)}
+.wall-file{display:grid;place-items:center;margin-top:14px;height:48px}
+.wall-file input{display:none}
