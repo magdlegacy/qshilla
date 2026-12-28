@@ -65,7 +65,9 @@
       wallSaved: 'تم حفظ الخلفية', wallGlow: 'توهج ذهبي', wallNoir: 'أسود مطفي', wallGrain: 'نسيج داكن',
       wallMesh: 'شبكة ناعمة', wallWine: 'عنابي عميق', wallPhoto: 'من صوري',
       pickPhoto: 'اختيار صورة من الجهاز', photoReady: 'الصورة جاهزة، اضغط حفظ', photoTooBig: 'تعذّر استخدام الصورة، جرّب صورة أصغر',
-      bubbleTitle: 'لون الفقاعات', bubbleGold: 'ذهبي معدني', bubbleRoyal: 'عنابي ملكي',
+      bubbleTitle: 'لون الفقاعات', bubbleWa: 'أخضر واتساب',      wallWa: 'دعائم واتساب', wallWaPlain: 'أسود داكن', wallWaSlate: 'رمادي داكن', wallWaGreen: 'أخضر داكن',
+      wallWaNavy: 'كحلي داكن', wallWaDots: 'نقاط', wallWaLines: 'خطوط مائلة', wallWaDoodle: 'زخرفة داكنة',
+ bubbleGold: 'ذهبي معدني', bubbleRoyal: 'عنابي ملكي',
       save: 'حفظ', wallPreviewMsg: 'هذه معاينة للخلفية',
       takePhoto: 'التقاط صورة', fromGallery: 'اختيار من المعرض', viewPhoto: 'عرض الصورة', removePhoto: 'إزالة الصورة',
       cropPhoto: 'قصّ الصورة', cropHint: 'حرّك الصورة وكبّرها ثم احفظ', zoom: 'تكبير', save: 'حفظ',
@@ -138,7 +140,9 @@
       wallSaved: 'Wallpaper saved', wallGlow: 'Gold glow', wallNoir: 'Matte black', wallGrain: 'Dark grain',
       wallMesh: 'Soft mesh', wallWine: 'Deep wine', wallPhoto: 'My photo',
       pickPhoto: 'Choose a photo from this device', photoReady: 'Photo ready, tap save', photoTooBig: 'That photo could not be used, try a smaller one',
-      bubbleTitle: 'Bubble colour', bubbleGold: 'Metallic gold', bubbleRoyal: 'Royal wine',
+      bubbleTitle: 'Bubble colour', bubbleWa: 'WhatsApp green',      wallWa: 'WhatsApp doodle', wallWaPlain: 'Plain black', wallWaSlate: 'Dark slate', wallWaGreen: 'Deep green',
+      wallWaNavy: 'Deep navy', wallWaDots: 'Dots', wallWaLines: 'Diagonal lines', wallWaDoodle: 'Dark pattern',
+ bubbleGold: 'Metallic gold', bubbleRoyal: 'Royal wine',
       save: 'Save', wallPreviewMsg: 'This is a wallpaper preview',
       takePhoto: 'Take photo', fromGallery: 'Choose from gallery', viewPhoto: 'View photo', removePhoto: 'Remove photo',
       cropPhoto: 'Crop photo', cropHint: 'Drag and zoom, then save', zoom: 'Zoom', save: 'Save',
@@ -186,6 +190,7 @@
   const KEY = 'shatla.v1';
   // ====== الثيمات: الخلفية ثابتة، لون التمييز بس هو اللي بيتغير ======
   const THEMES = [
+    { id: 'wa', name: 'واتساب', hex: '#00A884' },
     { id: 'sky', name: 'سماوي', hex: '#4CC3F0' },
     { id: 'orange', name: 'برتقالي', hex: '#F2933F' },
     { id: 'violet', name: 'بنفسجي', hex: '#A98BF5' },
@@ -199,38 +204,42 @@
 
   // ألوان الفقاعات: تُحفظ على هذا الجهاز
   const BUBBLES = [
+    { id: 'wa', key: 'bubbleWa', hex: '#005C4B' },
     { id: 'gold', key: 'bubbleGold', hex: '#E4BE6C' },
     { id: 'royal', key: 'bubbleRoyal', hex: '#6E2C56' }
   ];
   const isBubble = (id) => BUBBLES.some((b) => b.id === id);
   const bubbleKey = (phone) => 'qshilla.bubble.' + (String(phone || '').replace(/\s+/g, '') || 'guest');
-  const applyBubble = (id) => { document.documentElement.dataset.bubble = isBubble(id) ? id : 'gold'; };
-  const savedBubble = () => { try { const b = localStorage.getItem(bubbleKey(load().me.phone)); return isBubble(b) ? b : 'gold'; } catch (e) { return 'gold'; } };
+  const applyBubble = (id) => { document.documentElement.dataset.bubble = isBubble(id) ? id : 'wa'; };
+  const savedBubble = () => { try { const b = localStorage.getItem(bubbleKey(load().me.phone)); return isBubble(b) ? b : 'wa'; } catch (e) { return 'wa'; } };
   const setBubble = (id) => { if (!isBubble(id)) return; applyBubble(id); try { localStorage.setItem(bubbleKey(load().me.phone), id); } catch (e) {} };
 
   // خلفيات المحادثة: تُحفظ على هذا الجهاز، والصورة تُصغَّر قبل الحفظ
   const WALLS = [
-    { id: 'glow', key: 'wallGlow' },
-    { id: 'noir', key: 'wallNoir' },
-    { id: 'grain', key: 'wallGrain' },
-    { id: 'mesh', key: 'wallMesh' },
-    { id: 'wine', key: 'wallWine' },
+    { id: 'wa', key: 'wallWa' },
+    { id: 'waplain', key: 'wallWaPlain' },
+    { id: 'waslate', key: 'wallWaSlate' },
+    { id: 'wagreen', key: 'wallWaGreen' },
+    { id: 'wanavy', key: 'wallWaNavy' },
+    { id: 'wadots', key: 'wallWaDots' },
+    { id: 'walines', key: 'wallWaLines' },
+    { id: 'wadoodle2', key: 'wallWaDoodle' },
     { id: 'photo', key: 'wallPhoto' }
   ];
   const isWall = (id) => WALLS.some((w) => w.id === id);
   const wallKey = (phone) => 'qshilla.wall.' + (String(phone || '').replace(/\s+/g, '') || 'guest');
   const wallPhotoKey = () => 'qshilla.wallphoto.' + (String((load().me || {}).phone || '').replace(/\s+/g, '') || 'guest');
   const wallPhoto = () => { try { return localStorage.getItem(wallPhotoKey()) || ''; } catch (e) { return ''; } };
-  const savedWall = () => { try { const w = localStorage.getItem(wallKey(load().me.phone)); return isWall(w) ? w : 'glow'; } catch (e) { return 'glow'; } };
+  const savedWall = () => { try { const w = localStorage.getItem(wallKey(load().me.phone)); return isWall(w) ? w : 'wa'; } catch (e) { return 'wa'; } };
   const applyWall = (id) => {
-    let v = isWall(id) ? id : 'glow';
+    let v = isWall(id) ? id : 'wa';
     const ph = wallPhoto();
-    if (v === 'photo' && !ph) v = 'glow';
+    if (v === 'photo' && !ph) v = 'wa';
     document.documentElement.dataset.wall = v;
     if (v === 'photo') document.documentElement.style.setProperty('--wall-photo', 'url(' + JSON.stringify(ph) + ')');
     else document.documentElement.style.removeProperty('--wall-photo');
   };
-  const saveWall = (id) => { applyWall(id); try { localStorage.setItem(wallKey(load().me.phone), isWall(id) ? id : 'glow'); } catch (e) {} };
+  const saveWall = (id) => { applyWall(id); try { localStorage.setItem(wallKey(load().me.phone), isWall(id) ? id : 'wa'); } catch (e) {} };
   let wallDraft = null;
   const shrinkImage = (file, max, q) => new Promise((resolve, reject) => {
     const img = new Image();
@@ -248,8 +257,8 @@
     img.src = url;
   });
   const themeKey = (phone) => 'qshilla.theme.' + (String(phone || '').replace(/\s+/g, '') || 'guest');
-  const applyTheme = (id) => { document.documentElement.dataset.theme = isTheme(id) ? id : 'gold'; };
-  const savedTheme = () => { try { const t = localStorage.getItem(themeKey(load().me.phone)); return isTheme(t) ? t : 'gold'; } catch (e) { return 'gold'; } };
+  const applyTheme = (id) => { document.documentElement.dataset.theme = isTheme(id) ? id : 'wa'; };
+  const savedTheme = () => { try { const t = localStorage.getItem(themeKey(load().me.phone)); return isTheme(t) ? t : 'wa'; } catch (e) { return 'wa'; } };
   const setTheme = (id) => {
     if (!isTheme(id)) return;
     applyTheme(id);
