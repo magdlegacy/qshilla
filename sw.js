@@ -1,4 +1,4 @@
-/* v117 self-destruct: Q Shilla no longer uses a service worker.
+/* v118 self-destruct: Q Shilla no longer uses a service worker.
    Any device still controlled by an old SW gets this file on its
    next update check; it clears all caches, unregisters itself and
    reloads open windows once so they load fresh from the network. */
